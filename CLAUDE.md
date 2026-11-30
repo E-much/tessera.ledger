@@ -52,7 +52,7 @@ many rounds of feedback; follow them without being asked again.
   Solana, real wallet/DEX logos flying in, US/UK flags with a RESTRICTED stamp, Chainlink logo + VERIFIED, 24/7 clock,
   price stairs, claim, market, segregated boxes, $1 coin. **They sit in the same frame as the speaker, beside them
   (transparent, no background card), and carry no explanatory text** — only words that are part of the picture
-  (RESTRICTED / VERIFIED stamps, 24/7, $1). No logo names, no labels. **No question tag in the corner.**
+  (RESTRICTED / VERIFIED stamps, 24/7, $1). No logo names, no labels. **No question tag and no Tessera logo in the corners.**
 - Logos live in `video/assets/logos/` (Phantom, Solflare, MetaMask, Solana, Jupiter, Meteora from the owner; Chainlink and
   US/UK flags from Wikimedia Commons).
 - Google page in the opening must look like the real Google app (search bar with mic + Lens, shortcuts, feed cards).
