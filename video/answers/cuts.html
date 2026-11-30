@@ -32,7 +32,7 @@ function stage(lt,d){if(OVER){x.clearRect(0,0,W,H);const z=lerp(1.0,1.05,eio(lt/
   const z=lerp(1.0,1.07,eio(lt/d));x.translate(W/2,H/2);x.scale(z,z);x.translate(-W/2,-H/2)}
 function impact(lt,t0){const d=lt-t0;if(d<0||d>.4)return;const k=(1-d/.4);x.translate(Math.sin(lt*95)*14*k,Math.cos(lt*80)*10*k)}
 function ring(lt,t0,cx,cy,col=TCOL){const d=lt-t0;if(d<0||d>.6)return;const r=d/.6;circ(cx,cy,60+r*900,null,col,16*(1-r)+2,(1-r)*.6)}
-function label(lt,s,sub,t0=.25){const p=back((lt-t0)/.45);if(p<=0)return;x.save();x.translate(W/2,H-150);x.scale(lerp(.7,1,cl(p)),lerp(.7,1,cl(p)));
+function label(lt,s,sub,t0=.25){return;const p=back((lt-t0)/.45);if(p<=0)return;x.save();x.translate(W/2,H-150);x.scale(lerp(.7,1,cl(p)),lerp(.7,1,cl(p)));
   let sz=88;while(meas(s,sz,SANS,900,-3)>W*.86)sz-=4;txt(s,0,0,{sz,w:900,ls:-3,a:cl(p*1.5)});const w=meas(s,sz,SANS,900,-3);rr(-w/2*eo((lt-t0-.15)/.4),18,w*eo((lt-t0-.15)/.4),14,7,LIME);
   if(sub)txt(sub,0,70,{sz:22,f:MONO,w:700,col:MUTE,ls:6,a:eo((lt-t0-.3)/.4)});x.restore()}
 function token(cx,cy,r,spin=0,a=1){const sq=Math.cos(spin);x.save();x.globalAlpha=a;x.translate(cx,cy);x.scale(Math.max(.06,Math.abs(sq)),1);
@@ -51,11 +51,11 @@ S.vaultkey=(lt,d)=>{stage(lt,d);impact(lt,.7);const cx=W/2,cy=H/2-90,a=back((lt-
   ring(lt,.7,cx,cy,LIME);label(lt,'NON-CUSTODIAL','THE APP NEVER HOLDS YOUR ASSETS',.8)};
 S.wallet=(lt,d)=>{stage(lt,d);impact(lt,.55);const cx=W/2,cy=H/2-80,a=back((lt-.05)/.45);
   x.save();x.translate(cx,cy+(1-cl(a))*300);x.rotate(lerp(.2,-.04,cl(a)));x.shadowColor='rgba(0,0,0,.25)';x.shadowBlur=60;x.shadowOffsetY=30;rr(-330,-200,660,400,48,INK);x.shadowBlur=0;x.shadowOffsetY=0;
-  rr(140,-60,230,120,40,'#1d1f24');circ(205,0,18,LIME);txt('WALLET',-280,-130,{sz:26,f:MONO,w:700,col:LIME,al:'left',ls:6});x.restore();
+  rr(140,-60,230,120,40,'#1d1f24');circ(205,0,18,LIME);x.restore();
   const sp=back((lt-.5)/.4);if(sp>0)tile('solana',cx-110,cy+20,210*cl(sp),{rot:-.06});ring(lt,.55,cx-110,cy+20,LIME);label(lt,'A SOLANA WALLET','THAT IS ALL YOU NEED',.7)};
 S.wallets=(lt,d)=>{stage(lt,d);const K=['solflare','phantom','metamask'],N=['Solflare','Phantom','MetaMask'];
   K.forEach((k,i)=>{const t0=.05+i*.42,p=back((lt-t0)/.45),f=cl(p);if(f<=0)return;const X=W/2+(i-1)*440,Y=H/2-80;impact(lt,t0+.3);
-    x.save();x.translate(0,(1-f)*-500);tile(k,X,Y,lerp(520,300,eo((lt-t0)/.5)),{rot:(1-f)*(i-1)*.6});x.restore();txt(N[i],X,Y+225,{sz:44,w:800,a:eo((lt-t0-.3)/.3)})});
+    x.save();x.translate(0,(1-f)*-500);tile(k,X,Y,lerp(520,300,eo((lt-t0)/.5)),{rot:(1-f)*(i-1)*.6});x.restore();});
   label(lt,'SUPPORTED WALLETS','MAJOR SOLANA WALLETS · METAMASK VIA SOLANA',1.4)};
 S.vault=(lt,d)=>{stage(lt,d);impact(lt,1.25);const cx=W/2,cy=H/2-70,R=330;const op=eio((lt-1.05)/.6);
   // inside glow + Solana logo revealed behind the door
@@ -71,20 +71,20 @@ S.fcfs=(lt,d)=>{stage(lt,d);const gx=W/2+330,gy=H/2-80;const full=lt>1.25;impact
   rr(gx-30,gy-230,60,460,20,INK);const cap=Math.min(8,Math.floor(cl((lt-.1)/1.1)*9));
   for(let i=0;i<10;i++){const t0=.1+i*.13,p=eo((lt-t0)/.55),blocked=i>=8;const X=blocked?lerp(-200,gx-170-(i-8)*150,eo((lt-t0)/.6)):lerp(-200,gx+120+(i%4)*110,p),Y=gy-120+(blocked?0:Math.floor(i/4)*120-60);
     token(X,blocked?gy:Y,48,lt*3+i,blocked&&full?.45:1)}
-  const bar=x.createLinearGradient(gx-30,0,gx+30,0);if(full){rr(gx-40,gy-240,80,480,24,null,LIME,10)}txt(full?'FULL':`${cap}/8`,gx,gy-270,{sz:40,f:MONO,w:700,col:full?TCOL:MUTE});
+  const bar=x.createLinearGradient(gx-30,0,gx+30,0);if(full){rr(gx-40,gy-240,80,480,24,null,LIME,10)}
   ring(lt,1.25,gx,gy);label(lt,'FIRST COME, FIRST SERVED','UP TO A CAP',.3)};
 S.prorata=(lt,d)=>{stage(lt,d);impact(lt,.9);const cx=W/2,cy=H/2-90,R=250;const n=4,f=eio((lt-.1)/.8);
   for(let i=0;i<n;i++){const a0=-Math.PI/2+i/n*Math.PI*2,a1=a0+f*Math.PI*2/n;x.beginPath();x.moveTo(cx,cy);x.arc(cx,cy,R,a0,a1);x.closePath();x.fillStyle=i%2?INK:LIME;x.fill();x.strokeStyle=BG;x.lineWidth=10;x.stroke()}
   for(let i=0;i<4;i++){const t0=.95+i*.12,k=eo((lt-t0)/.6);if(k<=0)continue;const ang=-.6+i*.4;token(cx+Math.cos(ang)*(R+40+k*380),cy+Math.sin(ang)*(R*.2)*k-k*120,40,lt*4,cl(1.4-k))}
-  txt('EXCESS RETURNED →',cx+R+60,cy-R+20,{sz:24,f:MONO,w:700,col:MUTE,al:'left',a:eo((lt-1.1)/.3)});ring(lt,.9,cx,cy,LIME);label(lt,'PRO RATA','A FAIR SHARE OF WHAT YOU DEPOSIT',.3)};
+  ring(lt,.9,cx,cy,LIME);label(lt,'PRO RATA','A FAIR SHARE OF WHAT YOU DEPOSIT',.3)};
 S.stairs=(lt,d)=>{stage(lt,d);const n=4,bw=230,X0=W/2-(n*bw+(n-1)*30)/2,base=H/2+170;
   for(let i=0;i<n;i++){const t0=.08+i*.32,p=back((lt-t0)/.4),h=140+i*95;if(p<=0)continue;impact(lt,t0+.25);
-    rr(X0+i*(bw+30),base-h*cl(p),bw,h*cl(p),18,i===0?LIME:INK);txt(`TIER ${i+1}`,X0+i*(bw+30)+bw/2,base+44,{sz:24,f:MONO,w:700,col:MUTE,ls:4});
+    rr(X0+i*(bw+30),base-h*cl(p),bw,h*cl(p),18,i===0?LIME:INK);
     txt('$'.repeat(i+1),X0+i*(bw+30)+bw/2,base-h*cl(p)-24,{sz:52,w:900,col:i===0?(OVER?LIME:'#5d8a1c'):TCOL,a:cl(p)})}
-  const a=eo((lt-1.5)/.3);txt('EARLIER = CHEAPER',X0+bw/2,base-140-90,{sz:22,f:MONO,w:700,col:TCOL,a});label(lt,'TIER BY TIER','THE PRESALE PRICE CAN RISE',.25)};
-S.claim=(lt,d)=>{stage(lt,d);const cx=W/2,cy=H/2+40;x.save();x.translate(cx,cy);rr(-300,-60,600,250,46,INK);rr(-300,-60,600,70,30,'#1d1f24');txt('YOUR WALLET',0,-12,{sz:26,f:MONO,w:700,col:LIME,ls:6});x.restore();
+  label(lt,'TIER BY TIER','THE PRESALE PRICE CAN RISE',.25)};
+S.claim=(lt,d)=>{stage(lt,d);const cx=W/2,cy=H/2+40;x.save();x.translate(cx,cy);rr(-300,-60,600,250,46,INK);rr(-300,-60,600,70,30,'#1d1f24');x.restore();
   for(let i=0;i<12;i++){const t0=.05+i*.11,k=eio((lt-t0)/.55);if(k<=0)continue;const r=rng(i+9),sx=cx+(r()-.5)*900,tx=cx+(r()-.5)*380;token(lerp(sx,tx,k),lerp(-120,cy+20,k),46,lt*5+i,k<1?1:0)}
-  impact(lt,1.2);ring(lt,1.2,cx,cy,LIME);const c=Math.floor(eio(cl((lt-.1)/1.2))*12);txt(`+${c}`,cx,cy+130,{sz:72,w:900,col:LIME});label(lt,'CLAIM YOUR TOKENS','BASED ON WHAT YOU DEPOSITED',.4)};
+  impact(lt,1.2);ring(lt,1.2,cx,cy,LIME);label(lt,'CLAIM YOUR TOKENS','BASED ON WHAT YOU DEPOSITED',.4)};
 S.market=(lt,d)=>{stage(lt,d);const X0=W/2-620,X1=W/2+620,Y0=H/2-300,Y1=H/2+150;rr(X0-30,Y0-40,X1-X0+60,Y1-Y0+80,30,'#fff',null,2,.9);
   const r=rng(21);let v=.5;const N=24,shown=Math.floor(eio(cl((lt-.1)/1.4))*N);for(let i=0;i<shown;i++){const o=v;v=cl(v+(r()-.5)*.28,.1,.9);const hi=Math.max(o,v)+r()*.06,lo=Math.min(o,v)-r()*.06;
     const X=lerp(X0+20,X1-20,i/(N-1)),y=q=>lerp(Y1,Y0,q),up=v>=o;x.strokeStyle=up?'#5d8a1c':INK;x.lineWidth=4;x.beginPath();x.moveTo(X,y(hi));x.lineTo(X,y(lo));x.stroke();rr(X-16,y(Math.max(o,v)),32,Math.max(6,Math.abs(y(o)-y(v))),5,up?LIME:INK)}
@@ -94,12 +94,12 @@ S.clock=(lt,d)=>{stage(lt,d);impact(lt,.8);const cx=W/2,cy=H/2-90,R=300;x.shadow
   const sp=lt*lt*9;[[sp/12,R*.5,18],[sp,R*.75,10]].forEach(([a,l,w])=>{x.strokeStyle=INK;x.lineWidth=w;x.lineCap='round';x.beginPath();x.moveTo(cx,cy);x.lineTo(cx+Math.sin(a)*l,cy-Math.cos(a)*l);x.stroke()});circ(cx,cy,22,LIME);
   const p=back((lt-.75)/.35);if(p>0){x.save();x.translate(cx,cy);x.scale(cl(p),cl(p));rr(-210,-90,420,180,40,LIME);txt('24/7',0,52,{sz:140,w:900});x.restore()}label(lt,'ANYTIME, ANY DAY','TOKENS ARE TRANSFERABLE AT ANY HOUR',.9)};
 S.dexes=(lt,d)=>{stage(lt,d);[['jupiter','Jupiter',-1],['meteora','Meteora',1]].forEach(([k,n,s],i)=>{const t0=.05+i*.3,p=back((lt-t0)/.45);if(p<=0)return;impact(lt,t0+.3);
-    const X=W/2+s*300,Y=H/2-90;tile(k,lerp(W/2+s*1200,X,cl(p)),Y,360,{rot:(1-cl(p))*s*.8});txt(n,X,Y+260,{sz:56,w:800,a:eo((lt-t0-.3)/.3)})});
+    const X=W/2+s*300,Y=H/2-90;tile(k,lerp(W/2+s*1200,X,cl(p)),Y,360,{rot:(1-cl(p))*s*.8});});
   label(lt,'SOLANA MARKETS','SELL ON-CHAIN · LIQUIDITY VARIES',.9)};
 S.boxes=(lt,d)=>{stage(lt,d);const n=3,Y=H/2-60;for(let i=0;i<n;i++){const X=W/2+(i-1)*480,t0=.05+i*.18,p=back((lt-t0)/.45);if(p<=0)continue;const bad=i===1&&lt>1.2,sh=bad?Math.sin(lt*60)*12*cl((lt-1.2)/.2)*cl((1.9-lt)/.3):0;
     x.save();x.translate(X+sh,Y+(1-cl(p))*-400);x.shadowColor='rgba(0,0,0,.22)';x.shadowBlur=50;x.shadowOffsetY=24;rr(-170,-150,340,300,30,bad?'#2a2d31':INK);x.shadowBlur=0;x.shadowOffsetY=0;
     const lid=eo((lt-t0-.35)/.25);rr(-185,-170-(1-lid)*90,370,60,20,LIME);circ(0,0,46,null,LIME,10);rr(-14,-6,28,40,8,LIME);
-    txt(`COMPANY ${'ABC'[i]}`,0,215,{sz:24,f:MONO,w:700,col:MUTE,ls:4});x.restore();
+    x.restore();
     if(i!==1&&lt>1.5){const k=back((lt-1.5)/.3);circ(X+150,Y-170,30*cl(k),LIME,INK,4)}}
   impact(lt,.6);label(lt,'ONE PORTFOLIO, ONE COMPANY','LEGALLY ISOLATED',.6)};
 S.token=(lt,d)=>{stage(lt,d);impact(lt,.55);const p=back((lt-.05)/.5);token(W/2,H/2-80,230*cl(p),lt*7.5);ring(lt,.55,W/2,H/2-80,LIME);label(lt,'BACKED BY REAL ASSETS','HELD IN A SEGREGATED PORTFOLIO',.6)};

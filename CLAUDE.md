@@ -50,7 +50,9 @@ many rounds of feedback; follow them without being asked again.
   (the owner checks notes on a second phone; detect with `answers/lookdown.py`, face-landmark head pitch/yaw + eye gaze).
 - **No FAQ explainer cards.** Instead, **dramatic concept cutaways** over the voice (`answers/cuts.html`): vault opening onto
   Solana, real wallet/DEX logos flying in, US/UK flags with a RESTRICTED stamp, Chainlink logo + VERIFIED, 24/7 clock,
-  price stairs, claim, market, segregated boxes, $1 coin. Captions move to the top in dark text during cutaways.
+  price stairs, claim, market, segregated boxes, $1 coin. **They sit in the same frame as the speaker, beside them
+  (transparent, no background card), and carry no explanatory text** — only words that are part of the picture
+  (RESTRICTED / VERIFIED stamps, 24/7, $1). No logo names, no labels. **No question tag in the corner.**
 - Logos live in `video/assets/logos/` (Phantom, Solflare, MetaMask, Solana, Jupiter, Meteora from the owner; Chainlink and
   US/UK flags from Wikimedia Commons).
 - Google page in the opening must look like the real Google app (search bar with mic + Lens, shortcuts, feed cards).
