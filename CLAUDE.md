@@ -45,7 +45,16 @@ many rounds of feedback; follow them without being asked again.
   silence → "Found ▢ it." with the video card between the words, hand-drawn circle, lime underline, and **the owner's
   song drops in right at FOUND** → camera dives into the card → full-screen answer. Depth-of-field follows what is read. **Motion blur** (4 sub-frames per frame). White background.
 - Don't copy Tessera's official "AI Support Chat" for this, so it is not mistaken for an official Tessera video.
-- Same treatment as the interview cuts: captions, keyword hits (some behind them), a few FAQ visuals, their song.
+- **Length is not required to be 5 minutes for this video** (owner: "the minute doesn't matter").
+- **Cut grammar slips, filler words ("yeah", "so yeah", "you know", "I mean") and every look-down / head bob**
+  (the owner checks notes on a second phone; detect with `answers/lookdown.py`, face-landmark head pitch/yaw + eye gaze).
+- **No FAQ explainer cards.** Instead, **dramatic concept cutaways** over the voice (`answers/cuts.html`): vault opening onto
+  Solana, real wallet/DEX logos flying in, US/UK flags with a RESTRICTED stamp, Chainlink logo + VERIFIED, 24/7 clock,
+  price stairs, claim, market, segregated boxes, $1 coin. Captions move to the top in dark text during cutaways.
+- Logos live in `video/assets/logos/` (Phantom, Solflare, MetaMask, Solana, Jupiter, Meteora from the owner; Chainlink and
+  US/UK flags from Wikimedia Commons).
+- Google page in the opening must look like the real Google app (search bar with mic + Lens, shortcuts, feed cards).
+- Captions, keyword hits (some behind them), their song, white question cards.
 - The FAQ text is saved in `video/sources/faq/faq.md`; the animated FAQ video engine is in `video/faq/`.
 
 ## Sound

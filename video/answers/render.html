@@ -27,13 +27,14 @@ function mark(cx,cy,size,col,prog=1,lt=0){const s=size/400;MARK.forEach((m,i)=>{
 function buildChunks(){const c=E.captions;let cur=[];const out=[];
   c.forEach((w,i)=>{const gap=i?w.t0-c[i-1].t1:0;if(cur.length&&(cur.length>=4||gap>.45||/[.?!,]$/.test(c[i-1].w)&&cur.length>=2)){out.push(cur);cur=[]}cur.push(w)});if(cur.length)out.push(cur);
   CH=out.map((ws,i)=>({ws,t0:ws[0].t0,t1:Math.min(ws[ws.length-1].t1+.35,out[i+1]?out[i+1][0].t0:1e9)}));}
-function captions(T,big){const ch=CH.find(c=>T>=c.t0&&T<c.t1);if(!ch)return;
-  const sz=big?92:58,y=big?H/2+30:H-120;const words=ch.ws.map(w=>w.w.replace(/^(.*?)[,]$/,'$1'));
+function captions(T,big,top){const ch=CH.find(c=>T>=c.t0&&T<c.t1);if(!ch)return;
+  const sz=big?92:(top?54:58),y=big?H/2+30:(top?130:H-120);const words=ch.ws.map(w=>w.w.replace(/^(.*?)[,]$/,'$1'));
   const sp=meas(' ',sz,SANS,800);const tot=words.reduce((a,w)=>a+meas(w.toUpperCase(),sz,SANS,800),0)+sp*(words.length-1);let X=W/2-tot/2;
   const pop=eo((T-ch.t0)/.12);
   words.forEach((w,i)=>{const s=w.toUpperCase(),on=T>=ch.ws[i].t0,cur=on&&(T<ch.ws[i].t1+.05||i===words.length-1&&T<ch.t1);
-    x.save();x.shadowColor='rgba(0,0,0,.85)';x.shadowBlur=18;x.shadowOffsetY=4;
-    txt(s,X,y+(1-pop)*14,{sz,w:800,col:cur?LIME:WHITE,a:on?1:.55});x.restore();X+=meas(s,sz,SANS,800)+sp})}
+    x.save();if(!top){x.shadowColor='rgba(0,0,0,.85)';x.shadowBlur=18;x.shadowOffsetY=4}
+    if(top&&cur){const ww=meas(s,sz,SANS,800);rr(X-10,y-sz*.82,ww+20,sz*1.05,12,LIME)}
+    txt(s,X,y+(1-pop)*14,{sz,w:800,col:top?INK:(cur?LIME:WHITE),a:on?1:.45});x.restore();X+=meas(s,sz,SANS,800)+sp})}
 // ---------- image cache ----------
 const cache=new Map();
 function loadImg(src){if(cache.has(src))return cache.get(src);const im=new Image();const p=im.decode?(im.src=src,im.decode().then(()=>im).catch(()=>null)):null;cache.set(src,p);if(cache.size>60){cache.delete(cache.keys().next().value)}return p}
@@ -65,9 +66,13 @@ function cardCredits(lt,d){rect(0,0,W,H,'#000');const a=eo(lt/.6)*cl((d-lt)/.8);
   txt('Not available in excluded jurisdictions, including the United States and the United Kingdom. Independent ambassador edit.',W/2,H-96,{sz:19,col:'#8b8f88',al:'center',a})}
 // ---------- b-roll ----------
 const ocv=document.createElement('canvas');ocv.width=W;ocv.height=H;const oc=ocv.getContext('2d');
-async function drawBroll(b,T){const l=T-b.t;const fn=Math.max(1,Math.min(Math.floor(l*30)+1,Math.round(b.dur*30)));
-  const im=await loadImg(`../build/ans/inserts/${b.src}/${pad(fn,5)}.jpg`);rect(0,0,W,H,'#000');
-  if(im)x.drawImage(im,0,0,W,H);if(l<.12)rect(0,0,W,H,'#000',1-l/.12);return;
+async function drawBroll(b,T){const bi=E.broll.indexOf(b),l=T-b.t;const fn=Math.max(1,Math.min(Math.floor(l*30)+1,Math.round(b.dur*30)+2));
+  const im=await loadImg(`../build/ans/cuts/${pad(bi,2)}/${pad(fn,5)}.jpg`);rect(0,0,W,H,'#F2F3EE');
+  // whip in from the right, quick zoom settle; whip out on the last frames
+  const win=1-eo(l/.2),wout=eo((l-(b.dur-.14))/.14);const zz=1+win*.3+wout*.15,ox=win*W*.35-wout*W*.3;
+  if(im){const n=(win>.03||wout>.03)?4:1;for(let k=0;k<n;k++){x.save();x.globalAlpha=n>1?(k===0?1:.3):1;x.translate(W/2+ox-k*(win-wout)*80,H/2);x.scale(zz,zz);x.translate(-W/2,-H/2);x.drawImage(im,0,0,W,H);x.restore()}}
+  x.globalAlpha=1;if(l<.06)rect(0,0,W,H,'#fff',.5*(1-l/.06));
+  captions(T,false,true);return;
   const whip=b.cold?0:(1-eo(l/.18));const z=(b.cold?lerp(1.2,1.05,eo(l/b.dur)):lerp(1.03,1.12,l/b.dur))+whip*.7;
   x.filter='contrast(1.12) saturate(0.88) brightness(0.95)';
   if(im){const n=whip>.02?4:1;for(let k=0;k<n;k++){x.save();x.globalAlpha=n>1?(k===0?1:.35):1;x.translate(W/2-whip*W*.25-k*whip*90,H/2);x.scale(z,z);x.translate(-W/2,-H/2);x.drawImage(im,0,0,W,H);x.restore()}}
@@ -129,7 +134,7 @@ async function frame(T){
   else captions(T,false);
   // bug + credit
   if(!sl){mark(78,74,44,WHITE,1);const qt=(E.qtags||[]).find(q=>T>=q.t0&&T<q.t1);if(qt){const s=qt.text,w=meas(s,20,SANS,600)+44;rr(W-60-w,48,w,48,24,'rgba(0,0,0,.5)');txt(s,W-60-w/2,80,{sz:20,w:600,al:'center',a:.95})}}
-  const nt=(E.notes||[]).find(n=>T>=n.t0&&T<n.t1);if(nt&&!sl){const a=eo((T-nt.t0)/.4)*cl((nt.t1-T)/.4),w=meas(nt.text,20,MONO,700,2)+60;rr(W/2-w/2,H-240,w,54,27,LIME,null,2,a);txt(nt.text,W/2,H-205,{sz:20,f:MONO,w:700,col:INK,al:'center',ls:2,a})}
+  const nt=(E.notes||[]).find(n=>T>=n.t0&&T<n.t1);if(nt&&!sl){const a=eo((T-nt.t0)/.4)*cl((nt.t1-T)/.4),w=meas(nt.text,34,SANS,700)+80;rr(W/2-w/2,H-270,w,76,38,LIME,null,2,a);txt(nt.text,W/2,H-220,{sz:34,w:700,col:INK,al:'center',a})}
   if(host)txt('MATTHEW SCHNEIDER  ·  HOST',60,H-60,{sz:16,f:MONO,col:WHITE,ls:5,a:.7});
   // lower third
   const lt3=E.items.find(i=>i.lower_third&&T>=i.start&&T<i.start+5.5);

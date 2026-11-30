@@ -41,13 +41,13 @@ NOTE_Q4 = "Liquidity can be thin  ·  Selling is a transfer, not a redemption"
 CUTS = [("IMG_2146", "restricted", "restricted"), ("IMG_2154", "non-custodial", "vaultkey"), ("IMG_2154", "Solana", "wallet"),
         ("IMG_2171", "Solflare,", "wallets"), ("IMG_2197", "presales", "vault"), ("IMG_2197", "first", "fcfs"),
         ("IMG_2197", "pro-rata.", "prorata"), ("IMG_2199", "tier", "stairs"), ("IMG_2200", "claim", "claim"),
-        ("IMG_2200", "market", "market"), ("IMG_2190", "anytime,", "clock"), ("IMG_2188", "separate", "boxes"),
+        ("IMG_2200", "market", "market"), ("IMG_2190", "anytime,", "clock"), ("IMG_2190", "Jupiter", "dexes"), ("IMG_2188", "separate", "boxes"),
         ("IMG_2176", "Every", "token"), ("IMG_2176", "Chainlink", "chain"), ("IMG_2176", "verify", "verify"),
-        ("IMG_2207", "dollar", "coin")]
+        ("IMG_2207", "dollar", "coin"), ("IMG_2207", "US", "restricted")]
 CUT_DUR = {"vault": 2.6, "stairs": 2.4, "chain": 2.8, "boxes": 2.6, "market": 2.4, "claim": 2.4, "wallets": 2.8}
 SLAMS = {("IMG_2154", "approval"): ("NO APPROVAL", True), ("IMG_2154", "accreditation"): ("NO ACCREDITATION", False),
          ("IMG_2190", "24x7."): ("24/7", True), ("IMG_2188", "portfolio"): ("ONE PORTFOLIO, ONE COMPANY", False),
-         ("IMG_2176", "anyone"): ("ANYONE CAN VERIFY", True), ("IMG_2207", "restricted"): ("US & UK: RESTRICTED", False)}
+         ("IMG_2176", "anyone"): ("ANYONE CAN VERIFY", True)}
 
 def phrase(clip, a, b):
     W = words(clip)

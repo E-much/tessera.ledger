@@ -2,4 +2,4 @@
 - metamask.jpg, solflare.jpg, phantom.jpg — sent by the owner in chat
 - chainlink.png — Wikimedia Commons "Chainlink logo - Blue.svg"
 - flag_us.png, flag_uk.png — Wikimedia Commons flags (public domain)
-Still wanted from the owner: Solana, Jupiter, Meteora.
+- solana.jpg, jupiter.jpg, meteora.jpg — sent by the owner in chat

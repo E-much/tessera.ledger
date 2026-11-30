@@ -2,7 +2,7 @@
 import json, os, subprocess, numpy as np
 R = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); SR = 48000
 e = json.load(open(f"{R}/build/ans/edl.json"))
-TI = 311 / 30                                       # intro length (frames at 30 fps)
+TI = int(subprocess.check_output(["ffprobe","-v","error","-count_frames","-show_entries","stream=nb_read_frames","-of","csv=p=0",f"{R}/build/ans/intro30.mp4"]).decode().strip()) / 30   # intro length
 T = TI + e["duration"]; N = int(T * SR); t = np.arange(N) / SR
 M = f"{R}/build/music/"
 def load(f, ss=0, af=None):
@@ -16,7 +16,7 @@ def put(buf, a, at, g):
     if m > 0: buf[i:i + m] += a[:m] * g
 
 # ---------- intro sound design (matches demo/phone3d.html timings) ----------
-T_TAP, T_EXPL, T_TYPE, TYPE_D, T_ENTER, T_PAUSE, TF, T_DIVE = 2.2, 3.0, 3.85, 2.8, 6.85, 8.5, 8.7, 9.75
+T_TAP, T_EXPL, T_TYPE, TYPE_D, T_ENTER, T_PAUSE, TF, T_DIVE = 2.2, 3.0, 3.85, 2.8, 6.85, 8.5, 8.7, 10.35
 fx = np.zeros(N)
 pad = nm(load(M + "pad.mp3")); pad = np.tile(pad, 2)[:int(T_PAUSE * SR)]; tt = np.arange(len(pad)) / SR
 put(fx, pad * np.clip(tt / 1.2, 0, 1) * np.clip((T_PAUSE - tt) / .3, 0, 1), 0, .35)
@@ -46,10 +46,11 @@ song = np.zeros(N); s_ = nm(load(f"{R}/assets/music/user_song_bed_6min.mp3")); s
 song /= np.sqrt(np.mean(song[int(TF * SR):int((TF + 20) * SR)] ** 2)) + 1e-9
 lv = np.full(N, 0.6)                                  # cards / FAQ visuals / logo: open
 lv[t < TF] = 0
+CUTB = np.zeros(N)
 for b in e["broll"]:
-    a, bb = int((TI + b["t"]) * SR), int((TI + b["t"] + b["dur"]) * SR); lv[a:bb] = 0.42    # reading scenes: a bit lower
+    a, bb = int((TI + b["t"]) * SR), int((TI + b["t"] + b["dur"]) * SR); CUTB[a:bb] = 1
 k = int(.35 * SR); sm = np.convolve(speech, np.ones(k) / k, "same")
-lv = lv * (1 - sm) + 0.1 * sm                          # ~20 dB under the voice
+lv = lv * (1 - sm) + (0.1 + 0.05 * CUTB) * sm           # ~20 dB under the voice (a touch more during animations)
 lv[:int(TF * SR)] = 0; lv[int(TF * SR):int(TI * SR)] = 0.75
 song *= D * lv * np.clip((T - t) / 4, 0, 1)
 
@@ -61,6 +62,7 @@ for s in e["sfx"]:
     elif s["n"] == "impact_soft": put(fx, imp, at, .28)
     elif s["n"] == "whoosh": put(fx, wh, at, .05)      # very quiet, per the owner
     elif s["n"] == "hit": put(fx, hit, at, .5)
+    elif s["n"] == "cut": put(fx, imp, at + .12, .32); put(fx, wh, at, .04)
 fx *= D / 0.12 * 1.0
 mix = dia + song + fx * 0.9
 mix /= np.abs(mix).max() / 0.95
