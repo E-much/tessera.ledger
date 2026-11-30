@@ -66,6 +66,11 @@ function cardCredits(lt,d){rect(0,0,W,H,'#000');const a=eo(lt/.6)*cl((d-lt)/.8);
   txt('Not available in excluded jurisdictions, including the United States and the United Kingdom. Independent ambassador edit.',W/2,H-96,{sz:19,col:'#8b8f88',al:'center',a})}
 // ---------- b-roll ----------
 const ocv=document.createElement('canvas');ocv.width=W;ocv.height=H;const oc=ocv.getContext('2d');
+async function drawOverlay(b,T){const bi=E.broll.indexOf(b),l=T-b.t;const fn=Math.max(1,Math.min(Math.floor(l*30)+1,Math.round(b.dur*30)+2));
+  const im=await loadImg(`../build/ans/cuts/${pad(bi,2)}/${pad(fn,5)}.png`);
+  const fin=eo(l/.22),fout=1-eo((l-(b.dur-.18))/.18),a=Math.min(fin,fout);
+  const g=x.createLinearGradient(W*.5,0,W,0);g.addColorStop(0,'rgba(0,0,0,0)');g.addColorStop(1,`rgba(0,0,0,${.55*a})`);x.fillStyle=g;x.fillRect(0,0,W,H);
+  if(im){const s=.5*(1+(1-fin)*.25),cx=W*.8+(1-fin)*140,cy=H*.42;x.save();x.globalAlpha=a;x.translate(cx,cy);x.scale(s,s);x.drawImage(im,-W/2,-H/2,W,H);x.restore();x.globalAlpha=1}}
 async function drawBroll(b,T){const bi=E.broll.indexOf(b),l=T-b.t;const fn=Math.max(1,Math.min(Math.floor(l*30)+1,Math.round(b.dur*30)+2));
   const im=await loadImg(`../build/ans/cuts/${pad(bi,2)}/${pad(fn,5)}.jpg`);rect(0,0,W,H,'#F2F3EE');
   // whip in from the right, quick zoom settle; whip out on the last frames
@@ -88,7 +93,6 @@ async function frame(T){
   const card=E.cards.find(c=>T>=c.start&&T<c.start+c.dur);
   if(card){const lt=T-card.start;({black_type:cardBlackType,logo:cardLogo,chapter:cardChapter,end:cardEnd,credits:cardCredits})[card.kind](lt,card.dur,card);return}
   const br=(E.broll||[]).find(b=>T>=b.t&&T<b.t+b.dur);
-  if(br){await drawBroll(br,T);return}
   let it=E.items.find(i=>T>=i.start&&T<i.start+i.dur);
   if(!it){ // tiny gaps (cold open flashes)
     rect(0,0,W,H,'#fff',.9);return}
@@ -131,7 +135,7 @@ async function frame(T){
       oc.filter='contrast(1.06) saturate(0.92)';oc.drawImage(im,0,0,W,H);oc.filter='none';oc.globalCompositeOperation='destination-in';oc.drawImage(mk,0,0,W,H);
       oc.globalCompositeOperation='source-over';oc.restore();x.drawImage(ocv,0,0)}
     if(sp<.04)rect(0,0,W,H,'#fff',.25)}
-  else captions(T,false);
+  else{if(br)await drawOverlay(br,T);captions(T,false)}
   // bug + credit
   if(!sl){mark(78,74,44,WHITE,1);const qt=(E.qtags||[]).find(q=>T>=q.t0&&T<q.t1);if(qt){const s=qt.text,w=meas(s,20,SANS,600)+44;rr(W-60-w,48,w,48,24,'rgba(0,0,0,.5)');txt(s,W-60-w/2,80,{sz:20,w:600,al:'center',a:.95})}}
   const nt=(E.notes||[]).find(n=>T>=n.t0&&T<n.t1);if(nt&&!sl){const a=eo((T-nt.t0)/.4)*cl((nt.t1-T)/.4),w=meas(nt.text,34,SANS,700)+80;rr(W/2-w/2,H-270,w,76,38,LIME,null,2,a);txt(nt.text,W/2,H-220,{sz:34,w:700,col:INK,al:'center',a})}

@@ -24,14 +24,14 @@ def words(clip):
 
 # each answer = list of phrases (clip, start-time of first word, start-time of last word) using the transcript times
 ANS = [
-    ("Who can use Tessera?", [("IMG_2146", 3.64, 5.0), ("IMG_2146", 14.0, 18.1),
+    ("Who can use Tessera?", [("IMG_2146", 1.16, 5.0), ("IMG_2146", 14.0, 18.1),
                               ("IMG_2154", 5.7, 12.4), ("IMG_2154", 12.8, 14.3), ("IMG_2154", 16.4, 16.6), ("IMG_2154", 18.2, 20.6)]),
     ("Which wallets work?", [("IMG_2171", 5.0, 8.4), ("IMG_2171", 9.3, 9.5), ("IMG_2171", 10.7, 11.8)]),
-    ("How do Tessera token presales work?", [("IMG_2197", 6.8, 12.2), ("IMG_2197", 13.3, 15.9), ("IMG_2197", 16.4, 18.5),
-                              ("IMG_2199", 0.3, 4.3), ("IMG_2200", 1.3, 8.4), ("IMG_2200", 11.5, 13.6), ("IMG_2200", 14.1, 19.2)]),
+    ("How do Tessera token presales work?", [("IMG_2197", 6.8, 9.3), ("IMG_2197", 11.9, 12.2), ("IMG_2197", 13.3, 15.9),
+                              ("IMG_2199", 0.3, 4.3), ("IMG_2200", 1.3, 8.4), ("IMG_2200", 11.5, 13.6), ("IMG_2200", 16.1, 19.2)]),
     ("How do I trade and sell my tokens?", [("IMG_2190", 5.7, 11.4), ("IMG_2190", 12.9, 13.3)]),
     ("How are the assets legally structured?", [("IMG_2188", 4.3, 9.1), ("IMG_2188", 10.6, 11.5), ("IMG_2188", 11.9, 16.2), ("IMG_2188", 20.3, 22.3)]),
-    ("How do I know the tokens are really backed?", [("IMG_2176", 3.7, 8.9), ("IMG_2176", 12.2, 17.0), ("IMG_2176", 17.8, 23.9)]),
+    ("How do I know the tokens are really backed?", [("IMG_2176", 12.2, 13.97, None, 14.9), ("IMG_2176", 15.95, 17.0, 15.98, None), ("IMG_2176", 18.09, 22.93)]),
 ]
 OUTRO = [("IMG_2207", 0.7, 1.9), ("IMG_2207", 5.4, 5.9), ("IMG_2207", 9.2, 9.3), ("IMG_2207", 12.3, 13.3),
          ("IMG_2207", 15.04, 19.2), ("IMG_2207", 20.6, 22.1)]
@@ -40,21 +40,23 @@ NOTE_Q4 = "Liquidity can be thin  ·  Selling is a transfer, not a redemption"
 # dramatic cutaways: (clip, first word, scene, label) -> scene plays from that word for its duration, voice continues
 CUTS = [("IMG_2146", "restricted", "restricted"), ("IMG_2154", "non-custodial", "vaultkey"), ("IMG_2154", "Solana", "wallet"),
         ("IMG_2171", "Solflare,", "wallets"), ("IMG_2197", "presales", "vault"), ("IMG_2197", "first", "fcfs"),
-        ("IMG_2197", "pro-rata.", "prorata"), ("IMG_2199", "tier", "stairs"), ("IMG_2200", "claim", "claim"),
+         ("IMG_2199", "tier", "stairs"), ("IMG_2200", "claim", "claim"),
         ("IMG_2200", "market", "market"), ("IMG_2190", "anytime,", "clock"), ("IMG_2190", "Jupiter", "dexes"), ("IMG_2188", "separate", "boxes"),
-        ("IMG_2176", "Every", "token"), ("IMG_2176", "Chainlink", "chain"), ("IMG_2176", "verify", "verify"),
+        ("IMG_2176", "Chainlink", "chain"), ("IMG_2176", "verify", "verify"),
         ("IMG_2207", "dollar", "coin"), ("IMG_2207", "US", "restricted")]
 CUT_DUR = {"vault": 2.6, "stairs": 2.4, "chain": 2.8, "boxes": 2.6, "market": 2.4, "claim": 2.4, "wallets": 2.8}
 SLAMS = {("IMG_2154", "approval"): ("NO APPROVAL", True), ("IMG_2154", "accreditation"): ("NO ACCREDITATION", False),
          ("IMG_2190", "24x7."): ("24/7", True), ("IMG_2188", "portfolio"): ("ONE PORTFOLIO, ONE COMPANY", False),
          ("IMG_2176", "anyone"): ("ANYONE CAN VERIFY", True)}
 
-def phrase(clip, a, b):
+def phrase(clip, a, b, in_ov=None, out_ov=None):
     W = words(clip)
     idx = [i for i, w in enumerate(W) if a - .06 <= w["t0"] <= b + .06]
     i0, i1 = idx[0], idx[-1]
     t_in = min(max(W[i0]["t0"] - .07, (W[i0 - 1]["t1"] + .02) if i0 > 0 else 0), W[i0]["t0"] - .01)
     t_out = min(W[i1]["t1"] + .12, (W[i1 + 1]["t0"] - .02) if i1 + 1 < len(W) else W[i1]["t1"] + .3)
+    if in_ov is not None: t_in = in_ov
+    if out_ov is not None: t_out = out_ov
     ws = W[i0:i1 + 1]
     # split at long pauses inside the phrase
     runs, cur = [], [ws[0]]
