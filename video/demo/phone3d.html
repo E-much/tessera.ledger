@@ -101,7 +101,7 @@ html,body{width:1920px;height:1080px;overflow:hidden;background:#F2F2EE}
 <script>
 // ---------------- timeline ----------------
 const Q='Can you find me a video that explains everything I need to know about Tessera before I start?';
-const T_TAP=2.2,T_OPEN=2.28,OPEN_D=.55,T_EXPL=3.0,EXPL_D=.8,T_TYPE=3.85,TYPE_D=2.8,T_ENTER=6.85,T_SCAN=6.95,T_PAUSE=8.5,T_FOUND=8.7,T_DIVE=9.75,DIVE_D=.6,T_PLAY=T_DIVE+DIVE_D,CLIP0=1.7,CLIP_END=7.35;
+const T_TAP=2.2,T_OPEN=2.28,OPEN_D=.55,T_EXPL=3.0,EXPL_D=.8,T_TYPE=3.85,TYPE_D=2.8,T_ENTER=6.85,T_SCAN=6.95,T_PAUSE=8.5,T_FOUND=8.7,T_DIVE=9.75,DIVE_D=.6,T_PLAY=T_DIVE+DIVE_D,CLIP0=(window.CLIP0??1.7),CLIP_END=7.35;
 const END=T_PLAY+(CLIP_END-CLIP0);
 const PERSP=1800;let WORDS=[];
 const cl=(v,a=0,b=1)=>Math.max(a,Math.min(b,v)),lerp=(a,b,t)=>a+(b-a)*t;
@@ -170,7 +170,7 @@ function place(id,{x=0,y=0,z=0,rx=0,ry=0,rz=0,s=1,o=1,w=null,h=null,focus=1500,d
   const p=CM.transformPoint(new DOMPoint(x,y,z));const depth=PERSP-p.z;const b=dof?Math.min(maxB,Math.abs(depth-focus)/110):0;el.style.filter=b>.4?`blur(${b.toFixed(1)}px)`:'none';el.style.visibility=o<=0.001?'hidden':'visible'}
 // ---------------- frame ----------------
 const imgCache=new Map();
-function clipFrame(n){const k=Math.max(1,Math.min(222,n));return `clip/${String(k).padStart(5,'0')}.jpg`}
+function clipFrame(n){const k=Math.max(1,Math.min(window.CLIPMAX||222,n));return `${window.CLIPDIR||'clip'}/${String(k).padStart(5,'0')}.jpg`}
 async function setImg(el,src){if(el.dataset.src===src)return;el.dataset.src=src;el.src=src;try{await el.decode()}catch(e){}}
 async function frame(t){setCam(t);let FOC=camAt(t)[1];if(t>T_EXPL+.3&&t<T_FOUND)FOC=lerp(FOC,FOC-430,eio((t-T_EXPL-.3)/.5));
   // bokeh drift (2D parallax)
@@ -210,6 +210,7 @@ async function frame(t){setCam(t);let FOC=camAt(t)[1];if(t>T_EXPL+.3&&t<T_FOUND)
   place('circle',{x:0,y:0,z:5,w:1000,h:640,o:fa*(1-eo((t-T_DIVE)/.25)),focus:FOC});
   place('fFoundPill',{x:0,y:-260,z:40,s:lerp(.6,1,back((fd-.45)/.4)),o:fa*cl((fd-.45)/.2)*(1-eo((t-T_DIVE)/.25)),focus:FOC});
   await setImg($('cardImg'),clipFrame(Math.floor(CLIP0*30)+1));
+  {const dv2=eio((t-T_DIVE)/(DIVE_D*.6));$('play').style.opacity=1-dv2;$('play').nextElementSibling&&($('play').nextElementSibling.style.opacity=1-dv2);}
   // full-screen answer
   const full=$('full');if(t>=T_PLAY){full.style.opacity=1;const fn=Math.floor((t-T_PLAY+CLIP0)*30)+1;await setImg($('fullImg'),clipFrame(fn));
     const tt=t-T_PLAY+CLIP0;const idx=WORDS.findIndex(w=>tt<w.t1+.25);if(idx>=0){const st=Math.floor(idx/4)*4;$('cap').innerHTML=WORDS.slice(st,st+4).map(w=>{const on=tt>=w.t0,c=on&&tt<w.t1+.05;return `<span class="${c?'cur':on?'':'off'}">${w.w.replace(/,$/,'').toUpperCase()}</span>`}).join(' ')}else $('cap').innerHTML=''}

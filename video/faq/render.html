@@ -59,7 +59,7 @@ function kinetic(text,hl,X,Y,maxW,maxH,lt,{start=92,w=700,al='left',stagger=.045
       x.save();x.beginPath();x.rect(ox+o.x-6,yy-sz*1.02,o.ww+12,sz*1.32);x.clip();
       txt(o.wd,ox+o.x,yy+(1-p)*sz*1.15,{sz,w,col:isH?LIME:WHITE,ls:-sz*.025,glow:isH&&p>.9?18:0});x.restore();k++})})}
 // ---------- progress tag ----------
-function qtag(n,sec,a=1){if(!n)return;txt(`Q ${pad(n)} / 09`,80,92,{sz:18,f:MONO,col:LIME,ls:6,a});if(sec)txt(sec,250,92,{sz:18,f:MONO,col:MUTE,ls:6,a:a*.8});mark(W-90,80,40,WHITE,.85*a)}
+function qtag(n,sec,a=1){if(!n||window.HIDE_QTAG)return;txt(`Q ${pad(n)} / 09`,80,92,{sz:18,f:MONO,col:LIME,ls:6,a});if(sec)txt(sec,250,92,{sz:18,f:MONO,col:MUTE,ls:6,a:a*.8});mark(W-90,80,40,WHITE,.85*a)}
 let CUR_SEC='';
 // ---------- scenes ----------
 const SC={};

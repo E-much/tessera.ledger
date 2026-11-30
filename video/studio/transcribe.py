@@ -1,7 +1,7 @@
 """Local word-level transcription (faster-whisper) for the owner's answer clips -> <clip>.words.json"""
 import sys, json, os, subprocess, numpy as np
 from faster_whisper import WhisperModel
-m = WhisperModel("small.en", device="cpu", compute_type="int8")
+m = WhisperModel("medium.en", device="cpu", compute_type="int8")
 for f in sys.argv[1:]:
     audio = np.frombuffer(subprocess.check_output(["ffmpeg","-v","error","-i",f,"-f","f32le","-ac","1","-ar","16000","-"]), np.float32)
     segs, info = m.transcribe(audio, word_timestamps=True, vad_filter=True, beam_size=5,

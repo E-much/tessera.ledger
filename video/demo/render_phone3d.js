@@ -2,6 +2,7 @@
 const {chromium}=require('playwright');const fs=require('fs');const {spawn}=require('child_process');
 const R=__dirname,FPS=60;const words=JSON.parse(fs.readFileSync(R+'/clip_words.json'));const mk=fs.readFileSync(R+'/../assets/tessera_mark.path.txt','utf8').trim();
 (async()=>{const b=await chromium.launch({args:['--allow-file-access-from-files']});const pg=await b.newPage({viewport:{width:1920,height:1080}});
+ if(process.env.CLIPDIR)await pg.addInitScript(([d,c,m])=>{window.CLIPDIR=d;window.CLIP0=c;window.CLIPMAX=m},[process.env.CLIPDIR,+(process.env.CLIP0||0),+(process.env.CLIPMAX||222)]);
  pg.on('pageerror',e=>console.error('PAGEERR',e.message));
  await pg.goto('file://'+R+'/phone3d.html');await pg.evaluate(async([w,m])=>{for(const v of[400,500,600,700,800])await document.fonts.load(v+' 20px "Inter Display"');for(const v of[400,500,600,700])await document.fonts.load(v+' 20px "Outfit"');await document.fonts.load('700 20px "JBM"');init(w,m)},[words,mk]);
  const shot=async t=>{await pg.evaluate(t=>renderAt(t),t);return await pg.screenshot({type:'jpeg',quality:92})};

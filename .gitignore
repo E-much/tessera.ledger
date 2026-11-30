@@ -9,3 +9,6 @@ video/demo/clip/
 video/demo/*.wav
 video/demo/p3part*.mp4
 video/demo/p3r*.log
+video/demo/ip*.mp4
+video/demo/ip*.log
+video/demo/ip.txt
