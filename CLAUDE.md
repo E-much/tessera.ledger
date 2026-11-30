@@ -48,6 +48,9 @@ many rounds of feedback; follow them without being asked again.
 - **Length is not required to be 5 minutes for this video** (owner: "the minute doesn't matter").
 - **Cut grammar slips, filler words ("yeah", "so yeah", "you know", "I mean") and every look-down / head bob**
   (the owner checks notes on a second phone; detect with `answers/lookdown.py`, face-landmark head pitch/yaw + eye gaze).
+- **But don't make the cutting obvious.** Keep natural lead-ins ("yeah, basically…", "so…", "you know, the likes of…",
+  "I mean…") and short natural pauses; only split a phrase on really long gaps; punch-in zoom only on real jumps,
+  not on every join; ~25 ms audio crossfades. Remove only real slips and look-downs, not every filler.
 - **No FAQ explainer cards.** Instead, **dramatic concept cutaways** over the voice (`answers/cuts.html`): vault opening onto
   Solana, real wallet/DEX logos flying in, US/UK flags with a RESTRICTED stamp, Chainlink logo + VERIFIED, 24/7 clock,
   price stairs, claim, market, segregated boxes, $1 coin. **They sit in the same frame as the speaker, beside them

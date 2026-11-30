@@ -35,7 +35,7 @@ put(fx, nm(load(M + "drop.mp3")), TF, .95); put(fx, nm(load(M + "impact.mp3")), 
 # ---------- the owner's voice, cleaned up ----------
 VOICE = "highpass=f=85,afftdn=nf=-28:nr=14,equalizer=f=250:t=q:w=1:g=-2,equalizer=f=3200:t=q:w=1.2:g=3,deesser=i=0.4,acompressor=threshold=0.12:ratio=3.5:attack=8:release=160:makeup=2"
 clean = {c: load(p, af=VOICE) for c, p in e["src"].items()}
-dia = np.zeros(N); speech = np.zeros(N); f8 = int(.01 * SR); ramp = np.linspace(0, 1, f8)
+dia = np.zeros(N); speech = np.zeros(N); f8 = int(.025 * SR); ramp = np.linspace(0, 1, f8)
 for it in e["items"]:
     a = clean[it["src"]][int(it["in"] * SR):int(it["out"] * SR)].copy(); a[:f8] *= ramp; a[-f8:] *= ramp[::-1]
     i = int((TI + it["start"]) * SR); m = min(len(a), N - i); dia[i:i + m] += a[:m]; speech[i:i + m] = 1
