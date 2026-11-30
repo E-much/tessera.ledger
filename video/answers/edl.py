@@ -53,7 +53,7 @@ def phrase(clip, a, b, in_ov=None, out_ov=None):
     W = words(clip)
     idx = [i for i, w in enumerate(W) if a - .06 <= w["t0"] <= b + .06]
     i0, i1 = idx[0], idx[-1]
-    t_in = min(max(W[i0]["t0"] - .15, (W[i0 - 1]["t1"] + .03) if i0 > 0 else 0), W[i0]["t0"] - .01)
+    t_in = max(0, min(max(W[i0]["t0"] - .15, (W[i0 - 1]["t1"] + .03) if i0 > 0 else 0), W[i0]["t0"] - .01))
     t_out = min(W[i1]["t1"] + .22, (W[i1 + 1]["t0"] - .03) if i1 + 1 < len(W) else W[i1]["t1"] + .35)
     if in_ov is not None: t_in = in_ov
     if out_ov is not None: t_out = out_ov

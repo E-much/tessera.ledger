@@ -37,7 +37,9 @@ VOICE = "highpass=f=85,afftdn=nf=-28:nr=14,equalizer=f=250:t=q:w=1:g=-2,equalize
 clean = {c: load(p, af=VOICE) for c, p in e["src"].items()}
 dia = np.zeros(N); speech = np.zeros(N); f8 = int(.025 * SR); ramp = np.linspace(0, 1, f8)
 for it in e["items"]:
-    a = clean[it["src"]][int(it["in"] * SR):int(it["out"] * SR)].copy(); a[:f8] *= ramp; a[-f8:] *= ramp[::-1]
+    i0 = int(it["in"] * SR); a = clean[it["src"]][max(0, i0):int(it["out"] * SR)].copy()
+    if i0 < 0: a = np.concatenate([np.zeros(-i0), a])          # in-point just before 0 s: keep sync
+    a[:f8] *= ramp; a[-f8:] *= ramp[::-1]
     i = int((TI + it["start"]) * SR); m = min(len(a), N - i); dia[i:i + m] += a[:m]; speech[i:i + m] = 1
 D = np.sqrt(np.mean(dia[speech > 0] ** 2)) + 1e-9; dia *= 0.12 / D; D = 0.12
 
