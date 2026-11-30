@@ -12,7 +12,7 @@ FIX = {
     "IMG_2197": {"votes": "vaults", "approved": "above", "targets,": "target,"},
     "IMG_2188": {"books,": "box,", "books": "box"},
     "IMG_2176": {"your": "real", "Chain.": "chain."},
-    "IMG_2207": {"entities,": "equities,", "basis": "-based"},
+    "IMG_2207": {"entities,": "equities,", "basis": "persons"},
 }
 
 def words(clip):
@@ -24,7 +24,7 @@ def words(clip):
         if clip == "IMG_2154" and t == "much" and i + 2 < len(w) and w[i + 1]["w"] == "to":   # "much to it or" -> "match trades or"
             out.append({**x, "w": "match"}); w[i + 1]["w"] = "trades"; continue
         if clip == "IMG_2154" and t == "it" and out and out[-1]["w"] == "trades": continue
-        if clip == "IMG_2207" and t == "basis": t = "-based"
+        if clip == "IMG_2207" and t == "basis": t = "persons"
         elif t in fx and fx[t] is not None and clip != "IMG_2154": t = fx[t]
         out.append({**x, "w": t})
     # join "US -based" -> "US-based"
