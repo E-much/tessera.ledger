@@ -1,53 +1,52 @@
-"""Owner's FAQ answers v2: clean phrases only (no fillers, grammar slips or look-downs), dramatic concept
+"""Owner's FAQ answers v5 (re-recorded clips, natural cut): clean phrases only (no fillers, grammar slips or look-downs), dramatic concept
 cutaways over the voice, no FAQ explainer cards. -> build/ans/edl.json (schema used by answers/render.html).
 Body timeline starts at 0; the 3D phone search intro is rendered separately and placed in front."""
 import json, os
 R = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-SRC = f"{R}/sources/owner_answers"
+SRC = f"{R}/sources/owner_answers2"      # v5: the owner's re-recorded clips (1 Dec)
 
 # whisper mishearings -> what the owner said
-FIX = {("IMG_2154", "much"): "match", ("IMG_2171", "treat"): "trade",
-       ("IMG_2197", "votes"): "vaults", ("IMG_2188", "books,"): "box.", ("IMG_2176", "your"): "real",
-       ("IMG_2176", "Chain."): "chain.", ("IMG_2207", "entities,"): "equities,", ("IMG_2207", "basis"): "persons",
-       ("IMG_2190", "market"): "markets"}
-DROP = {("IMG_2154", "it")}   # "much to it" was one phrase: "match trades"
+FIX = {("IMG_2249", "accounts"): "account", ("IMG_2249", "approver"): "approval", ("IMG_2249", "stated"): "restricted",
+       ("IMG_2249", "nope"): "Nope,", ("IMG_2249", "tessera"): "Tessera", ("IMG_2249", "solana"): "Solana",
+       ("IMG_2249", "uk"): "UK", ("IMG_2249", "us"): "US.", ("IMG_2249", "yeah"): "Yeah.",
+       ("IMG_2268", "Shin."): "chain.", ("IMG_2277", "Unchain"): "on-chain", ("IMG_2277", "votes,"): "vaults,",
+       ("IMG_2277", "vote"): "vault", ("IMG_2282", "the"): "they", ("IMG_2282", "camera"): "can", ("IMG_2282", "is"): "rise",
+       ("IMG_2282", "shipper."): "cheaper."}
+DROP = {("IMG_2249", "with")}             # "out of, um, with stated" = "out of, um, restricted"
+POST = {"24-7.": "24/7."}
+FILLER = {"um", "uh", "um,", "uh,"}       # kept in the audio (natural), hidden from captions
 
 def words(clip):
     out = []
     for x in json.load(open(f"{SRC}/{clip}.words.json")):
-        if clip == "IMG_2154" and x["w"] == "to" and out and out[-1]["w"] == "match": out[-1] = {**out[-1], "w": "match trades", "t1": x["t1"]}; continue
-        if (clip, x["w"]) in DROP and out and out[-1]["w"] == "match trades": continue
+        if (clip, x["w"]) in DROP: continue
+        if clip == "IMG_2282" and x["w"] == "the" and x["t0"] > 2: out.append(x); continue   # only the first "the" is "they"
         w = FIX.get((clip, x["w"]), x["w"])
-        if w.startswith("-") and out: out[-1] = {**out[-1], "w": out[-1]["w"] + w, "t1": x["t1"]}; continue
+        if w.startswith("-") and out: out[-1] = {**out[-1], "w": POST.get(out[-1]["w"] + w, out[-1]["w"] + w), "t1": x["t1"]}; continue
         out.append({**x, "w": w})
     return out
 
-# each answer = list of phrases (clip, start-time of first word, start-time of last word) using the transcript times
-ANS = [  # natural version: keeps "yeah / so / you know / I mean" lead-ins, drops only slips and look-downs
-    ("Who can use Tessera?", [("IMG_2146", 0.56, 5.0), ("IMG_2146", 14.0, 18.1),
-                              ("IMG_2154", 5.5, 12.4), ("IMG_2154", 12.8, 14.3), ("IMG_2154", 16.4, 16.6), ("IMG_2154", 18.1, 20.6)]),
-    ("Which wallets work?", [("IMG_2171", 4.7, 11.8)]),
-    ("How do Tessera token presales work?", [("IMG_2197", 5.4, 9.3), ("IMG_2197", 11.9, 12.2), ("IMG_2197", 12.9, 15.9),
-                              ("IMG_2199", 0.3, 4.3), ("IMG_2200", 0.0, 8.4), ("IMG_2200", 11.2, 13.6), ("IMG_2200", 16.1, 19.2)]),
-    ("How do I trade and sell my tokens?", [("IMG_2190", 5.6, 11.4), ("IMG_2190", 12.2, 13.3)]),
-    ("How are the assets legally structured?", [("IMG_2188", 3.4, 16.2), ("IMG_2188", 20.3, 22.7)]),
-    ("How do I know the tokens are really backed?", [("IMG_2176", 12.2, 13.97, None, 14.9), ("IMG_2176", 15.95, 17.0, 15.98, None), ("IMG_2176", 18.09, 22.93)]),
+# opening, then each answer = (white card question, phrases (clip, start-time of first word, start-time of last word))
+OPEN = [("IMG_2286", 0.2, 11.65)]
+ANS = [
+    ("Do I need approval to use Tessera?", [("IMG_2249", 1.6, 16.6)]),
+    ("How do Tessera token presales work?", [("IMG_2277", 0.4, 18.6), ("IMG_2282", 0.6, 12.85), ("IMG_2283", 1.1, 10.05)]),
+    ("Can I sell my tokens anytime?", [("IMG_2223", 2.3, 3.1), ("IMG_2223", 6.3, 14.6)]),
+    ("How do I know the tokens are really backed?", [("IMG_2268", 3.98, 20.6)]),
 ]
-OUTRO = [("IMG_2207", 0.0, 2.4), ("IMG_2207", 5.1, 5.9), ("IMG_2207", 9.2, 9.3), ("IMG_2207", 12.3, 13.3),
-         ("IMG_2207", 14.6, 19.2), ("IMG_2207", 20.1, 22.1)]
+NOTE_Q = 2
 NOTE_Q4 = "Liquidity can be thin  ·  Selling is a transfer, not a redemption"
 
-# dramatic cutaways: (clip, first word, scene, label) -> scene plays from that word for its duration, voice continues
-CUTS = [("IMG_2146", "restricted", "restricted"), ("IMG_2154", "non-custodial", "vaultkey"), ("IMG_2154", "Solana", "wallet"),
-        ("IMG_2171", "Solflare,", "wallets"), ("IMG_2197", "presales", "vault"), ("IMG_2197", "first", "fcfs"),
-         ("IMG_2199", "tier", "stairs"), ("IMG_2200", "claim", "claim"),
-        ("IMG_2200", "market", "market"), ("IMG_2190", "anytime,", "clock"), ("IMG_2190", "Jupiter", "dexes"), ("IMG_2188", "separate", "boxes"),
-        ("IMG_2176", "Chainlink", "chain"), ("IMG_2176", "verify", "verify"),
-        ("IMG_2207", "dollar", "coin"), ("IMG_2207", "US", "restricted")]
-CUT_DUR = {"vault": 2.6, "stairs": 2.4, "chain": 2.8, "boxes": 2.6, "market": 2.4, "claim": 2.4, "wallets": 2.8}
-SLAMS = {("IMG_2154", "approval"): ("NO APPROVAL", True), ("IMG_2154", "accreditation"): ("NO ACCREDITATION", False),
-         ("IMG_2190", "24x7."): ("24/7", True), ("IMG_2188", "portfolio"): ("ONE PORTFOLIO, ONE COMPANY", False),
-         ("IMG_2176", "anyone"): ("ANYONE CAN VERIFY", True)}
+# dramatic cutaways: (clip, first word, scene) -> scene plays from that word, beside the speaker, voice continues
+CUTS = [("IMG_2249", "hold", "vaultkey"), ("IMG_2249", "Solana", "wallet"), ("IMG_2249", "dollar", "coin"),
+        ("IMG_2249", "jurisdictions", "restricted"),
+        ("IMG_2277", "presales", "vault"), ("IMG_2277", "first", "fcfs"), ("IMG_2277", "pro", "prorata"),
+        ("IMG_2282", "tier", "stairs"), ("IMG_2282", "claimable", "claim"), ("IMG_2283", "market", "market"),
+        ("IMG_2223", "any", "clock"), ("IMG_2223", "Jupiter", "dexes"),
+        ("IMG_2268", "separate", "boxes"), ("IMG_2268", "Chainlink", "chain"), ("IMG_2268", "verifiable.", "verify")]
+CUT_DUR = {"vault": 2.6, "stairs": 2.4, "chain": 2.8, "boxes": 2.4, "market": 2.4, "claim": 2.4, "verify": 2.6}
+SLAMS = {("IMG_2249", "approval"): ("NO APPROVAL", False),
+         ("IMG_2223", "24/7."): ("24/7", True), ("IMG_2268", "verifiable"): ("VERIFIABLE ON-CHAIN", False)}
 
 def phrase(clip, a, b, in_ov=None, out_ov=None):
     W = words(clip)
@@ -81,7 +80,7 @@ def add(p):
     items.append({"kind": "clip", "src": p["src"], "in": p["in"], "out": p["out"], "start": round(T, 3), "dur": round(d, 3), "zoom": 1.0 if z else 1.12})
     for w in p["words"]:
         tw = round(T + w["t0"] - p["in"], 3)
-        caps.append({"t0": tw, "t1": round(T + w["t1"] - p["in"], 3), "w": w["w"]})
+        if w["w"].lower() not in FILLER: caps.append({"t0": tw, "t1": round(T + w["t1"] - p["in"], 3), "w": w["w"]})
         k = (p["src"], w["w"])
         if k in SLAMS and k not in used:
             used.add(k); txt, beh = SLAMS[k]; slams.append({"t": tw, "text": txt, "behind": beh})
@@ -91,22 +90,18 @@ def add(p):
                 broll.append({"t": round(tw - .05, 3), "dur": d2, "src": c[2], "in": 0, "cut": True}); sfx.append({"t": round(tw - .05, 3), "n": "cut"})
     T += d
 
+for s in OPEN:
+    for p in phrase(*s): add(p)
+items[0]["lower_third"] = ["@EMUCH4PF", "TESSERA AMBASSADOR  ·  YOUR TESSERA FAQ"]
+T += 0.3
 for qi, (q, segs) in enumerate(ANS):
-    if qi > 0:
-        cards.append({"start": round(T, 3), "dur": 2.6, "kind": "chapter", "text": q, "n": qi + 1}); sfx.append({"t": round(T, 3), "n": "impact"}); T += 2.6
+    cards.append({"start": round(T, 3), "dur": 2.6, "kind": "chapter", "text": q, "n": qi + 1}); sfx.append({"t": round(T, 3), "n": "impact"}); T += 2.6
     t0 = T
     for s in segs:
         for p in phrase(*s): add(p)
-    if qi == 0:
-        items[0]["lower_third"] = ["@EMUCH4PF", "TESSERA AMBASSADOR  ·  YOUR TESSERA FAQ"]
-        slams.append({"t": 0.15, "text": "WHO CAN USE TESSERA?", "behind": False, "title": True})
     qtags.append({"t0": round(t0, 3), "t1": round(T, 3), "text": q})
-    if qi == 3: notes.append({"t0": round(t0 + .6, 3), "t1": round(T + .4, 3), "text": NOTE_Q4})
-    T += 0.35
-cards.append({"start": round(T, 3), "dur": 2.4, "kind": "chapter", "text": "One more thing.", "n": 7}); sfx.append({"t": round(T, 3), "n": "impact"}); T += 2.4
-for s in OUTRO:
-    for p in phrase(*s): add(p)
-T += 0.3
+    if qi == NOTE_Q: notes.append({"t0": round(t0 + .6, 3), "t1": round(T + .4, 3), "text": NOTE_Q4})
+    T += 0.35 if qi < len(ANS) - 1 else 1.4   # let the last cutaway finish before the end card
 cards.append({"start": round(T, 3), "dur": 7.5, "kind": "end", "text": "Everything you need to know."}); sfx.append({"t": round(T, 3), "n": "hit"}); T += 7.5
 cards.append({"start": round(T, 3), "dur": 6.0, "kind": "credits"}); T += 6.0
 # don't let a cutaway run into a card or the next cutaway
