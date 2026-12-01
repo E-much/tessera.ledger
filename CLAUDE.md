@@ -59,6 +59,15 @@ many rounds of feedback; follow them without being asked again.
 - **Skin retouch on the face** (`answers/retouch.py`: skin mask + gentle smoothing/redness evening; keep it natural).
 - Opening line is **"Wagwan guys"** (Whisper hears "What's going on"). Q6 opens "this is a **beautiful** question".
 - Keep the owner's "selling your tokens is just as easy as buying it" (owner wants it).
+- **Logos appear only where the owner names them**, each one popping up beside them the moment it's said
+  (Jupiter on one side, Meteora on the other; Solflare / Phantom / MetaMask one by one). A plain "Solana wallet"
+  mention gets no wallet-logo row.
+- Lines the owner re-records as **voice notes** (camera not on them) play as **full-screen animation moments**: the matching
+  animation large in the centre over a blurred, dimmed shot of the room, captions on, then back to the owner on camera.
+  Match their loudness to the camera takes.
+- **Make it really dramatic**: keyword slams in the owner's own words (some behind, most in front), flashes and hits on
+  each animation moment, logos popping in with a hit.
+- **End card for this video: logo + "Tessera" only, no "@Tessera_PE".**
 - Logo cutaways (wallets, DEXes, Solana, Chainlink) must be **fully visible**, fitted into the free wall on the frame's
   left (`answers/cutbox.py` + drawOverlay), never cut off by the edge.
 - **No FAQ explainer cards.** Instead, **dramatic concept cutaways** over the voice (`answers/cuts.html`): vault opening onto
