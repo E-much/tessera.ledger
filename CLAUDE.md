@@ -56,7 +56,7 @@ many rounds of feedback; follow them without being asked again.
   transcribing each spliced candidate (whisper merges short words), never cut mid-word.
 - **Framing: wide, the owner sits back in the frame** (full 1920×1080, no tight crop/punch-in on the face);
   only a slight 1.06 change on cuts inside one clip.
-- **Skin retouch on the face** (`answers/retouch.py`: skin mask + gentle smoothing/redness evening; keep it natural).
+- **No skin retouch: leave the owner's face as it is** (owner, 1 Dec: "the pimples clean is too much"). Don't run `answers/retouch.py`.
 - Opening line is **"Wagwan guys"** (Whisper hears "What's going on"). Q6 opens "this is a **beautiful** question".
 - Keep the owner's "selling your tokens is just as easy as buying it" (owner wants it).
 - **Logos appear only where the owner names them**, each one popping up beside them the moment it's said

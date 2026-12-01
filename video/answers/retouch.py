@@ -1,4 +1,5 @@
 """Gentle skin retouch on the extracted speaker frames: face-skin mask (MediaPipe selfie_multiclass) ->
+# NOTE: owner asked NOT to retouch their face (1 Dec). Kept only for reference; not part of the pipeline.
 edge-preserving smoothing + blemish lift on skin only; eyes, brows, lips, beard and edges stay sharp.
 usage: python3 answers/retouch.py [frame dirs...]   (default: every build/ans/frames/*c dir, in place)"""
 import sys, os, glob, cv2, numpy as np, mediapipe as mp
