@@ -51,6 +51,16 @@ many rounds of feedback; follow them without being asked again.
 - **But don't make the cutting obvious.** Keep natural lead-ins ("yeah, basically…", "so…", "you know, the likes of…",
   "I mean…") and short natural pauses; only split a phrase on really long gaps; punch-in zoom only on real jumps,
   not on every join; ~25 ms audio crossfades. Remove only real slips and look-downs, not every filler.
+- **Remove the "so"s the owner uses to remember the next line** (sentence-initial "So" after a pause, "So yeah" + pause),
+  so it doesn't feel crammed; keep the conversational ones ("Okay, so…", "So that's it."). Find exact cut points by
+  transcribing each spliced candidate (whisper merges short words), never cut mid-word.
+- **Framing: wide, the owner sits back in the frame** (full 1920×1080, no tight crop/punch-in on the face);
+  only a slight 1.06 change on cuts inside one clip.
+- **Skin retouch on the face** (`answers/retouch.py`: skin mask + gentle smoothing/redness evening; keep it natural).
+- Opening line is **"Wagwan guys"** (Whisper hears "What's going on"). Q6 opens "this is a **beautiful** question".
+- Keep the owner's "selling your tokens is just as easy as buying it" (owner wants it).
+- Logo cutaways (wallets, DEXes, Solana, Chainlink) must be **fully visible**, fitted into the free wall on the frame's
+  left (`answers/cutbox.py` + drawOverlay), never cut off by the edge.
 - **No FAQ explainer cards.** Instead, **dramatic concept cutaways** over the voice (`answers/cuts.html`): vault opening onto
   Solana, real wallet/DEX logos flying in, US/UK flags with a RESTRICTED stamp, Chainlink logo + VERIFIED, 24/7 clock,
   price stairs, claim, market, segregated boxes, $1 coin. **They sit in the same frame as the speaker, beside them
@@ -66,7 +76,8 @@ many rounds of feedback; follow them without being asked again.
 
 - Music: **energetic and cinematic**, no vocals. Currently the owner's chosen track
   (`video/assets/music/`), looped on whole beats.
-- **Loud in the intro, on white cards and on the logo; about 20 dB under the voice while someone talks.**
+- **Loud in the intro, on white cards and on the logo.** Under the voice: about 20 dB down for interview edits;
+  **for the owner's FAQ answers they want the beat louder, ~12 dB under the voice** (1 Dec).
 - **Whooshes very quiet.** Punchy impacts on keyword hits are fine. No piano/extra melodic stingers over the song.
 - Claude cannot listen to audio: check levels by measurement and ask the owner to confirm by ear.
 

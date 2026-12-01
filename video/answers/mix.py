@@ -52,7 +52,7 @@ CUTB = np.zeros(N)
 for b in e["broll"]:
     a, bb = int((TI + b["t"]) * SR), int((TI + b["t"] + b["dur"]) * SR); CUTB[a:bb] = 1
 k = int(.35 * SR); sm = np.convolve(speech, np.ones(k) / k, "same")
-lv = lv * (1 - sm) + (0.1 + 0.05 * CUTB) * sm           # ~20 dB under the voice (a touch more during animations)
+lv = lv * (1 - sm) + (0.24 + 0.04 * CUTB) * sm          # owner (1 Dec): beat louder under the voice, ~12 dB under it
 lv[:int(TF * SR)] = 0; lv[int(TF * SR):int(TI * SR)] = 0.75
 song *= D * lv * np.clip((T - t) / 4, 0, 1)
 

@@ -11,34 +11,38 @@ FIX = {("IMG_2249", "accounts"): "account", ("IMG_2249", "approver"): "approval"
        ("IMG_2249", "uk"): "UK", ("IMG_2249", "us"): "US.", ("IMG_2249", "yeah"): "Yeah.",
        ("IMG_2268", "Shin."): "chain.", ("IMG_2277", "Unchain"): "on-chain", ("IMG_2277", "votes,"): "vaults,",
        ("IMG_2277", "vote"): "vault", ("IMG_2282", "the"): "they", ("IMG_2282", "camera"): "can", ("IMG_2282", "is"): "rise",
-       ("IMG_2282", "shipper."): "cheaper."}
+       ("IMG_2282", "shipper."): "cheaper.", ("IMG_2268", "billions"): "beautiful"}
 DROP = {("IMG_2249", "with")}             # "out of, um, with stated" = "out of, um, restricted"
+DROP_AT = {("IMG_2268", "So", 19.72)}      # filler "so" cut out of the audio (shares a start time with the next word)
 POST = {"24-7.": "24/7."}
 FILLER = {"um", "uh", "um,", "uh,"}       # kept in the audio (natural), hidden from captions
 
 def words(clip):
     out = []
     for x in json.load(open(f"{SRC}/{clip}.words.json")):
-        if (clip, x["w"]) in DROP: continue
+        if (clip, x["w"]) in DROP or (clip, x["w"], x["t0"]) in DROP_AT: continue
+        if clip == "IMG_2286" and x["w"] in ("going", "on") and x["t0"] < 1.2: out[-1] = {**out[-1], "w": "Wagwan" if x["w"] == "going" else "Wagwan", "t1": x["t1"]}; continue
         if clip == "IMG_2282" and x["w"] == "the" and x["t0"] > 2: out.append(x); continue   # only the first "the" is "they"
         w = FIX.get((clip, x["w"]), x["w"])
         if w.startswith("-") and out: out[-1] = {**out[-1], "w": POST.get(out[-1]["w"] + w, out[-1]["w"] + w), "t1": x["t1"]}; continue
+        if clip == "IMG_2286" and w == "What's": w = "Wagwan"           # the owner says "Wagwan guys"
         out.append({**x, "w": w})
     return out
 
 # opening, then each answer = (white card question, phrases (clip, start-time of first word, start-time of last word))
 OPEN = [("IMG_2286", 0.2, 11.65)]
-ANS = [
-    ("Do I need approval to use Tessera?", [("IMG_2249", 1.6, 16.6)]),
+ANS = [   # phrases: (clip, first-word start, last-word start, in override, out override); filler "so"s cut at measured gaps
+    ("Do I need approval to use Tessera?", [("IMG_2249", 1.6, 8.49, None, 8.72), ("IMG_2249", 9.07, 16.6, 9.10, None)]),
     ("How do Tessera token presales work?", [("IMG_2277", 0.4, 18.6), ("IMG_2282", 0.6, 12.85), ("IMG_2283", 1.1, 10.05)]),
-    ("Can I sell my tokens anytime?", [("IMG_2223", 2.3, 3.1), ("IMG_2223", 6.3, 14.6)]),
-    ("How do I know the tokens are really backed?", [("IMG_2268", 3.98, 20.6)]),
+    ("Can I sell my tokens anytime?", [("IMG_2223", 2.3, 5.94, None, 6.16), ("IMG_2223", 6.42, 11.94, 6.39, 12.96), ("IMG_2223", 14.14, 14.6, 13.96, None)]),
+    ("How do I know the tokens are really backed?", [("IMG_2268", 1.1, 3.34, None, 3.56), ("IMG_2268", 4.12, 19.24, 4.22, 19.70),
+                                                     ("IMG_2268", 19.72, 20.6, 19.99, None)]),
 ]
 NOTE_Q = 2
 NOTE_Q4 = "Liquidity can be thin  ·  Selling is a transfer, not a redemption"
 
 # dramatic cutaways: (clip, first word, scene) -> scene plays from that word, beside the speaker, voice continues
-CUTS = [("IMG_2249", "hold", "vaultkey"), ("IMG_2249", "Solana", "wallet"), ("IMG_2249", "dollar", "coin"),
+CUTS = [("IMG_2249", "hold", "vaultkey"), ("IMG_2249", "Solana", "wallets"), ("IMG_2249", "dollar", "coin"),
         ("IMG_2249", "jurisdictions", "restricted"),
         ("IMG_2277", "presales", "vault"), ("IMG_2277", "first", "fcfs"), ("IMG_2277", "pro", "prorata"),
         ("IMG_2282", "tier", "stairs"), ("IMG_2282", "claimable", "claim"), ("IMG_2283", "market", "market"),
@@ -75,10 +79,11 @@ PREV = {"src": None, "out": 0}
 def add(p):
     global T, z
     d = p["out"] - p["in"]
-    if PREV["src"] == p["src"] and p["in"] - PREV["out"] > 0.8: z ^= 1     # visible jump inside a clip -> change framing
+    if PREV["src"] == p["src"] and p["in"] - PREV["out"] > 0.15: z ^= 1    # cut inside a clip -> small framing change hides the jump
     PREV.update(src=p["src"], out=p["out"])
-    items.append({"kind": "clip", "src": p["src"], "in": p["in"], "out": p["out"], "start": round(T, 3), "dur": round(d, 3), "zoom": 1.0 if z else 1.12})
-    for w in p["words"]:
+    items.append({"kind": "clip", "src": p["src"], "in": p["in"], "out": p["out"], "start": round(T, 3), "dur": round(d, 3), "zoom": 1.06 if z else 1.0})
+    for wi, w in enumerate(p["words"]):
+        if wi == 0 and caps and caps[-1]["w"].endswith(".") and w["w"][:1].islower(): w = {**w, "w": w["w"][:1].upper() + w["w"][1:]}
         tw = round(T + w["t0"] - p["in"], 3)
         if w["w"].lower() not in FILLER: caps.append({"t0": tw, "t1": round(T + w["t1"] - p["in"], 3), "w": w["w"]})
         k = (p["src"], w["w"])

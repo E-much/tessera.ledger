@@ -69,8 +69,11 @@ const ocv=document.createElement('canvas');ocv.width=W;ocv.height=H;const oc=ocv
 async function drawOverlay(b,T){const bi=E.broll.indexOf(b),l=T-b.t;const fn=Math.max(1,Math.min(Math.floor(l*30)+1,Math.round(b.dur*30)+2));
   const im=await loadImg(`../build/ans/cuts/${pad(bi,2)}/${pad(fn,5)}.png`);
   const fin=eo(l/.22),fout=1-eo((l-(b.dur-.18))/.18),a=Math.min(fin,fout);
-  const g=x.createLinearGradient(W*.5,0,W,0);g.addColorStop(0,'rgba(0,0,0,0)');g.addColorStop(1,`rgba(0,0,0,${.55*a})`);x.fillStyle=g;x.fillRect(0,0,W,H);
-  if(im){const s=.5*(1+(1-fin)*.25),cx=W*.8+(1-fin)*140,cy=H*.42;x.save();x.globalAlpha=a;x.translate(cx,cy);x.scale(s,s);x.drawImage(im,-W/2,-H/2,W,H);x.restore();x.globalAlpha=1}}
+  // free wall space on the speaker's left (frame left); the whole scene is fitted into it, nothing cut off
+  const g=x.createLinearGradient(W*.46,0,0,0);g.addColorStop(0,'rgba(0,0,0,0)');g.addColorStop(1,`rgba(0,0,0,${.5*a})`);x.fillStyle=g;x.fillRect(0,0,W,H);
+  if(im){const bx=b.box||[0,0,W,H],bw=bx[2]-bx[0],bh=bx[3]-bx[1],rx0=W*.025,rx1=W*.37,ry0=H*.07,ry1=H*.66;
+    const s0=Math.min((rx1-rx0)/bw,(ry1-ry0)/bh,1.2),s=s0*(1+(1-fin)*.2),cx=(rx0+rx1)/2-(1-fin)*110,cy=(ry0+ry1)/2;
+    x.save();x.globalAlpha=a;x.translate(cx,cy);x.scale(s,s);x.drawImage(im,bx[0],bx[1],bw,bh,-bw/2,-bh/2,bw,bh);x.restore();x.globalAlpha=1}}
 async function drawBroll(b,T){const bi=E.broll.indexOf(b),l=T-b.t;const fn=Math.max(1,Math.min(Math.floor(l*30)+1,Math.round(b.dur*30)+2));
   const im=await loadImg(`../build/ans/cuts/${pad(bi,2)}/${pad(fn,5)}.jpg`);rect(0,0,W,H,'#F2F3EE');
   // whip in from the right, quick zoom settle; whip out on the last frames
