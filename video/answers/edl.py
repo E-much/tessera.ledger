@@ -5,7 +5,7 @@ import json, os
 R = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SRC = f"{R}/sources/owner_answers2"      # v5: the owner's re-recorded clips (1 Dec)
 SRC3 = f"{R}/sources/owner_answers3"     # v7: corrected lines, recorded as voice notes (camera not on the owner)
-SRC1 = f"{R}/sources/owner_answers"      # first recordings (30 Nov): only the wallets answer is still used
+SRC1 = f"{R}/sources/owner_answers"      # first recordings (30 Nov): no longer used
 def srcdir(clip): return SRC3 if os.path.exists(f"{SRC3}/{clip}.mov") else (SRC if os.path.exists(f"{SRC}/{clip}.mov") else SRC1)
 VOICE_ONLY = {c[:-4] for c in os.listdir(SRC3) if c.endswith(".mov")}
 
@@ -17,6 +17,7 @@ FIX = {("IMG_2249", "accounts"): "account", ("IMG_2249", "approver"): "approval"
        ("IMG_2277", "vote"): "vault", ("IMG_2282", "the"): "they", ("IMG_2282", "camera"): "can", ("IMG_2282", "is"): "rise",
        ("IMG_2282", "shipper."): "cheaper.", ("IMG_2268", "billions"): "beautiful", ("IMG_2333", "visited"): "restricted",
        ("IMG_2345", "So,"): "So"}
+FIX_AT = {("IMG_2239", "assets", 16.4): "access", ("IMG_2239", "eat", 16.88): "it"}   # "You have access to it anytime."
 DROP = {("IMG_2249", "with")}             # "out of, um, with stated" = "out of, um, restricted"
 DROP_AT = {("IMG_2268", "So", 19.72)}      # filler "so" cut out of the audio (shares a start time with the next word)
 POST = {"24-7.": "24/7."}
@@ -28,7 +29,7 @@ def words(clip):
         if (clip, x["w"]) in DROP or (clip, x["w"], x["t0"]) in DROP_AT: continue
         if clip == "IMG_2286" and x["w"] in ("going", "on") and x["t0"] < 1.2: out[-1] = {**out[-1], "w": "Wagwan" if x["w"] == "going" else "Wagwan", "t1": x["t1"]}; continue
         if clip == "IMG_2282" and x["w"] == "the" and x["t0"] > 2: out.append(x); continue   # only the first "the" is "they"
-        w = FIX.get((clip, x["w"]), x["w"])
+        w = FIX_AT.get((clip, x["w"], x["t0"]), FIX.get((clip, x["w"]), x["w"]))
         if w.startswith("-") and out: out[-1] = {**out[-1], "w": POST.get(out[-1]["w"] + w, out[-1]["w"] + w), "t1": x["t1"]}; continue
         if clip == "IMG_2286" and w == "What's": w = "Wagwan"           # the owner says "Wagwan guys"
         out.append({**x, "w": w})
@@ -39,7 +40,7 @@ OPEN = [("IMG_2286", 0.2, 11.65)]
 ANS = [   # phrases: (clip, first-word start, last-word start, in override, out override)
     # IMG_23xx = the owner's corrected lines (voice only) -> shown as full-screen animation moments
     ("Do I need approval to use Tessera?", [("IMG_2249", 1.6, 8.49, None, 8.72), ("IMG_2249", 9.07, 11.69, 9.10, 11.98), ("IMG_2333", 1.1, 5.1)]),
-    ("Which wallets work?", [("IMG_2171", 4.7, 11.8)]),
+    ("Which wallets work?", [("IMG_2239", 1.5, 18.9)]),
     ("How do Tessera token presales work?", [("IMG_2347", 1.2, 10.0), ("IMG_2335", 1.1, 5.9), ("IMG_2336", 1.4, 3.6), ("IMG_2337", 1.2, 3.6),
                                              ("IMG_2340", 0.9, 4.6), ("IMG_2283", 1.1, 10.05)]),
     ("Can I sell my tokens anytime?", [("IMG_2223", 2.3, 5.94, None, 6.16), ("IMG_2223", 6.42, 11.94, 6.39, 12.96), ("IMG_2341", 1.0, 2.6)]),
@@ -50,19 +51,19 @@ NOTE_Q = 3
 NOTE_Q4 = "Liquidity can be thin  ·  Selling is a transfer, not a redemption"
 
 # dramatic cutaways: (clip, first word, scene) -> scene plays from that word, beside the speaker, voice continues
-CUTS = [("IMG_2249", "hold", "vaultkey"), ("IMG_2249", "Solana", "wallet"),         ("IMG_2333", "restricted", "restricted"),
+CUTS = [("IMG_2239", "owner", "vaultkey"), ("IMG_2249", "Solana", "wallet"),         ("IMG_2333", "restricted", "restricted"),
         ("IMG_2347", "Every", "token"), ("IMG_2347", "on-chain", "vault"), ("IMG_2335", "first", "fcfs"), ("IMG_2335", "pro", "prorata"),
         ("IMG_2336", "price", "stairs"), ("IMG_2340", "claim", "claim"), ("IMG_2283", "list", "market"),
         ("IMG_2341", "tradable", "clock"),
         ("IMG_2343", "asset", "token"), ("IMG_2344", "backed", "boxes"), ("IMG_2268", "puts", "chain"), ("IMG_2345", "token", "verify")]
 CUT_DUR = {"market": 1.7, "wallet": 1.6, "vault": 2.6, "stairs": 2.4, "chain": 2.8, "boxes": 2.4, "market": 2.4, "claim": 2.4, "verify": 2.6}
 SLAMS = {("IMG_2286", "frequently"): ("FREQUENTLY ASKED QUESTIONS", False),
-         ("IMG_2249", "approval"): ("NO APPROVAL", False),
+         ("IMG_2249", "approval"): ("NO APPROVAL", False), ("IMG_2239", "non-custodial."): ("NON-CUSTODIAL", False),
          ("IMG_2283", "decides"): ("THE MARKET DECIDES", False),
          ("IMG_2223", "easy"): ("JUST AS EASY AS BUYING", False), ("IMG_2223", "any"): ("ANY TIME OF THE DAY", True),
          ("IMG_2268", "beautiful"): ("BEAUTIFUL QUESTION", False), ("IMG_2268", "Proof"): ("PROOF OF RESERVE", True)}
 # real logos popping up beside the speaker the moment each one is named: (clip, word, logo, x, y as fraction of frame)
-LOGOS = [("IMG_2171", "Solflare,", "solflare", .17, .30), ("IMG_2171", "Phantom,", "phantom", .84, .30), ("IMG_2171", "MetaMask", "metamask", .17, .60),
+LOGOS = [("IMG_2239", "Solflare,", "solflare", .17, .30), ("IMG_2239", "Phantom,", "phantom", .84, .30), ("IMG_2239", "MetaMask", "metamask", .17, .60),
          ("IMG_2223", "Jupiter", "jupiter", .17, .34), ("IMG_2223", "Meteora.", "meteora", .84, .34)]
 
 def phrase(clip, a, b, in_ov=None, out_ov=None):
