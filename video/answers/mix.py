@@ -36,9 +36,18 @@ put(fx, nm(load(M + "drop.mp3")), TF, .95); put(fx, nm(load(M + "impact.mp3")), 
 VOICE = "highpass=f=85,afftdn=nf=-28:nr=14,equalizer=f=250:t=q:w=1:g=-2,equalizer=f=3200:t=q:w=1.2:g=3,deesser=i=0.4,acompressor=threshold=0.12:ratio=3.5:attack=8:release=160:makeup=2"
 clean = {c: load(p, af=VOICE) for c, p in e["src"].items()}
 dia = np.zeros(N); speech = np.zeros(N); f8 = int(.025 * SR); ramp = np.linspace(0, 1, f8)
+# match loudness between recordings (camera takes vs voice-note lines): same speech RMS for every source
+lv_src = {}
+for it in e["items"]:
+    seg = clean[it["src"]][max(0, int(it["in"] * SR)):int(it["out"] * SR)]
+    lv_src.setdefault(it["src"], []).append(seg)
+rms_src = {c: np.sqrt(np.mean(np.concatenate(v) ** 2)) + 1e-9 for c, v in lv_src.items()}
+ref = np.median(list(rms_src.values())); gain_src = {c: ref / r for c, r in rms_src.items()}
+print("source gains dB:", {c[4:]: round(20 * np.log10(g), 1) for c, g in gain_src.items()})
 for it in e["items"]:
     i0 = int(it["in"] * SR); a = clean[it["src"]][max(0, i0):int(it["out"] * SR)].copy()
     if i0 < 0: a = np.concatenate([np.zeros(-i0), a])          # in-point just before 0 s: keep sync
+    a = a * gain_src[it["src"]]
     a[:f8] *= ramp; a[-f8:] *= ramp[::-1]
     i = int((TI + it["start"]) * SR); m = min(len(a), N - i); dia[i:i + m] += a[:m]; speech[i:i + m] = 1
 D = np.sqrt(np.mean(dia[speech > 0] ** 2)) + 1e-9; dia *= 0.12 / D; D = 0.12
