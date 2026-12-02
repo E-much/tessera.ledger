@@ -21,11 +21,11 @@ FIX = {("IMG_2249", "accounts"): "account", ("IMG_2249", "approver"): "approval"
        ("IMG_2282", "shipper."): "cheaper.", ("IMG_2268", "billions"): "beautiful", ("IMG_2333", "visited"): "restricted",
        ("IMG_2345", "So,"): "So"}
 FIX4 = {("IMG_2411", "accounts"): "account", ("IMG_2409", "where's"): "via", ("IMG_2409", "Solana?"): "Solana.",
-        ("IMG_2409", "owes"): "holds", ("IMG_2407", "vaults"): "vault"}
+        ("IMG_2409", "owes"): "holds", ("IMG_2414", "Where"): "Via", ("IMG_2414", "Solana?"): "Solana.", ("IMG_2407", "vaults"): "vault"}
 FIX_AT4 = {("IMG_2409", "you", 11.0): "your", ("IMG_2409", "assets", 13.6): "access", ("IMG_2407", "vaults", 7.7): "vaults"}
 FIX_AT = {("IMG_2239", "assets", 16.4): "access", ("IMG_2239", "eat", 16.88): "it"}   # "You have access to it anytime."
 DROP = {("IMG_2249", "with")}             # "out of, um, with stated" = "out of, um, restricted"
-DROP_AT = {("IMG_2268", "So", 19.72)}      # filler "so" cut out of the audio (shares a start time with the next word)
+DROP_AT = {("IMG_2268", "So", 19.72), ("IMG_2414", "is", 7.3)}      # filler "so" cut out of the audio (shares a start time with the next word)
 POST = {"24-7.": "24/7."}
 FILLER = {"um", "uh", "um,", "uh,"}       # kept in the audio (natural), hidden from captions
 
@@ -44,10 +44,10 @@ def words(clip):
 
 # v8 (2 Dec re-shoot). Teaser right after "Found it": the punchiest lines, fast, big captions (cold-open style)
 OPEN = []
-TEASER = [("IMG_2405", 7.1, 8.9), ("IMG_2411", 10.1, 10.9), ("IMG_2406", 10.7, 11.3, 10.69, None), ("IMG_2409", 12.1, 12.7)]
+TEASER = [("IMG_2405", 7.1, 8.9), ("IMG_2411", 10.1, 10.9), ("IMG_2406", 10.7, 11.3, 10.69, None), ("IMG_2414", 10.3, 11.0)]
 ANS = [   # phrases: (clip, first-word start, last-word start, in override, out override); filler "so"s cut at tested points
     ("Do I need approval to use Tessera?", [("IMG_2411", 0.9, 15.0)]),
-    ("Which wallets work?", [("IMG_2409", 1.7, 15.2)]),
+    ("Which wallets work?", [("IMG_2414", 0.7, 13.4)]),
     ("How do Tessera token presales work?", [("IMG_2407", 1.1, 18.8), ("IMG_2408", 1.2, 5.1, None, 5.69), ("IMG_2408", 6.07, 13.6, 6.07, None)]),
     ("Can I sell my tokens anytime?", [("IMG_2406", 0.7, 9.6, None, 10.45), ("IMG_2406", 10.7, 11.3, 10.69, None)]),
     ("How are the assets legally structured?", [("IMG_2399", 2.3, 7.6, None, 8.19), ("IMG_2399", 8.72, 10.1, 8.71, 10.86), ("IMG_2399", 11.12, 15.0, 11.15, None)]),
@@ -58,7 +58,7 @@ NOTE_Q4 = "Liquidity can be thin  ·  Selling is a transfer, not a redemption"
 
 # dramatic cutaways: (clip, first word, scene) -> scene plays from that word, beside the speaker, voice continues
 CUTS = [("IMG_2411", "Solana", "wallet"), ("IMG_2411", "dollar.", "coin"), ("IMG_2411", "restricted", "restricted"),
-        ("IMG_2409", "owner", "vaultkey"),
+        ("IMG_2414", "owner", "vaultkey"),
         ("IMG_2407", "T-token", "token"), ("IMG_2407", "vaults", "vault"), ("IMG_2407", "first", "fcfs"), ("IMG_2407", "pro", "prorata"),
         ("IMG_2407", "price", "stairs"), ("IMG_2408", "claim", "claim"),
         ("IMG_2406", "tradable", "clock"),
@@ -67,13 +67,13 @@ CUTS = [("IMG_2411", "Solana", "wallet"), ("IMG_2411", "dollar.", "coin"), ("IMG
 # real footage where the words clearly match (Wikimedia Commons, credited): full frame, captions on
 BVID = {("IMG_2406", "easy"): ("tsq_night", 141.9, 2.2), ("IMG_2408", "list"): ("wtc", 102.4, 1.6)}
 CUT_DUR = {"market": 1.7, "wallet": 1.6, "vault": 2.6, "stairs": 2.4, "chain": 2.8, "boxes": 2.4, "market": 2.4, "claim": 2.4, "verify": 2.6}
-SLAMS = {("IMG_2411", "approval"): ("NO APPROVAL", False), ("IMG_2409", "non-custodial."): ("NON-CUSTODIAL", False),
+SLAMS = {("IMG_2411", "approval"): ("NO APPROVAL", False), ("IMG_2414", "non-custodial."): ("NON-CUSTODIAL", False),
          ("IMG_2408", "decides"): ("THE MARKET DECIDES", False), ("IMG_2406", "any"): ("ANY TIME OF THE DAY", True),
          ("IMG_2399", "portfolio,"): ("ONE PORTFOLIO, ONE COMPANY", True),
          ("IMG_2405", "beautiful"): ("BEAUTIFUL QUESTION", False), ("IMG_2405", "Proof"): ("PROOF OF RESERVE", True),
          ("IMG_2405", "trust"): ("YOU DON'T NEED TO TRUST", False)}
 # real logos popping up beside the speaker the moment each one is named: (clip, word, logo, x, y as fraction of frame)
-LOGOS = [("IMG_2409", "Solflare,", "solflare", .17, .30), ("IMG_2409", "Phantom,", "phantom", .84, .30), ("IMG_2409", "MetaMask.", "metamask", .17, .60),
+LOGOS = [("IMG_2414", "Solflare,", "solflare", .17, .30), ("IMG_2414", "Phantom,", "phantom", .84, .30), ("IMG_2414", "MetaMask.", "metamask", .17, .60),
          ("IMG_2406", "Jupiter", "jupiter", .17, .34), ("IMG_2406", "Meteora.", "meteora", .84, .34)]
 
 def phrase(clip, a, b, in_ov=None, out_ov=None):
