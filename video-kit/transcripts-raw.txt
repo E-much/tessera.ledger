@@ -1,0 +1,69 @@
+===== audio/wm.wav
+[   0.0-   8.2] Thanks for watching!
+===== audio/hadan.wav
+[   0.0-   2.0] would you like to give a brief introduction about yourself?
+[   3.5-   3.7] Sure.
+[   4.6-   6.6] I guess in a nutshell, my background
+[   6.6-  11.2] is undergrad physics degree at Harvard.
+[  11.7-  15.2] Post-Harvard, I was an investment banking
+[  15.2-  18.9] on the sales and trading desk and structured products
+[  18.9-  20.7] at Goldman Sachs for about a decade.
+[  22.3-  24.9] And then I stepped out of iBanking
+[  24.9-  28.9] right around when DeFi really started to come online.
+[  28.9-  31.3] It just was written on the wall to me
+[  31.3-  36.1] that this was really the future direction finance was going in.
+[  37.2-  39.8] Initially, I was just kind of a community member trader.
+[  40.6-  45.3] Then beginning in 2020, I started joining and worked
+[  45.3-  46.8] with different projects, initially
+[  46.8-  48.4] in the Bitcoin DeFi space.
+[  49.4-  53.3] And most recently, I've long been very bullish on RWAs.
+[  54.1-  57.6] And then when went to Sarah, kind of approached me
+[  57.6-  63.5] that private equity RWAs, then all the sevens
+[  63.5-  64.8] lined up in the slot machine.
+[  65.0-  66.7] And I was like, I've got to be a part of this.
+[  67.3-  71.2] So yeah, that kind of takes me to being here today.
+[  72.3-  73.5] Amazing, amazing.
+[  73.8-  77.1] And yeah, I've seen RWAs really start
+[  77.1-  80.5] to pop off late last year and into this year.
+[  81.3-  87.0] I guess, do you attribute it to any one particular thing
+[  87.0-  90.1] that's kind of helped them bring them back into spotlight?
+[  92.2-  97.2] Yeah, I think as early as 2021, I feel for a long time,
+[  97.4-  99.4] RWAs was kind of a buzzword.
+[ 100.1- 103.2] That was kind of like suggesting mass adoption or something
+[ 103.2- 105.3] that was coming down the line in the future.
+[ 106.6- 108.9] To me, this always felt like what
+[ 108.9- 111.9] the end game of what we were building in crypto was.
+[ 112.7- 115.6] That we were building the rails and the infrastructure
+[ 116.4- 119.8] that were beginning with these on-chain tokens, collectibles,
+[ 120.0- 121.3] NFTs, meme coins.
+[ 122.2- 125.7] But that we were basically testing out
+[ 125.7- 129.6] a system that would inevitably be able to handle
+[ 129.6- 131.1] the hundreds of trees.
+===== audio/chan.wav
+[   0.0-   4.3] be a very different one than what we're going to be talking about here today. But if you
+[   4.3-   8.9] wouldn't mind, give us a little bit of background about yourself. Your story is very interesting
+[   8.9-  13.3] in kind of how you came to your current franchise and what you're doing. So if you wouldn't
+[  13.3-  16.1] mind, give us a little bit of introduction and really appreciate you being on with us
+[  16.1-  16.4] today.
+[  17.9-  22.0] Definitely. Yeah, I mean, thank you very much for inviting me on exercise. It's my pleasure
+[  22.0-  31.5] to be here. So my name is Chan, and I founded a project called Tessera, which, as you mentioned,
+[  32.0-  39.9] is tokenizing exposures to pre-IPR companies. Now, I spent, I think, about 17 years in the
+[  39.9-  46.3] investment banks, including Goldman Sachs and JP Morgan and so on, primarily on the structured
+[  46.3-  53.7] derivatives. So that gave me an opportunity to really learn about what private market access
+[  53.7-  63.6] can do as a wealth accumulation tool, and also how the access of it is gated for various
+[  63.6-  73.5] reasons. I have a PhD in computational finance, so that gave me quantitative lens. Now, when
+[  74.3-  82.3] I looked at DeFi and blockchain, I realized it is you have an opportunity to really redesign
+[  82.8-  88.0] what was impossible and transform what was impossible in the trade fight into something
+[  88.0-  95.9] much more usable and accessible to everyone, including the retail. So that's when I started
+[  96.8- 105.0] working on the crypto projects about five years ago, and Tessera, which we launched late
+[ 105.0- 112.8] last year, is the first or the latest project in that. So I think, as you mentioned, the
+[ 112.8- 118.9] secondary, the private equity, many companies are delaying, have been staying private for
+[ 118.9- 126.2] longer, and access issue has been very acute, especially to the retail. Now, I think many
+[ 126.2- 133.2] investors, including those managing IRA, you know, directly and so on, now do have opportunities
+[ 133.7- 140.8] and access to some of these instruments in pre-IPR companies. But I think still there
+[ 140.8- 148.0] are a lot of limitations, including the lack of the price discovery and the size issue
+[ 148.0- 155.6] KYC, and a number of which blockchain can address and solve. So that is very interesting,
+[ 155.9- 156.8] from my perspective.
+[ 158.2- 163.4] Sure. You bring up some, you know, some definitely some interesting points of just how there's
+[ 163.4- 167.2] so many different parts to this, right? It's, it's easy for us to say, hey, why isn't
+[ 167.2- 171.6] there just a tool that automatically brings some of this stuff and exposure?
