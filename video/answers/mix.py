@@ -62,10 +62,15 @@ for b in e["broll"]:
     a, bb = int((TI + b["t"]) * SR), int((TI + b["t"] + b["dur"]) * SR); CUTB[a:bb] = 1
 k = int(.35 * SR); sm = np.convolve(speech, np.ones(k) / k, "same")
 lv = lv * (1 - sm) + (0.24 + 0.04 * CUTB) * sm          # owner (1 Dec): beat louder under the voice, ~12 dB under it
+for it in e["items"]:                                  # teaser lines: beat up front
+    if it.get("kind") == "cold": lv[int((TI + it["start"]) * SR):int((TI + it["start"] + it["dur"] + .12) * SR)] = 0.5
 lv[:int(TF * SR)] = 0; lv[int(TF * SR):int(TI * SR)] = 0.75
 song *= D * lv * np.clip((T - t) / 4, 0, 1)
 
 # ---------- accents ----------
+ris2 = nm(load(M + "riser.mp3"))[:int(1.6 * SR)]; ris2 *= np.linspace(0, 1, len(ris2)) ** 2       # build into every question
+for c in e["cards"]:
+    if c["kind"] == "chapter": put(fx, ris2, TI + c["start"] - len(ris2) / SR, .22)
 imp = nm(load(M + "impact.mp3")); wh = nm(load(M + "whoosh.mp3")); hit = nm(load(M + "hit.mp3"))
 for s in e["sfx"]:
     at = TI + s["t"]

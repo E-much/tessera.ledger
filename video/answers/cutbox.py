@@ -5,6 +5,7 @@ from PIL import Image
 R = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 p = f"{R}/build/ans/edl.json"; e = json.load(open(p))
 for i, b in enumerate(e["broll"]):
+    if b.get("video"): continue
     fs = sorted(glob.glob(f"{R}/build/ans/cuts/{i:02d}/*.png")); acc = None
     for f in fs[len(fs) // 6::3]:
         a = np.array(Image.open(f))[..., 3] > 60; acc = a if acc is None else acc | a

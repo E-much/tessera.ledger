@@ -6,7 +6,10 @@ R = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SRC = f"{R}/sources/owner_answers2"      # v5: the owner's re-recorded clips (1 Dec)
 SRC3 = f"{R}/sources/owner_answers3"     # v7: corrected lines, recorded as voice notes (camera not on the owner)
 SRC1 = f"{R}/sources/owner_answers"      # first recordings (30 Nov): no longer used
-def srcdir(clip): return SRC3 if os.path.exists(f"{SRC3}/{clip}.mov") else (SRC if os.path.exists(f"{SRC}/{clip}.mov") else SRC1)
+SRC4 = f"{R}/sources/owner_answers4"     # v8: the owner's full re-shoot (2 Dec): eye level, bright, on camera, sunglasses
+def srcdir(clip):
+    for d in (SRC4, SRC3, SRC, SRC1):
+        if os.path.exists(f"{d}/{clip}.mov"): return d
 VOICE_ONLY = {c[:-4] for c in os.listdir(SRC3) if c.endswith(".mov")}
 
 # whisper mishearings -> what the owner said
@@ -17,6 +20,9 @@ FIX = {("IMG_2249", "accounts"): "account", ("IMG_2249", "approver"): "approval"
        ("IMG_2277", "vote"): "vault", ("IMG_2282", "the"): "they", ("IMG_2282", "camera"): "can", ("IMG_2282", "is"): "rise",
        ("IMG_2282", "shipper."): "cheaper.", ("IMG_2268", "billions"): "beautiful", ("IMG_2333", "visited"): "restricted",
        ("IMG_2345", "So,"): "So"}
+FIX4 = {("IMG_2411", "accounts"): "account", ("IMG_2409", "where's"): "via", ("IMG_2409", "Solana?"): "Solana.",
+        ("IMG_2409", "owes"): "holds", ("IMG_2407", "vaults"): "vault"}
+FIX_AT4 = {("IMG_2409", "you", 11.0): "your", ("IMG_2409", "assets", 13.6): "access", ("IMG_2407", "vaults", 7.7): "vaults"}
 FIX_AT = {("IMG_2239", "assets", 16.4): "access", ("IMG_2239", "eat", 16.88): "it"}   # "You have access to it anytime."
 DROP = {("IMG_2249", "with")}             # "out of, um, with stated" = "out of, um, restricted"
 DROP_AT = {("IMG_2268", "So", 19.72)}      # filler "so" cut out of the audio (shares a start time with the next word)
@@ -30,41 +36,45 @@ def words(clip):
         if clip == "IMG_2286" and x["w"] in ("going", "on") and x["t0"] < 1.2: out[-1] = {**out[-1], "w": "Wagwan" if x["w"] == "going" else "Wagwan", "t1": x["t1"]}; continue
         if clip == "IMG_2282" and x["w"] == "the" and x["t0"] > 2: out.append(x); continue   # only the first "the" is "they"
         w = FIX_AT.get((clip, x["w"], x["t0"]), FIX.get((clip, x["w"]), x["w"]))
+        w = FIX_AT4.get((clip, x["w"], round(x["t0"], 1)), FIX4.get((clip, x["w"]), w))
         if w.startswith("-") and out: out[-1] = {**out[-1], "w": POST.get(out[-1]["w"] + w, out[-1]["w"] + w), "t1": x["t1"]}; continue
         if clip == "IMG_2286" and w == "What's": w = "Wagwan"           # the owner says "Wagwan guys"
         out.append({**x, "w": w})
     return out
 
-# opening, then each answer = (white card question, phrases (clip, start-time of first word, start-time of last word))
-OPEN = [("IMG_2286", 0.2, 11.65)]
-ANS = [   # phrases: (clip, first-word start, last-word start, in override, out override)
-    # IMG_23xx = the owner's corrected lines (voice only) -> shown as full-screen animation moments
-    ("Do I need approval to use Tessera?", [("IMG_2249", 1.6, 8.49, None, 8.72), ("IMG_2249", 9.07, 11.69, 9.10, 11.98), ("IMG_2333", 1.1, 5.1)]),
-    ("Which wallets work?", [("IMG_2239", 1.5, 18.9)]),
-    ("How do Tessera token presales work?", [("IMG_2347", 1.2, 10.0), ("IMG_2335", 1.1, 5.9), ("IMG_2336", 1.4, 3.6), ("IMG_2337", 1.2, 3.6),
-                                             ("IMG_2340", 0.9, 4.6), ("IMG_2283", 1.1, 10.05)]),
-    ("Can I sell my tokens anytime?", [("IMG_2223", 2.3, 5.94, None, 6.16), ("IMG_2223", 6.42, 11.94, 6.39, 12.96), ("IMG_2341", 1.0, 2.6)]),
-    ("How do I know the tokens are really backed?", [("IMG_2268", 1.1, 3.34, None, 3.56), ("IMG_2343", 1.5, 6.0), ("IMG_2268", 7.9, 8.5),
-                                                     ("IMG_2344", 1.0, 4.4), ("IMG_2268", 15.88, 19.24, None, 19.70), ("IMG_2345", 1.7, 3.2)]),
+# v8 (2 Dec re-shoot). Teaser right after "Found it": the punchiest lines, fast, big captions (cold-open style)
+OPEN = []
+TEASER = [("IMG_2405", 7.1, 8.9), ("IMG_2411", 10.1, 10.9), ("IMG_2406", 10.7, 11.3, 10.69, None), ("IMG_2409", 12.1, 12.7)]
+ANS = [   # phrases: (clip, first-word start, last-word start, in override, out override); filler "so"s cut at tested points
+    ("Do I need approval to use Tessera?", [("IMG_2411", 0.9, 15.0)]),
+    ("Which wallets work?", [("IMG_2409", 1.7, 15.2)]),
+    ("How do Tessera token presales work?", [("IMG_2407", 1.1, 18.8), ("IMG_2408", 1.2, 5.1, None, 5.69), ("IMG_2408", 6.07, 13.6, 6.07, None)]),
+    ("Can I sell my tokens anytime?", [("IMG_2406", 0.7, 9.6, None, 10.45), ("IMG_2406", 10.7, 11.3, 10.69, None)]),
+    ("How are the assets legally structured?", [("IMG_2399", 2.3, 7.6, None, 8.19), ("IMG_2399", 8.72, 10.1, 8.71, 10.86), ("IMG_2399", 11.12, 15.0, 11.15, None)]),
+    ("How do I know the tokens are really backed?", [("IMG_2405", 0.6, 18.8)]),
 ]
 NOTE_Q = 3
 NOTE_Q4 = "Liquidity can be thin  ·  Selling is a transfer, not a redemption"
 
 # dramatic cutaways: (clip, first word, scene) -> scene plays from that word, beside the speaker, voice continues
-CUTS = [("IMG_2239", "owner", "vaultkey"), ("IMG_2249", "Solana", "wallet"),         ("IMG_2333", "restricted", "restricted"),
-        ("IMG_2347", "Every", "token"), ("IMG_2347", "on-chain", "vault"), ("IMG_2335", "first", "fcfs"), ("IMG_2335", "pro", "prorata"),
-        ("IMG_2336", "price", "stairs"), ("IMG_2340", "claim", "claim"), ("IMG_2283", "list", "market"),
-        ("IMG_2341", "tradable", "clock"),
-        ("IMG_2343", "asset", "token"), ("IMG_2344", "backed", "boxes"), ("IMG_2268", "puts", "chain"), ("IMG_2345", "token", "verify")]
+CUTS = [("IMG_2411", "Solana", "wallet"), ("IMG_2411", "dollar.", "coin"), ("IMG_2411", "restricted", "restricted"),
+        ("IMG_2409", "owner", "vaultkey"),
+        ("IMG_2407", "T-token", "token"), ("IMG_2407", "vaults", "vault"), ("IMG_2407", "first", "fcfs"), ("IMG_2407", "pro", "prorata"),
+        ("IMG_2407", "price", "stairs"), ("IMG_2408", "claim", "claim"),
+        ("IMG_2406", "tradable", "clock"),
+        ("IMG_2399", "separate", "boxes"),
+        ("IMG_2405", "puts", "chain"), ("IMG_2405", "verifiable,", "verify")]
+# real footage where the words clearly match (Wikimedia Commons, credited): full frame, captions on
+BVID = {("IMG_2406", "easy"): ("tsq_night", 141.9, 2.2), ("IMG_2408", "list"): ("wtc", 102.4, 1.6)}
 CUT_DUR = {"market": 1.7, "wallet": 1.6, "vault": 2.6, "stairs": 2.4, "chain": 2.8, "boxes": 2.4, "market": 2.4, "claim": 2.4, "verify": 2.6}
-SLAMS = {("IMG_2286", "frequently"): ("FREQUENTLY ASKED QUESTIONS", False),
-         ("IMG_2249", "approval"): ("NO APPROVAL", False), ("IMG_2239", "non-custodial."): ("NON-CUSTODIAL", False),
-         ("IMG_2283", "decides"): ("THE MARKET DECIDES", False),
-         ("IMG_2223", "easy"): ("JUST AS EASY AS BUYING", False), ("IMG_2223", "any"): ("ANY TIME OF THE DAY", True),
-         ("IMG_2268", "beautiful"): ("BEAUTIFUL QUESTION", False), ("IMG_2268", "Proof"): ("PROOF OF RESERVE", True)}
+SLAMS = {("IMG_2411", "approval"): ("NO APPROVAL", False), ("IMG_2409", "non-custodial."): ("NON-CUSTODIAL", False),
+         ("IMG_2408", "decides"): ("THE MARKET DECIDES", False), ("IMG_2406", "any"): ("ANY TIME OF THE DAY", True),
+         ("IMG_2399", "portfolio,"): ("ONE PORTFOLIO, ONE COMPANY", True),
+         ("IMG_2405", "beautiful"): ("BEAUTIFUL QUESTION", False), ("IMG_2405", "Proof"): ("PROOF OF RESERVE", True),
+         ("IMG_2405", "trust"): ("YOU DON'T NEED TO TRUST", False)}
 # real logos popping up beside the speaker the moment each one is named: (clip, word, logo, x, y as fraction of frame)
-LOGOS = [("IMG_2239", "Solflare,", "solflare", .17, .30), ("IMG_2239", "Phantom,", "phantom", .84, .30), ("IMG_2239", "MetaMask", "metamask", .17, .60),
-         ("IMG_2223", "Jupiter", "jupiter", .17, .34), ("IMG_2223", "Meteora.", "meteora", .84, .34)]
+LOGOS = [("IMG_2409", "Solflare,", "solflare", .17, .30), ("IMG_2409", "Phantom,", "phantom", .84, .30), ("IMG_2409", "MetaMask.", "metamask", .17, .60),
+         ("IMG_2406", "Jupiter", "jupiter", .17, .34), ("IMG_2406", "Meteora.", "meteora", .84, .34)]
 
 def phrase(clip, a, b, in_ov=None, out_ov=None):
     W = words(clip)
@@ -90,18 +100,21 @@ def phrase(clip, a, b, in_ov=None, out_ov=None):
 items, caps, slams, cards, broll, notes, qtags, sfx, logos = [], [], [], [], [], [], [], [], []
 T = 0.0; z = 0; used = set(); cuts_used = set()
 PREV = {"src": None, "out": 0}
-def add(p):
+def add(p, kind="clip"):
     global T, z
     d = p["out"] - p["in"]
     if PREV["src"] == p["src"] and p["in"] - PREV["out"] > 0.15: z ^= 1    # cut inside a clip -> small framing change hides the jump
     PREV.update(src=p["src"], out=p["out"])
-    items.append({"kind": "clip", "src": p["src"], "in": p["in"], "out": p["out"], "start": round(T, 3), "dur": round(d, 3), "zoom": 1.06 if z else 1.0})
+    items.append({"kind": kind, "src": p["src"], "in": p["in"], "out": p["out"], "start": round(T, 3), "dur": round(d, 3), "zoom": 1.06 if z else 1.0})
     if p["src"] in VOICE_ONLY: items[-1]["cover"] = True
     for wi, w in enumerate(p["words"]):
-        if wi == 0 and caps and caps[-1]["w"].endswith(".") and w["w"][:1].islower(): w = {**w, "w": w["w"][:1].upper() + w["w"][1:]}
+        if wi == 0 and (kind == "cold" or (caps and caps[-1]["w"].endswith("."))) and w["w"][:1].islower(): w = {**w, "w": w["w"][:1].upper() + w["w"][1:]}
         tw = round(T + w["t0"] - p["in"], 3)
         if w["w"].lower() not in FILLER: caps.append({"t0": tw, "t1": round(T + w["t1"] - p["in"], 3), "w": w["w"]})
         k = (p["src"], w["w"])
+        if kind == "cold": continue
+        if k in BVID and k not in used:
+            used.add(k); v, ss, dd = BVID[k]; broll.append({"t": round(tw - .05, 3), "dur": dd, "src": v, "video": f"{R}/build/broll/{v}.webm", "ss": ss}); sfx.append({"t": round(tw - .05, 3), "n": "whoosh"})
         if k in SLAMS and k not in used:
             used.add(k); txt, beh = SLAMS[k]; slams.append({"t": tw, "text": txt, "behind": beh})
         for L in LOGOS:
@@ -115,13 +128,16 @@ def add(p):
 
 for s in OPEN:
     for p in phrase(*s): add(p)
-items[0]["lower_third"] = ["@EMUCH4PF", "TESSERA AMBASSADOR  ·  YOUR TESSERA FAQ"]
-T += 0.3
+for s in TEASER:
+    for p in phrase(*s): sfx.append({"t": round(T, 3), "n": "impact_soft"}); add(p, "cold"); T += 0.12   # tiny flash gap between lines
+T += 0.2
+FIRST_ANSWER = len(items)
 for qi, (q, segs) in enumerate(ANS):
     cards.append({"start": round(T, 3), "dur": 2.6, "kind": "chapter", "text": q, "n": qi + 1}); sfx.append({"t": round(T, 3), "n": "impact"}); T += 2.6
     t0 = T
     for s in segs:
         for p in phrase(*s): add(p)
+    if qi == 0: items[FIRST_ANSWER]["lower_third"] = ["@EMUCH4PF", "TESSERA AMBASSADOR  ·  YOUR TESSERA FAQ"]
     qtags.append({"t0": round(t0, 3), "t1": round(T, 3), "text": q})
     if qi == NOTE_Q: notes.append({"t0": round(t0 + .6, 3), "t1": round(T + .4, 3), "text": NOTE_Q4})
     T += 0.35 if qi < len(ANS) - 1 else 1.4   # let the last cutaway finish before the end card

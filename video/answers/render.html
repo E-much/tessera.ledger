@@ -48,10 +48,20 @@ function cardLogo(lt,d){const flash=lt<.08;rect(0,0,W,H,flash?'#fff':LIME);
   mark(W/2,H/2-90,380,INK,cl(lt/1.6),lt);
   const a=eo((lt-1.7)/.6);txt('Tessera',W/2,H/2+230,{sz:96,w:700,col:INK,al:'center',ls:-2,a});
   txt('THE ACCESS GAP',W/2,H/2+300,{sz:22,f:MONO,w:500,col:INK,al:'center',ls:12,a:eo((lt-2.3)/.6)*.75});x.restore()}
-function cardChapter(lt,d,c){rect(0,0,W,H,WHITE);
-  let sz=84;while(meas(c.text,sz,SANS,500,-2)>W*.86)sz-=2;
-  const ws=c.text.split(' ');let X=W/2-meas(c.text,sz,SANS,500,-2)/2;
-  ws.forEach((w,i)=>{const p=eo((lt-.2-i*.07)/.45),ww=meas(w+' ',sz,SANS,500,-2);x.save();x.beginPath();x.rect(X-6,H/2-sz-10,ww+12,sz*1.7);x.clip();txt(w,X,H/2+28+(1-p)*sz*1.2,{sz,w:500,col:INK,ls:-2});x.restore();X+=ww});
+function cardChapter(lt,d,c){rect(0,0,W,H,WHITE);   // the next question types into the same Google search bar as the opening
+  const q=c.text,n=q.length,ct=Math.min(.045,1.55/n),typed=q.slice(0,Math.max(0,Math.floor((lt-.25)/ct))),done=lt>.25+n*ct;
+  const pin=back(cl(lt/.35)),press=done?1-.025*Math.sin(cl((lt-(.25+n*ct+.15))/.25)*Math.PI):1;
+  let sz=40;while(meas(q,sz,SANS,500,-.5)>W*.62)sz-=1;
+  const bw=W*.78,bh=96;x.save();x.translate(W/2,H/2);x.scale(pin*press,pin*press);
+  x.shadowColor='rgba(0,0,0,.14)';x.shadowBlur=36;x.shadowOffsetY=10;rr(-bw/2,-bh/2,bw,bh,bh/2,'#fff',null,0,1);x.shadowBlur=0;x.shadowOffsetY=0;
+  rr(-bw/2,-bh/2,bw,bh,bh/2,null,'#dfe1e5',2,1);
+  x.strokeStyle='#5f6368';x.lineWidth=4;x.beginPath();x.arc(-bw/2+50,-4,12,0,7);x.stroke();x.beginPath();x.moveTo(-bw/2+59,5);x.lineTo(-bw/2+68,14);x.stroke();
+  x.fillStyle='#4285F4';rr(bw/2-98,-16,14,24,7,'#4285F4',null,0,1);x.strokeStyle='#34A853';x.lineWidth=3;x.beginPath();x.arc(bw/2-91,0,12,.15*Math.PI,.85*Math.PI);x.stroke();
+  x.strokeStyle='#EA4335';x.lineWidth=3.5;x.beginPath();x.roundRect(bw/2-58,-15,30,30,8);x.stroke();x.fillStyle='#FBBC05';x.beginPath();x.arc(bw/2-43,0,6,0,7);x.fill();
+  txt(typed,-bw/2+92,sz*.36,{sz,w:500,col:INK,ls:-.5});
+  if(!done||Math.floor(lt*3)%2===0){const cx=-bw/2+92+meas(typed,sz,SANS,500,-.5)+4;rect(cx,-sz*.62,3,sz*1.15,'#1a73e8')}
+  if(done){const u=eo(cl((lt-(.25+n*ct+.1))/.35));rect(-bw/2+92,bh/2+22,(bw-184)*u,8,LIME,1)}
+  x.restore();
   if(lt>d-.15)rect(0,0,W,H,'#000',(lt-(d-.15))/.15)}
 function cardEnd(lt,d,c){rect(0,0,W,H,'#000');
   if(lt<3.4){const s=c.text||'';const v=s.slice(0,Math.floor(cl((lt-.3)/1.2)*s.length));const tw=meas(s,80,SANS,500,-2);
@@ -109,6 +119,10 @@ async function frame(T){
   const card=E.cards.find(c=>T>=c.start&&T<c.start+c.dur);
   if(card){const lt=T-card.start;({black_type:cardBlackType,logo:cardLogo,chapter:cardChapter,end:cardEnd,credits:cardCredits})[card.kind](lt,card.dur,card);return}
   const br=(E.broll||[]).find(b=>T>=b.t&&T<b.t+b.dur);
+  if(br&&br.video){const bi=E.broll.indexOf(br),l=T-br.t,fn=Math.max(1,Math.floor(l*30)+1);const im=await loadImg(`../build/ans/bvid/${pad(bi,2)}/${pad(fn,5)}.jpg`);
+    const win=1-eo(l/.2),zz=lerp(1.04,1.12,l/br.dur)+win*.25;x.save();x.translate(W/2+win*W*.2,H/2);x.scale(zz,zz);x.translate(-W/2,-H/2);if(im)x.drawImage(im,0,0,W,H);x.restore();
+    const g=x.createRadialGradient(W/2,H/2,H*.45,W/2,H/2,H*1.0);g.addColorStop(0,'rgba(0,0,0,0)');g.addColorStop(1,'rgba(0,0,0,.5)');x.fillStyle=g;x.fillRect(0,0,W,H);
+    if(l<.06)rect(0,0,W,H,'#fff',.5*(1-l/.06));captions(T,false);return}
   let it=E.items.find(i=>T>=i.start&&T<i.start+i.dur);
   if(!it){ // tiny gaps (cold open flashes)
     rect(0,0,W,H,'#fff',.9);return}
@@ -124,10 +138,11 @@ async function frame(T){
   const sl=E.slams.find(s=>T>=s.t&&T<s.t+1.05);const sp=sl?(T-sl.t):9;
   let z=(host?1.05:it.zoom)*lerp(1,1.03,lt/Math.max(it.dur,1));
   let sx=0,sy=0;if(sl&&sp<.12){const r=rng(Math.floor(T*30));sx=(r()-.5)*40;sy=(r()-.5)*30;z*=1.06}
+  z*=1.025;sx+=Math.sin(T*.7)*6+Math.sin(T*1.9)*1.5;sy+=Math.cos(T*.53)*4;   // slight handheld drift
   if(cold){z*=lerp(1.0,1.05,lt/it.dur)}
   if(sl&&sl.behind&&!host){z=lerp(1.0,1.025,sp/1.05)*(sp<.12?1.04:1)}
   x.save();x.translate(W/2+sx,H/2+sy);x.scale(z,z);x.translate(-W/2,-H/2);
-  x.filter=cold?'contrast(1.18) saturate(0.6) brightness(0.92)':'contrast(1.06) saturate(0.92)';
+  x.filter=cold?'contrast(1.18) saturate(0.6) brightness(0.92)':'contrast(1.12) saturate(1.04)';
   if(im)x.drawImage(im,0,0,W,H);else rect(0,0,W,H,'#111');x.filter='none';
   // cold-open glitch slices on first frames
   if(cold&&lt<.1&&im){const r=rng(idx*31+Math.floor(lt*30));for(let k=0;k<7;k++){const yy=r()*H,hh=20+r()*80,off=(r()-.5)*120;x.drawImage(im,0,yy*720/H,1280,hh*720/H,off,yy,W,hh)}}
@@ -152,7 +167,7 @@ async function frame(T){
     rect(-lerp(0,180,eo((sp-.15)/.3)),sz*.35+26,lerp(0,360,eo((sp-.15)/.3)),12,LIME,a);x.restore();
     const mk=await loadImg(`../build/ans/masks/${pad(idx,3)}_${pad(fn,5)}.png`);
     if(mk&&im){oc.setTransform(1,0,0,1,0,0);oc.clearRect(0,0,W,H);oc.save();oc.translate(W/2+sx,H/2+sy);oc.scale(z,z);oc.translate(-W/2,-H/2);
-      oc.filter='contrast(1.06) saturate(0.92)';oc.drawImage(im,0,0,W,H);oc.filter='none';oc.globalCompositeOperation='destination-in';oc.drawImage(mk,0,0,W,H);
+      oc.filter='contrast(1.12) saturate(1.04)';oc.drawImage(im,0,0,W,H);oc.filter='none';oc.globalCompositeOperation='destination-in';oc.drawImage(mk,0,0,W,H);
       oc.globalCompositeOperation='source-over';oc.restore();x.drawImage(ocv,0,0)}
     if(sp<.04)rect(0,0,W,H,'#fff',.25)}
   else{if(br)await drawOverlay(br,T);await drawLogos(T);captions(T,false)}
