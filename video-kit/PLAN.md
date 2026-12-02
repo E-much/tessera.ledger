@@ -1,5 +1,7 @@
 # "Meet the team behind Tessera": edit plan v2 (horizontal, for X)
 
+> **Rough cut v1:** `tessera-team-x-v1.mp4`. Chan answers first in every round and sits on the left. Built with `tools/` (cut.py does the background removal, render.py builds the video).
+
 Format: 16:9, 1920×1080, about 75–90 s.
 Sources:
 - H = DevNTell clip (Hadan)

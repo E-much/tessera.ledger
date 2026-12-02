@@ -1,0 +1,549 @@
+"""Compose the 'Meet the team behind Tessera' 16:9 video.
+Usage: python3 -I render.py [--preview t1,t2,...] [--out file.mp4]
+"""
+import json, math, os, subprocess, sys
+import numpy as np, cv2
+from PIL import Image, ImageDraw, ImageFont
+
+os.chdir(os.path.dirname(os.path.abspath(__file__)))
+W, H, FPS = 1920, 1080, 30
+
+# ---------- config ----------
+NAMES = {"C": ("CHAN AHN", "FOUNDER & CEO · TESSERA"),
+         "H": ("HADAN ESPERIDIAO", "COMMUNITY LEAD · TESSERA")}
+HANDLE = "@Tessera_PE"
+CREDIT = "Clips: DevNTell  ·  Alternative Investing Advantage"
+BG = (5, 7, 5); LIME = (195, 234, 110); RED = (242, 106, 87); INK = (240, 245, 236); PANEL = (15, 20, 15)
+F_BLACK = "/usr/share/fonts/opentype/inter/Inter-Black.otf"
+F_DISP = "/usr/share/fonts/opentype/inter/InterDisplay-Black.otf"
+F_MONO = "/usr/share/fonts/truetype/jetbrains-mono/JetBrainsMono-ExtraBold.ttf"
+F_BOLD = "/usr/share/fonts/opentype/inter/Inter-Bold.otf"
+BEATS = [0.83, 1.43, 2.04, 2.63, 3.23, 3.83, 4.42]
+OPEN_LEN, CARD_LEN, END_LEN = 4.42, 1.1, 4.3
+
+SEGS = {s[0]: s for s in json.load(open("segs.json"))}
+WORDS = json.load(open("../words.json"))
+WORDS = {"H": WORDS["audio/hadan.wav"], "C": WORDS["audio/chan.wav"]}
+
+QUESTIONS = [
+    ("WHO ARE YOU?", ["C1", "H1"]),
+    ("WHAT DID YOU DO BEFORE CRYPTO?", ["C2a", "C2b", "H2"]),
+    ("WHY CRYPTO?", ["C3", "H3"]),
+    ("WHY TESSERA?", ["C4", "H4"]),
+]
+# beat overlays: seg -> [(source_time, text, dur)]
+CHIPS = {
+    "C1": [(29.0, "FOUNDER · TESSERA", 2.6), (32.9, "TOKENIZED PRE-IPO EXPOSURE", 3.0)],
+    "H1": [(9.1, "HARVARD · PHYSICS", 2.6)],
+    "C2a": [(38.1, "17 YRS · GOLDMAN SACHS · JPMORGAN", 3.4), (44.8, "STRUCTURED DERIVATIVES", 2.6)],
+    "C2b": [(67.8, "PhD · COMPUTATIONAL FINANCE", 3.0)],
+    "H2": [(14.3, "SALES & TRADING · STRUCTURED PRODUCTS", 3.0), (18.9, "~10 YRS · GOLDMAN SACHS", 1.15)],
+    "C3": [(74.4, "DEFI + BLOCKCHAIN", 2.6), (82.6, "REDESIGN THE IMPOSSIBLE", 2.8), (90.7, "ACCESSIBLE TO EVERYONE", 3.0)],
+    "H3": [(26.7, "DEFI COMES ONLINE", 2.6), (30.0, "WRITING ON THE WALL", 2.8)],
+    "C4": [(115.8, "STAYING PRIVATE LONGER", 2.8), (120.2, "RETAIL LOCKED OUT", 3.0)],
+    "H4": [(51.2, "BULLISH ON RWAs", 2.6)],
+}
+BADGES = {"H2": (20.1, "BOTH EX-GOLDMAN", 1.6)}  # big centre badge
+SLOT = {"seg": "H4", "start": 61.0, "land": [62.75, 63.0, 63.25], "end": 66.6}
+WORD_FIX = {"Sarah,": "Tessera", "Sarah": "Tessera", "iBanking": "i-banking", "-IPR": "-IPO",
+            "trade": "TradFi", "fight": None, "went": None}
+
+# ---------- timeline ----------
+def build_timeline():
+    tl = []  # (start, end, kind, data)
+    t = 0.0
+    tl.append((t, t + OPEN_LEN, "open", None)); t += OPEN_LEN
+    for qi, (q, segs) in enumerate(QUESTIONS):
+        tl.append((t, t + CARD_LEN, "card", qi)); t += CARD_LEN
+        for sid in segs:
+            a, b = SEGS[sid][2], SEGS[sid][3]
+            tl.append((t, t + (b - a), "talk", (qi, sid))); t += b - a
+    tl.append((t, t + END_LEN, "end", None)); t += END_LEN
+    return tl, t
+
+TL, TOTAL = build_timeline()
+
+# ---------- helpers ----------
+_fonts = {}
+def font(path, size):
+    k = (path, size)
+    if k not in _fonts: _fonts[k] = ImageFont.truetype(path, size)
+    return _fonts[k]
+
+def ease_out_back(x):
+    x = min(max(x, 0), 1); c1 = 1.70158; c3 = c1 + 1
+    return 1 + c3 * (x - 1) ** 3 + c1 * (x - 1) ** 2
+def ease_out(x):
+    x = min(max(x, 0), 1); return 1 - (1 - x) ** 3
+def clamp01(x): return min(max(x, 0.0), 1.0)
+
+def paste(canvas, rgba, x, y, alpha=1.0):
+    """alpha-composite uint8 RGBA (numpy) onto float32 RGB canvas at top-left x,y."""
+    h, w = rgba.shape[:2]
+    x0, y0, x1, y1 = max(x, 0), max(y, 0), min(x + w, W), min(y + h, H)
+    if x1 <= x0 or y1 <= y0: return
+    sub = rgba[y0 - y:y1 - y, x0 - x:x1 - x].astype(np.float32)
+    a = sub[..., 3:4] / 255.0 * alpha
+    canvas[y0:y1, x0:x1] = canvas[y0:y1, x0:x1] * (1 - a) + sub[..., :3] * a
+
+def pil_rgba(img): return np.array(img.convert("RGBA"))
+
+def scaled(rgba, s):
+    if abs(s - 1) < 1e-3: return rgba
+    h, w = rgba.shape[:2]
+    return cv2.resize(rgba, (max(1, int(w * s)), max(1, int(h * s))), interpolation=cv2.INTER_LINEAR)
+
+def paste_center(canvas, rgba, cx, cy, s=1.0, alpha=1.0):
+    r = scaled(rgba, s); h, w = r.shape[:2]
+    paste(canvas, r, int(cx - w / 2), int(cy - h / 2), alpha)
+
+# ---------- static art ----------
+def make_bg():
+    yy, xx = np.mgrid[0:H, 0:W].astype(np.float32)
+    bg = np.zeros((H, W, 3), np.float32); bg[:] = BG
+    grid = ((xx % 80) < 1.5) | ((yy % 80) < 1.5)
+    bg[grid] = bg[grid] * 0.9 + np.array(LIME, np.float32) * 0.06
+    vig = 1 - 0.55 * (((xx - W / 2) / (W * 0.75)) ** 2 + ((yy - H / 2) / (H * 0.85)) ** 2)
+    return bg * np.clip(vig, 0.3, 1)[..., None]
+
+def make_glow(cx, cy, r, color):
+    yy, xx = np.mgrid[0:H, 0:W].astype(np.float32)
+    g = np.exp(-(((xx - cx) ** 2 + (yy - cy) ** 2) / (2 * r * r)))
+    return g[..., None] * np.array(color, np.float32)
+
+def make_flash(kind):
+    yy, xx = np.mgrid[0:H, 0:W].astype(np.float32)
+    f = np.zeros((H, W, 3), np.float32)
+    if kind == 0:  # lime with dark halftone
+        f[:] = LIME
+        d = np.hypot((xx % 28) - 14, (yy % 28) - 14) < (4 + 8 * yy / H)
+        f[d] = BG
+    elif kind == 1:  # red with dark diagonal stripes
+        f[:] = RED
+        f[((xx + yy) % 90) < 30] = np.array(BG) * 0.6 + np.array(RED) * 0.4
+    else:  # dark with ink halftone
+        f[:] = BG
+        d = np.hypot((xx % 22) - 11, (yy % 22) - 11) < (1 + 7 * (1 - yy / H))
+        f[d] = np.array(INK) * 0.35
+    return f
+
+BGIMG = make_bg()
+LIFT = 110
+_g = np.clip((np.arange(H, dtype=np.float32) - 800) / 190, 0, 1) ** 1.4
+BOTTOM_A = _g[:, None, None]
+GLOW = {"C": make_glow(500, 640, 360, LIME) * 0.16, "H": make_glow(1420, 640, 360, LIME) * 0.16}
+FLASHES = [make_flash(i) for i in range(3)]
+
+def text_img(txt, path, size, fill, stroke=0, stroke_fill=(0, 0, 0), pad=10):
+    f = font(path, size)
+    bb = f.getbbox(txt, stroke_width=stroke)
+    w, h = bb[2] - bb[0] + 2 * pad, bb[3] - bb[1] + 2 * pad
+    im = Image.new("RGBA", (w, h), (0, 0, 0, 0))
+    ImageDraw.Draw(im).text((pad - bb[0], pad - bb[1]), txt, font=f, fill=fill, stroke_width=stroke, stroke_fill=stroke_fill)
+    return im
+
+def make_nametag(name, role):
+    t1 = text_img(name, F_BLACK, 52, BG, pad=0)
+    t2 = text_img(role, F_MONO, 24, LIME, pad=0)
+    w1 = t1.width + 150; h1 = 84
+    w2 = t2.width + 70; h2 = 44
+    im = Image.new("RGBA", (max(w1, w2) + 40, h1 + h2 + 6), (0, 0, 0, 0))
+    d = ImageDraw.Draw(im)
+    sk = 22
+    d.polygon([(sk, 0), (w1 + sk, 0), (w1, h1), (0, h1)], fill=LIME)
+    for i in range(2):  # the "//" marks
+        x = 24 + i * 26
+        d.polygon([(x + sk, 10), (x + sk + 12, 10), (x + 12, h1 - 10), (x, h1 - 10)], fill=BG)
+    im.alpha_composite(t1, (96, (h1 - t1.height) // 2))
+    y2 = h1 + 6
+    d.polygon([(sk + 18, y2), (w2 + sk + 18, y2), (w2 + 18, y2 + h2), (18, y2 + h2)], fill=PANEL)
+    d.line([(18, y2 + h2), (w2 + 18, y2 + h2)], fill=LIME, width=3)
+    im.alpha_composite(t2, (52, y2 + (h2 - t2.height) // 2))
+    return pil_rgba(im)
+
+NAMETAG = {k: make_nametag(*v) for k, v in NAMES.items()}
+NAMETAG_POS = {"C": (110, 200), "H": (1120, 245)}
+
+def make_chip(txt):
+    t = text_img(txt, F_MONO, 38, INK, pad=0)
+    w, h = t.width + 92, t.height + 40
+    im = Image.new("RGBA", (w + 8, h + 8), (0, 0, 0, 0))
+    d = ImageDraw.Draw(im)
+    d.rounded_rectangle([6, 6, w + 6, h + 6], 12, fill=(0, 0, 0, 140))
+    d.rounded_rectangle([0, 0, w, h], 12, fill=PANEL + (240,), outline=LIME, width=3)
+    d.polygon([(24, h / 2 - 11), (24, h / 2 + 11), (42, h / 2)], fill=LIME)
+    im.alpha_composite(t, (60, (h - t.height) // 2))
+    return pil_rgba(im)
+
+def make_badge(txt):
+    t = text_img(txt, F_DISP, 84, INK, pad=0)
+    w, h = t.width + 120, t.height + 50
+    im = Image.new("RGBA", (w + 40, h), (0, 0, 0, 0))
+    d = ImageDraw.Draw(im)
+    d.polygon([(30, 0), (w + 40, 0), (w + 10, h), (0, h)], fill=RED)
+    im.alpha_composite(t, (80, (h - t.height) // 2))
+    return pil_rgba(im)
+
+def make_qlabel(qi, q):
+    t = text_img(f"Q{qi + 1}  ·  {q}", F_MONO, 30, INK, pad=0)
+    w, h = t.width + 60, t.height + 28
+    im = Image.new("RGBA", (w, h), (0, 0, 0, 0))
+    d = ImageDraw.Draw(im)
+    d.rounded_rectangle([0, 0, w - 1, h - 1], h // 2, fill=PANEL + (230,), outline=LIME, width=2)
+    im.alpha_composite(t, (30, (h - t.height) // 2))
+    return pil_rgba(im)
+
+def make_qcard(qi, q):
+    t0 = text_img(f"QUESTION 0{qi + 1}", F_MONO, 36, LIME, pad=0)
+    f = F_DISP; size = 128
+    while font(f, size).getlength(q) > W - 240: size -= 4
+    t1 = text_img(q, f, size, INK, stroke=4, stroke_fill=BG, pad=0)
+    im = Image.new("RGBA", (max(t0.width, t1.width) + 40, t0.height + t1.height + 40), (0, 0, 0, 0))
+    im.alpha_composite(t0, ((im.width - t0.width) // 2, 0))
+    im.alpha_composite(t1, ((im.width - t1.width) // 2, t0.height + 30))
+    return pil_rgba(im)
+
+QLABEL = [make_qlabel(i, q) for i, (q, _) in enumerate(QUESTIONS)]
+QCARD = [make_qcard(i, q) for i, (q, _) in enumerate(QUESTIONS)]
+CHIPIMG = {txt: make_chip(txt) for v in CHIPS.values() for _, txt, _ in v}
+BADGEIMG = {v[1]: make_badge(v[1]) for v in BADGES.values()}
+
+TITLE_SMALL = pil_rgba(text_img("MEET THE TEAM BEHIND", F_MONO, 40, LIME))
+TITLE_BIG = pil_rgba(text_img("TESSERA", F_DISP, 150, INK, stroke=3, stroke_fill=BG))
+END_SUB = pil_rgba(text_img("Tokenized private equity on Solana", F_BOLD, 46, INK))
+END_HANDLE = pil_rgba(text_img(HANDLE, F_MONO, 40, LIME))
+END_CREDIT = pil_rgba(text_img(CREDIT, F_BOLD, 26, (160, 170, 155)))
+
+# ---------- slot machine ----------
+SYMS = ["7", "$", "%", "#", "7", "@", "&", "+"]
+CELL = 120
+def make_strip():
+    n = len(SYMS) * 4
+    im = Image.new("RGBA", (110, CELL * n), (250, 250, 245, 255))
+    d = ImageDraw.Draw(im); f = font(F_DISP, 96)
+    for i in range(n):
+        s = SYMS[i % len(SYMS)]
+        col = RED if s == "7" else BG
+        bb = f.getbbox(s); d.text(((110 - (bb[2] - bb[0])) / 2 - bb[0], i * CELL + (CELL - (bb[3] - bb[1])) / 2 - bb[1]), s, font=f, fill=col)
+    return np.array(im)
+STRIP = make_strip()
+STRIP_N = STRIP.shape[0] // CELL
+
+def render_slot(local_t, src_t):
+    """returns RGBA numpy of the slot machine at given source time."""
+    W2, H2 = 470, 200
+    im = np.zeros((H2, W2, 4), np.uint8)
+    pim = Image.new("RGBA", (W2, H2), (0, 0, 0, 0)); d = ImageDraw.Draw(pim)
+    d.rounded_rectangle([0, 0, W2 - 1, H2 - 1], 22, fill=PANEL + (245,), outline=LIME, width=4)
+    im = np.array(pim)
+    for r in range(3):
+        land = SLOT["land"][r]
+        target = (len(SYMS) * 3) * CELL  # a "7" index (multiple of len(SYMS))
+        spin_speed = 2400.0
+        if src_t < land:
+            off = (target - (land - src_t) * spin_speed) % (STRIP.shape[0] - CELL)
+        else:
+            k = clamp01((src_t - land) / 0.15); off = target - 18 * math.sin(k * math.pi) * (1 - k)
+        off = int(off) % (STRIP.shape[0] - CELL)
+        win = STRIP[off:off + CELL]
+        x = 35 + r * 140; y = 40
+        im[y:y + CELL, x:x + 110] = win
+    if src_t >= SLOT["land"][2]:
+        k = clamp01((src_t - SLOT["land"][2]) / 0.4)
+        glow = int(255 * (1 - k))
+        im[:6, :, :3] = np.maximum(im[:6, :, :3], np.array(LIME, np.uint8))
+    return im
+
+# ---------- captions ----------
+def caption_chunks(src, a, b):
+    ws = [(s, e, t.strip()) for s, e, t in WORDS[src] if s >= a - 0.05 and s < b - 0.05]
+    out = []
+    for s, e, t in ws:
+        if t in WORD_FIX:
+            t = WORD_FIX[t]
+            if t is None: continue
+        if t == "that" and out and out[-1][2] == "approached" : pass
+        if t.startswith("-") and out:
+            ps, pe, pt = out[-1]; out[-1] = (ps, e, pt + t); continue
+        out.append((s, e, t))
+    # "when went to Sarah" -> "when Tessera" (went dropped, Sarah fixed above)
+    out = [w for i, w in enumerate(out) if not (w[2] == "to" and i + 1 < len(out) and out[i + 1][2] == "Tessera")]
+    # specific fix: "approached me that private" -> "with"
+    for i in range(1, len(out)):
+        if out[i][2] == "that" and out[i - 1][2] == "me" and i + 1 < len(out) and out[i + 1][2] == "private":
+            out[i] = (out[i][0], out[i][1], "with")
+    chunks, cur = [], []
+    for w in out:
+        cur.append(w)
+        txt = " ".join(x[2] for x in cur)
+        if len(cur) >= 5 or len(txt) > 26 or w[2][-1] in ".,?!":
+            chunks.append(cur); cur = []
+    if cur: chunks.append(cur)
+    return chunks
+
+_cap_cache = {}
+def render_caption(chunk, active_idx):
+    key = (tuple(w[2] for w in chunk), active_idx)
+    if key in _cap_cache: return _cap_cache[key]
+    f = font(F_BLACK, 66)
+    words = [w[2].upper().rstrip(",.") if w[2] not in ("RWAs", "RWAs.", "RWAs,", "PhD") else w[2].rstrip(",.") for w in chunk]
+    space = f.getlength(" ")
+    widths = [f.getlength(t) for t in words]
+    tw = sum(widths) + space * (len(words) - 1)
+    im = Image.new("RGBA", (int(tw) + 40, 110), (0, 0, 0, 0)); d = ImageDraw.Draw(im)
+    x = 20
+    for i, t in enumerate(words):
+        col = LIME if i == active_idx else INK
+        d.text((x, 15), t, font=f, fill=col, stroke_width=7, stroke_fill=BG)
+        x += widths[i] + space
+    r = pil_rgba(im); _cap_cache[key] = r
+    return r
+
+# ---------- cutout frames ----------
+BASE = {"C": dict(scale=0.95, cx_src=400, cx=500), "H": dict(scale=1.45, cx_src=430, cx=1420)}
+_frame_cache = {}
+def load_person(sid, idx):
+    d = f"seg/{sid}"
+    n = nframes(sid)
+    idx = max(0, min(idx, n - 1))
+    k = (sid, idx)
+    if k in _frame_cache: return _frame_cache[k]
+    rgb = cv2.cvtColor(cv2.imread(f"{d}/f_{idx + 1:05d}.jpg"), cv2.COLOR_BGR2RGB)
+    m = cv2.imread(f"{d}/m_{idx + 1:05d}.png", cv2.IMREAD_GRAYSCALE)
+    if len(_frame_cache) > 8: _frame_cache.clear()
+    _frame_cache[k] = (rgb, m)
+    return rgb, m
+
+_nframes = {}
+def nframes(sid):
+    if sid not in _nframes:
+        _nframes[sid] = len([f for f in os.listdir(f"seg/{sid}") if f.startswith("m_")])
+    return _nframes[sid]
+
+def listen_idx(sid, gframe):
+    n = nframes(sid); p = gframe % (2 * n - 2)
+    return p if p < n else 2 * n - 2 - p
+
+KERN = cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (19, 19))
+def draw_person(canvas, who, sid, idx, factor, bright, pop=1.0, zoom=1.0):
+    rgb, m = load_person(sid, idx)
+    b = BASE[who]
+    s = b["scale"] * factor * pop * zoom
+    if s <= 0.02: return
+    h, w = m.shape
+    nw, nh = int(w * s), int(h * s)
+    rgb = cv2.resize(rgb, (nw, nh), interpolation=cv2.INTER_LINEAR).astype(np.float32)
+    m = cv2.resize(m, (nw, nh), interpolation=cv2.INTER_LINEAR)
+    m = cv2.GaussianBlur(m, (3, 3), 0)
+    stroke = cv2.dilate((m > 110).astype(np.uint8) * 255, KERN)
+    stroke = cv2.GaussianBlur(stroke, (5, 5), 0)
+    if bright < 0.999:
+        g = rgb.mean(axis=2, keepdims=True)
+        rgb = (rgb * 0.5 + g * 0.5) * bright + rgb * 0  # desaturate + dim
+    x = int(b["cx"] - b["cx_src"] * s); y = int(H + 6 - nh - LIFT)
+    sa = (stroke.astype(np.float32) / 255.0)[..., None] * (0.35 + 0.65 * bright)
+    ma = (m.astype(np.float32) / 255.0)[..., None]
+    x0, y0, x1, y1 = max(x, 0), max(y, 0), min(x + nw, W), min(y + nh, H)
+    if x1 <= x0 or y1 <= y0: return
+    sl = (slice(y0 - y, y1 - y), slice(x0 - x, x1 - x))
+    reg = canvas[y0:y1, x0:x1]
+    reg[:] = reg * (1 - sa[sl]) + 255.0 * sa[sl]
+    reg[:] = reg * (1 - ma[sl]) + rgb[sl] * ma[sl]
+
+# ---------- per-frame state ----------
+state = {"C": [0.92, 1.0], "H": [0.92, 1.0]}  # smoothed factor, brightness
+
+def find_item(t):
+    for it in TL:
+        if it[0] <= t < it[1]: return it
+    return TL[-1]
+
+def render_frame(fi):
+    t = fi / FPS
+    st, en, kind, data = find_item(t)
+    lt = t - st
+    canvas = BGIMG.copy()
+
+    speaker = None; sid_talk = None; src_t = None
+    if kind == "talk":
+        qi, sid_talk = data; speaker = SEGS[sid_talk][1]; src_t = SEGS[sid_talk][2] + lt
+    # flashes
+    flash = None
+    if kind == "open":
+        for i, bt in enumerate(BEATS[:-1]):
+            if bt <= t < bt + 0.17 and i >= 1: flash = (i % 3)
+    if kind == "card" and lt < 0.12: flash = 0
+    if kind == "end" and lt < 0.15: flash = 2
+    if flash is not None: canvas = FLASHES[flash].copy()
+
+    # glow behind speaker
+    for who in "CH":
+        tgt_f, tgt_b = (0.92, 1.0) if speaker is None else ((1.0, 1.0) if who == speaker else (0.84, 0.36))
+        sf = state[who]
+        sf[0] += (tgt_f - sf[0]) * 0.28; sf[1] += (tgt_b - sf[1]) * 0.28
+        if flash is None:
+            canvas += GLOW[who] * ((sf[1] - 0.36) / 0.64)
+
+    # persons
+    for who in "CH":
+        lsid = "CL" if who == "C" else "HL"
+        if speaker == who:
+            sid, idx = sid_talk, int(lt * FPS)
+        else:
+            sid, idx = lsid, listen_idx(lsid, fi)
+        pop = 1.0
+        if kind == "open":
+            bt = BEATS[0] if who == "C" else BEATS[1]
+            pop = 0.0 if t < bt - 0.12 else ease_out_back((t - bt + 0.12) / 0.3)
+        zoom = 1.06 if sid_talk == "C2b" and who == "C" else 1.0
+        draw_person(canvas, who, sid, idx, state[who][0], state[who][1], pop, zoom)
+
+    canvas = canvas * (1 - BOTTOM_A) + np.array(BG, np.float32) * BOTTOM_A
+    # ----- overlays -----
+    if kind == "open":
+        a = ease_out(t / 0.35)
+        paste_center(canvas, TITLE_SMALL, W / 2, 70 - 20 * (1 - a), alpha=a)
+        paste_center(canvas, TITLE_BIG, W / 2, 175 - 30 * (1 - a), alpha=a)
+        for who, bt in (("C", BEATS[2]), ("H", BEATS[3])):
+            draw_nametag(canvas, who, t - bt, 99)
+    if kind == "card":
+        qi = data
+        s = 1.0 + 0.35 * (1 - ease_out(lt / 0.16))
+        a = clamp01(lt / 0.08) * (1 - clamp01((lt - CARD_LEN + 0.15) / 0.15))
+        dim = 0.55 * a
+        canvas *= (1 - dim)
+        paste_center(canvas, QCARD[qi], W / 2, 330, s=s, alpha=a)
+    if kind == "talk":
+        qi, sid = data
+        paste_center(canvas, QLABEL[qi], W / 2, 62)
+        if qi == 0:
+            draw_nametag(canvas, speaker, lt - 0.1, 3.4)
+        for ct, txt, dur in CHIPS.get(sid, []):
+            k = src_t - ct
+            if 0 <= k < dur:
+                s = ease_out_back(k / 0.28) * 1.0
+                a = 1 - clamp01((k - dur + 0.2) / 0.2)
+                cx = BASE[speaker]["cx"] + (60 if speaker == "C" else -40)
+                paste_center(canvas, CHIPIMG[txt], cx, 250, s=max(s, 0.01), alpha=a)
+        if sid in BADGES:
+            bt, txt, dur = BADGES[sid]; k = src_t - bt
+            if 0 <= k < dur:
+                s = 1 + 0.5 * (1 - ease_out(k / 0.15)); a = 1 - clamp01((k - dur + 0.2) / 0.2)
+                paste_center(canvas, BADGEIMG[txt], W / 2, 270, s=s, alpha=a)
+        if sid == SLOT["seg"] and SLOT["start"] <= src_t < SLOT["end"]:
+            k = src_t - SLOT["start"]
+            s = ease_out_back(k / 0.3); a = 1 - clamp01((src_t - SLOT["end"] + 0.25) / 0.25)
+            paste_center(canvas, render_slot(k, src_t), 1420, 270, s=max(s, 0.01), alpha=a)
+        # captions
+        a_, b_ = SEGS[sid][2], SEGS[sid][3]
+        for ch in caption_chunks(SEGS[sid][1], a_, b_):
+            c0 = ch[0][0] - 0.05; c1 = ch[-1][1] + 0.25
+            nxt = None
+            if c0 <= src_t < c1:
+                act = max([i for i, w in enumerate(ch) if w[0] <= src_t + 0.03] or [0])
+                paste_center(canvas, render_caption(ch, act), W / 2, 985)
+                break
+    if kind == "end":
+        a = ease_out(lt / 0.35)
+        paste_center(canvas, TITLE_SMALL, W / 2, 80, alpha=a)
+        paste_center(canvas, TITLE_BIG, W / 2, 185, s=0.9 + 0.1 * a, alpha=a)
+        paste_center(canvas, END_SUB, W / 2, 300, alpha=a)
+        paste_center(canvas, END_HANDLE, W / 2, 365, alpha=a)
+        paste_center(canvas, END_CREDIT, W / 2, H - 34, alpha=a)
+        canvas *= 1 - clamp01((lt - END_LEN + 0.5) / 0.5)
+    return np.clip(canvas, 0, 255).astype(np.uint8)
+
+def draw_nametag(canvas, who, k, dur):
+    if k < 0 or k > dur: return
+    tag = NAMETAG[who]
+    x, y = NAMETAG_POS[who]
+    rev = ease_out(k / 0.35) * (1 - ease_out((k - dur + 0.3) / 0.3) if k > dur - 0.3 else 1)
+    w = int(tag.shape[1] * rev)
+    if w <= 1: return
+    paste(canvas, tag[:, :w], x, y)
+
+# ---------- audio ----------
+def build_audio(path):
+    sr = 48000
+    def load(src, name):
+        f = f"aud_{name}.raw"
+        if not os.path.exists(f):
+            subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", src, "-ac", "2", "-ar", str(sr), "-f", "s16le", f], check=True)
+        return np.fromfile(f, np.int16).astype(np.float32).reshape(-1, 2) / 32768
+    srcs = {"H": load("H.mp4", "H"), "C": load("C.mp4", "C")}
+    music = load(MUSIC_PATH, "M")
+    out = np.zeros((int(TOTAL * sr) + sr, 2), np.float32)
+    # loudness match speakers
+    def rms(x): return np.sqrt(np.mean(x ** 2) + 1e-12)
+    gains = {}
+    for who in "CH":
+        parts = [srcs[who][int(s[2] * sr):int(s[3] * sr)] for s in SEGS.values() if s[1] == who and not s[0].endswith("L")]
+        gains[who] = 0.1 / rms(np.concatenate(parts))
+    fade = int(0.015 * sr)
+    for st, en, kind, data in TL:
+        o = int(st * sr)
+        if kind == "talk":
+            sid = data[1]; who = SEGS[sid][1]
+            x = srcs[who][int(SEGS[sid][2] * sr):int(SEGS[sid][3] * sr)].copy() * gains[who]
+            r = np.linspace(0, 1, fade)[:, None]; x[:fade] *= r; x[-fade:] *= r[::-1]
+            out[o:o + len(x)] += x
+        elif kind == "card":
+            n = int(0.45 * sr); tt = np.arange(n) / sr
+            noise = np.random.default_rng(1).standard_normal((n, 2)).astype(np.float32)
+            env = np.sin(np.pi * tt / tt[-1]) ** 2
+            k = np.exp(-tt * 0)  # simple whoosh: lowpassed noise with sweep
+            y = np.zeros_like(noise); a = 0.0
+            for i in range(n):
+                c = 0.02 + 0.25 * (i / n)
+                a = a + c * (noise[i] - a) if isinstance(a, np.ndarray) else noise[i] * c
+                y[i] = a
+            out[o:o + n] += y * env[:, None] * 0.5
+    # music: opening + into first card, and end card
+    m_open_len = int((OPEN_LEN + CARD_LEN) * sr)
+    seg = music[:m_open_len].copy()
+    fl = int(0.9 * sr); seg[-fl:] *= np.linspace(1, 0, fl)[:, None]
+    out[:len(seg)] += seg * 0.85
+    e0 = int((TOTAL - END_LEN) * sr)
+    seg = music[int(4.42 * sr):int(8.7 * sr)].copy()
+    fl = int(0.5 * sr); seg[-fl:] *= np.linspace(1, 0, fl)[:, None]
+    out[e0:e0 + len(seg)] += seg * 0.85
+    # ding at slot landing
+    for st, en, kind, data in TL:
+        if kind == "talk" and data[1] == SLOT["seg"]:
+            for j, lnd in enumerate(SLOT["land"]):
+                o = int((st + lnd - SEGS[data[1]][2]) * sr)
+                n = int(0.06 * sr); tt = np.arange(n) / sr
+                out[o:o + n] += (np.sin(2 * np.pi * 180 * tt) * np.exp(-tt * 60))[:, None] * 0.25
+            o = int((st + SLOT["land"][2] - SEGS[data[1]][2]) * sr)
+            n = int(1.2 * sr); tt = np.arange(n) / sr
+            ding = (np.sin(2 * np.pi * 1318.5 * tt) + 0.5 * np.sin(2 * np.pi * 2637 * tt) + 0.3 * np.sin(2 * np.pi * 1975.5 * tt)) * np.exp(-tt * 4)
+            out[o:o + n] += ding[:, None] * 0.18
+    out = out[:int(TOTAL * sr)]
+    (np.clip(out, -1, 1) * 32767).astype(np.int16).tofile("mix.raw")
+    subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "s16le", "-ar", str(sr), "-ac", "2", "-i", "mix.raw",
+                    "-af", "loudnorm=I=-16:TP=-1.5:LRA=11", "-ar", str(sr), path], check=True)
+
+MUSIC_PATH = os.environ.get("MUSIC", "M.mov")
+
+if __name__ == "__main__":
+    args = sys.argv[1:]
+    if "--preview" in args:
+        ts = [float(x) for x in args[args.index("--preview") + 1].split(",")]
+        os.makedirs("preview", exist_ok=True)
+        last = -1
+        for tq in ts:
+            fi = int(tq * FPS)
+            for f in range(max(last + 1, fi - 20), fi + 1): img = render_frame(f)
+            last = fi
+            Image.fromarray(img).save(f"preview/p_{tq:06.2f}.jpg", quality=85)
+        print("total", round(TOTAL, 2)); sys.exit()
+    out = args[args.index("--out") + 1] if "--out" in args else "out.mp4"
+    build_audio("mix.wav")
+    p = subprocess.Popen(["ffmpeg", "-v", "error", "-y", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{W}x{H}", "-r", str(FPS),
+                          "-i", "-", "-i", "mix.wav", "-c:v", "libx264", "-preset", "medium", "-crf", "19", "-pix_fmt", "yuv420p",
+                          "-c:a", "aac", "-b:a", "192k", "-shortest", "-movflags", "+faststart", out], stdin=subprocess.PIPE)
+    N = int(TOTAL * FPS)
+    for fi in range(N):
+        p.stdin.write(render_frame(fi).tobytes())
+        if fi % 300 == 0: print("frame", fi, "/", N, flush=True)
+    p.stdin.close(); p.wait(); print("done", out, round(TOTAL, 2))
