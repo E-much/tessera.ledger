@@ -68,6 +68,11 @@ many rounds of feedback; follow them without being asked again.
 - **Make it really dramatic**: keyword slams in the owner's own words (some behind, most in front), flashes and hits on
   each animation moment, logos popping in with a hit.
 - **End card for this video: logo + "Tessera" only, no "@Tessera_PE".**
+- **v8 structure (2 Dec re-shoot, `sources/owner_answers4`)**: after "Found it" a fast **teaser** of the punchiest lines
+  (cold-open style, big captions, beat up), then each question **types into the same Google search bar** as the opening
+  (instead of plain white text cards), music **builds into every question**, a cleaner punchier grade and slight handheld
+  drift, and a couple of **real-footage shots** where the words clearly match (Times Square night on "easy as buying",
+  financial district on "market decides"). The owner's recording script is in `sources/faq/recording_script.md`.
 - Logo cutaways (wallets, DEXes, Solana, Chainlink) must be **fully visible**, fitted into the free wall on the frame's
   left (`answers/cutbox.py` + drawOverlay), never cut off by the edge.
 - **No FAQ explainer cards.** Instead, **dramatic concept cutaways** over the voice (`answers/cuts.html`): vault opening onto
