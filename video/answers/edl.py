@@ -51,7 +51,7 @@ ANS = [   # phrases: (clip, first-word start, last-word start, in override, out 
     ("How do Tessera token presales work?", [("IMG_2407", 1.1, 18.8), ("IMG_2408", 1.2, 5.1, None, 5.69), ("IMG_2408", 6.07, 13.6, 6.07, None)]),
     ("Can I sell my tokens anytime?", [("IMG_2406", 0.7, 9.6, None, 10.45), ("IMG_2406", 10.7, 11.3, 10.69, None)]),
     ("How are the assets legally structured?", [("IMG_2399", 2.3, 7.6, None, 8.19), ("IMG_2399", 8.72, 10.1, 8.71, 10.86), ("IMG_2399", 11.12, 15.0, 11.15, None)]),
-    ("How do I know the tokens are really backed?", [("IMG_2405", 0.6, 18.8)]),
+    ("How do I know the tokens are really backed?", [("IMG_2405", 0.6, 18.8, None, 19.34)]),   # stop before the hand reaches for the camera
 ]
 NOTE_Q = 3
 NOTE_Q4 = "Liquidity can be thin  ·  Selling is a transfer, not a redemption"
@@ -140,7 +140,7 @@ for qi, (q, segs) in enumerate(ANS):
     if qi == 0: items[FIRST_ANSWER]["lower_third"] = ["@EMUCH4PF", "TESSERA AMBASSADOR  ·  YOUR TESSERA FAQ"]
     qtags.append({"t0": round(t0, 3), "t1": round(T, 3), "text": q})
     if qi == NOTE_Q: notes.append({"t0": round(t0 + .6, 3), "t1": round(T + .4, 3), "text": NOTE_Q4})
-    T += 0.35 if qi < len(ANS) - 1 else 1.4   # let the last cutaway finish before the end card
+    T += 0.35
 cards.append({"start": round(T, 3), "dur": 7.5, "kind": "end", "text": "Everything you need to know."}); sfx.append({"t": round(T, 3), "n": "hit"}); T += 7.5
 cards.append({"start": round(T, 3), "dur": 6.0, "kind": "credits"}); T += 6.0
 # voice-only lines: full-screen animation moments. A short on-camera bit between two of them (< 2 s) joins the moment.

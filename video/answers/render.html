@@ -124,7 +124,8 @@ async function frame(T){
     const g=x.createRadialGradient(W/2,H/2,H*.45,W/2,H/2,H*1.0);g.addColorStop(0,'rgba(0,0,0,0)');g.addColorStop(1,'rgba(0,0,0,.5)');x.fillStyle=g;x.fillRect(0,0,W,H);
     if(l<.06)rect(0,0,W,H,'#fff',.5*(1-l/.06));captions(T,false);return}
   let it=E.items.find(i=>T>=i.start&&T<i.start+i.dur);
-  if(!it){ // tiny gaps (cold open flashes)
+  if(!it){ // tiny gaps (cold open flashes); before the black end card fade to black instead of white
+    const nc=E.cards.find(c=>c.start>=T-.01);if(nc&&nc.kind==='end'){rect(0,0,W,H,'#000',1);return}
     rect(0,0,W,H,'#fff',.9);return}
   const idx=E.items.indexOf(it),lt=T-it.start,cold=it.kind==='cold';
   if(it.cover){const bi=it.bg??idx,bit=E.items[bi];
