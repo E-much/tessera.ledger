@@ -1,4 +1,4 @@
-"""Synthesizes the launch film soundtrack (48 s, 44.1 kHz stereo WAV) with numpy only.
+"""Synthesizes the launch film soundtrack (71 s, 44.1 kHz stereo WAV) with numpy only.
 
 Usage: python3 launch/soundtrack.py out.wav
 Cue times match the scene boundaries in launch/index.html.
@@ -7,11 +7,11 @@ import sys, wave
 import numpy as np
 
 SR = 44100
-DUR = 44.0
+DUR = 71.0
 N = int(SR * DUR)
 t = np.arange(N) / SR
 rng = np.random.default_rng(7)
-CUTS = [2.6, 6.6, 7.7, 11.0, 12.1, 15.6, 16.8, 19.8, 22.3, 25.2, 26.3, 30.5, 31.6, 36.0]
+CUTS = [4.0, 5.5, 8.3, 12.0, 16.0, 19.4, 20.5, 25.0, 28.6, 33.0, 35.0, 38.0, 42.4, 43.8, 45.0, 48.0, 50.0, 54.0, 56.0, 58.0, 62.0, 65.0, 66.0, 68.0]
 BPM = 118
 BEAT = 60 / BPM
 
@@ -66,7 +66,7 @@ while start < DUR:
     start += length
     k += 1
 pad = fft_filter(pad, lo=120, hi=1400)
-pad_level = 0.17 + 0.07 * np.clip((t - 36.0) / 1.0, 0, 1) - 0.17 * np.clip((t - 42.0) / 2.0, 0, 1)
+pad_level = 0.17 + 0.07 * np.clip((t - 62.0) / 1.0, 0, 1) - 0.17 * np.clip((t - 69.0) / 2.0, 0, 1)
 pad *= np.clip(pad_level, 0, 1) * np.minimum(1, t / 2.0)
 
 # --- drums: groove from first cut to outro ---
@@ -83,12 +83,12 @@ clap = fft_filter(rng.standard_normal(clap_n), lo=900, hi=5000) * np.exp(-np.ara
 b = CUTS[0]
 i = 0
 while b < CUTS[-1]:
-    full = b > 6.6
+    full = b > 5.4
     place(kick, b, drums, 0.38 if full else 0.24)
     if full:
         place(hat, b + BEAT / 2, drums, 0.18)
         if i % 2 == 1: place(clap, b, drums, 0.16)
-        if 31.6 < b < 36.0: place(hat, b + BEAT / 4, drums, 0.08); place(hat, b + 3 * BEAT / 4, drums, 0.08)
+        if 38.0 < b < 45.0 or 62.0 < b < 66.0: place(hat, b + BEAT / 4, drums, 0.08); place(hat, b + 3 * BEAT / 4, drums, 0.08)
     b += BEAT
     i += 1
 
@@ -128,19 +128,23 @@ def tick(freq=2200, dur=0.05, g=0.12):
     n = int(dur * SR); tt = np.arange(n) / SR
     return np.sin(2 * np.pi * freq * tt) * np.exp(-tt * 90) * g
 
-for tm, fq in [(16.8 + 2.45, 2400), (16.8 + 5.2, 2000), (16.8 + 5.7, 3000)]:
+for tm, fq in [(31.0, 2400), (33.75, 2200), (34.45, 2000), (43.2, 2000), (55.0, 2200), (60.3, 2200), (27.75, 1800), (11.0, 2600)]:
     place(tick(fq), tm, fx)
 # fill chime
 for j, m in enumerate([76, 79, 83]):
     n = int(0.9 * SR); tt = np.arange(n) / SR
-    place(np.sin(2 * np.pi * mtof(m) * tt) * np.exp(-tt * 4) * 0.06, 16.8 + 5.7 + j * 0.06, fx)
+    place(np.sin(2 * np.pi * mtof(m) * tt) * np.exp(-tt * 4) * 0.06, 43.85 + j * 0.06, fx)
 # logo pop
+for a, b, step in [(8.6, 10.7, 0.045), (16.6, 18.9, 0.06), (65.05, 65.6, 0.07)]:
+    k = 0
+    while a + k * step < b:
+        place(tick(3200 + (k * 397) % 900, 0.02, 0.03), a + k * step, fx); k += 1
 for k in range(3):
-    place(tick(1900 + k * 300, 0.03, 0.05), 0.3 + k * 0.08, fx)
+    place(tick(1900 + k * 300, 0.03, 0.05), 1.8 + k * 0.08, fx)
 # outro shimmer + logo hit
 for j, m in enumerate([69, 76, 81, 84, 88]):
     n = int(3.2 * SR); tt = np.arange(n) / SR
-    place(np.sin(2 * np.pi * mtof(m) * tt) * np.exp(-tt * 1.4) * 0.1, 36.0 + 0.6 + j * 0.05, fx)
+    place(np.sin(2 * np.pi * mtof(m) * tt) * np.exp(-tt * 1.4) * 0.1, 68.1 + j * 0.05, fx)
 
 mix = pad + drums + bass + fx
 mix *= np.clip((DUR - t) / 1.2, 0, 1)
