@@ -25,7 +25,7 @@ if (args[0] === "--stills") {
 } else {
   const out = args[0] || path.join(here, "tessera-launch.mp4");
   const fps = +(args[1] || 30);
-  const duration = await page.evaluate(() => 48);
+  const duration = await page.evaluate(() => window.DURATION);
   const total = Math.round(duration * fps);
   const ff = spawn("ffmpeg", ["-y", "-loglevel", "error", "-f", "image2pipe", "-framerate", String(fps), "-c:v", "mjpeg", "-i", "-",
     "-c:v", "libx264", "-pix_fmt", "yuv420p", "-preset", "slow", "-crf", "18", "-movflags", "+faststart", out], { stdio: ["pipe", "inherit", "inherit"] });

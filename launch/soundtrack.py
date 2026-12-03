@@ -7,11 +7,11 @@ import sys, wave
 import numpy as np
 
 SR = 44100
-DUR = 48.0
+DUR = 44.0
 N = int(SR * DUR)
 t = np.arange(N) / SR
 rng = np.random.default_rng(7)
-CUTS = [3.2, 6.7, 11.5, 14.8, 19.6, 22.8, 27.6, 32.4, 36.6, 40.6, 44.4]
+CUTS = [2.6, 6.6, 7.7, 11.0, 12.1, 15.6, 16.8, 19.8, 22.3, 25.2, 26.3, 30.5, 31.6, 36.0]
 BPM = 118
 BEAT = 60 / BPM
 
@@ -66,7 +66,7 @@ while start < DUR:
     start += length
     k += 1
 pad = fft_filter(pad, lo=120, hi=1400)
-pad_level = 0.17 + 0.07 * np.clip((t - 40.6) / 1.0, 0, 1) - 0.17 * np.clip((t - 46.0) / 2.0, 0, 1)
+pad_level = 0.17 + 0.07 * np.clip((t - 36.0) / 1.0, 0, 1) - 0.17 * np.clip((t - 42.0) / 2.0, 0, 1)
 pad *= np.clip(pad_level, 0, 1) * np.minimum(1, t / 2.0)
 
 # --- drums: groove from first cut to outro ---
@@ -83,12 +83,12 @@ clap = fft_filter(rng.standard_normal(clap_n), lo=900, hi=5000) * np.exp(-np.ara
 b = CUTS[0]
 i = 0
 while b < CUTS[-1]:
-    full = b > 6.7
+    full = b > 6.6
     place(kick, b, drums, 0.38 if full else 0.24)
     if full:
         place(hat, b + BEAT / 2, drums, 0.18)
         if i % 2 == 1: place(clap, b, drums, 0.16)
-        if b > 40.6: place(hat, b + BEAT / 4, drums, 0.08); place(hat, b + 3 * BEAT / 4, drums, 0.08)
+        if 31.6 < b < 36.0: place(hat, b + BEAT / 4, drums, 0.08); place(hat, b + 3 * BEAT / 4, drums, 0.08)
     b += BEAT
     i += 1
 
@@ -123,25 +123,24 @@ for c in CUTS:
     imp = np.sin(2 * np.pi * 60 * it) * np.exp(-it * 7)
     place(imp, c, fx, 0.22)
 
-# --- UI ticks: card tap, buy tap, fill, verified, chart ---
+# --- UI ticks: buy click, confirm click, success; logo pop ---
 def tick(freq=2200, dur=0.05, g=0.12):
     n = int(dur * SR); tt = np.arange(n) / SR
     return np.sin(2 * np.pi * freq * tt) * np.exp(-tt * 90) * g
 
-for tm, fq in [(14.8 + 1.72, 2400), (14.8 + 2.85, 2000), (14.8 + 3.25, 3000), (22.8 + 3.4, 2600)]:
+for tm, fq in [(16.8 + 2.45, 2400), (16.8 + 5.2, 2000), (16.8 + 5.7, 3000)]:
     place(tick(fq), tm, fx)
 # fill chime
 for j, m in enumerate([76, 79, 83]):
     n = int(0.9 * SR); tt = np.arange(n) / SR
-    place(np.sin(2 * np.pi * mtof(m) * tt) * np.exp(-tt * 4) * 0.06, 14.8 + 3.25 + j * 0.06, fx)
-# mosaic tile pops
-for c in range(12):
-    for r in range(0, max(1, round((c + 1) * 10 / 12)), 3):
-        place(tick(1800 + r * 120, 0.03, 0.035), 40.6 + 0.3 + c * 0.09 + r * 0.05, fx)
+    place(np.sin(2 * np.pi * mtof(m) * tt) * np.exp(-tt * 4) * 0.06, 16.8 + 5.7 + j * 0.06, fx)
+# logo pop
+for k in range(3):
+    place(tick(1900 + k * 300, 0.03, 0.05), 0.3 + k * 0.08, fx)
 # outro shimmer + logo hit
 for j, m in enumerate([69, 76, 81, 84, 88]):
     n = int(3.2 * SR); tt = np.arange(n) / SR
-    place(np.sin(2 * np.pi * mtof(m) * tt) * np.exp(-tt * 1.4) * 0.1, 44.4 + 0.8 + j * 0.05, fx)
+    place(np.sin(2 * np.pi * mtof(m) * tt) * np.exp(-tt * 1.4) * 0.1, 36.0 + 0.6 + j * 0.05, fx)
 
 mix = pad + drums + bass + fx
 mix *= np.clip((DUR - t) / 1.2, 0, 1)
