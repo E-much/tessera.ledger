@@ -12,8 +12,8 @@ W, H, FPS = 1920, 1080, 30
 NAMES = {"C": ("CHAN AHN", "FOUNDER & CEO · TESSERA"),
          "H": ("HADAN ESPERIDIAO", "COMMUNITY LEAD · TESSERA")}
 HANDLE = "@Tessera_PE"
-# lip-sync fix: Chan's source picture runs ~7 frames (0.23 s) behind his audio, so advance his frames
-SYNC = {"C": 7, "H": 0}
+# lip-sync fix: Chan's picture is shown 8 frames (0.27 s) later than in his source
+SYNC = {"C": -8, "H": 0}  # picked by eye from a labeled test clip (option A)
 CREDIT = "Clips: DevNTell  ·  Alternative Investing Advantage"
 BG = (5, 7, 5); LIME = (195, 234, 110); RED = (242, 106, 87); INK = (240, 245, 236); PANEL = (15, 20, 15)
 F_BLACK = "/usr/share/fonts/opentype/inter/Inter-Black.otf"
@@ -324,7 +324,11 @@ _frame_cache = {}
 def load_person(sid, idx):
     d = f"seg/{sid}"
     n = nframes(sid)
-    idx = max(0, min(idx, n - 1))
+    if idx < 0 and os.path.isdir(f"seg/{sid}_pre"):
+        d = f"seg/{sid}_pre"; idx = max(1, 11 + idx) - 1   # pre frame 10 = one frame before the segment
+        sid = sid + "_pre"
+    else:
+        idx = max(0, min(idx, n - 1))
     k = (sid, idx)
     if k in _frame_cache: return _frame_cache[k]
     rgb = cv2.cvtColor(cv2.imread(f"{d}/f_{idx + 1:05d}.jpg"), cv2.COLOR_BGR2RGB)

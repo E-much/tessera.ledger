@@ -1,6 +1,6 @@
 # "Meet the team behind Tessera": edit plan v2 (horizontal, for X)
 
-> **v4 (current):** `tessera-team-x-v4.mp4`, 4:10. Q5 is "Why bring private markets on-chain?". Chan's lip sync is fixed: his source picture ran about 0.23 s behind his audio, so his frames are advanced 7 frames (`SYNC` in `tools/render2.py`; checked with `tools/sync/`). (`tools/render2.py`).
+> **v5 (current):** `tessera-team-x-v5.mp4`, 4:10. Chan's lip sync is fixed: his picture is shown 8 frames (0.27 s) later than in his source. You picked option A from a test clip (`SYNC` in `tools/render2.py`; `tools/pre.py` cuts out the extra frames before each answer). The v4 fix went the wrong direction.
 >
 > **Rough cut v1:** `tessera-team-x-v1.mp4`. Chan answers first in every round and sits on the left. Built with `tools/` (cut.py does the background removal, render.py builds the video).
 
