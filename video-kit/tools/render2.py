@@ -12,6 +12,8 @@ W, H, FPS = 1920, 1080, 30
 NAMES = {"C": ("CHAN AHN", "FOUNDER & CEO · TESSERA"),
          "H": ("HADAN ESPERIDIAO", "COMMUNITY LEAD · TESSERA")}
 HANDLE = "@Tessera_PE"
+# lip-sync fix: Chan's source picture runs ~7 frames (0.23 s) behind his audio, so advance his frames
+SYNC = {"C": 7, "H": 0}
 CREDIT = "Clips: DevNTell  ·  Alternative Investing Advantage"
 BG = (5, 7, 5); LIME = (195, 234, 110); RED = (242, 106, 87); INK = (240, 245, 236); PANEL = (15, 20, 15)
 F_BLACK = "/usr/share/fonts/opentype/inter/Inter-Black.otf"
@@ -492,7 +494,7 @@ def render_frame(fi):
         lsid = "CL" if who == "C" else "HL"
         zoom = 1.0
         if speaker == who:
-            sid, idx = sid_talk, int(lt * FPS)
+            sid, idx = sid_talk, int(lt * FPS) + SYNC.get(who, 0)
             seglen = SEGS[sid_talk][3] - SEGS[sid_talk][2]
             zoom = 1 + 0.035 * lt / seglen + bump(src_t, [c[0] for c in CHIPS.get(sid_talk, [])], 0.045)
         else:
