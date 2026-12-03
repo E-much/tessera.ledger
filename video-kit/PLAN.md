@@ -1,6 +1,6 @@
 # "Meet the team behind Tessera": edit plan v2 (horizontal, for X)
 
-> **v2 (current):** `tessera-team-x-v2.mp4`, 4:10, full answers, template-style intro, five questions (`tools/render2.py`).
+> **v3 (current):** `tessera-team-x-v3.mp4`, 4:10. Same as v2, but Q5 is now "Why bring private markets on-chain?" (`tools/render2.py`).
 >
 > **Rough cut v1:** `tessera-team-x-v1.mp4`. Chan answers first in every round and sits on the left. Built with `tools/` (cut.py does the background removal, render.py builds the video).
 

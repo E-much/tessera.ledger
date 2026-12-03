@@ -30,7 +30,7 @@ QUESTIONS = [
     ("WHAT DID YOU DO BEFORE CRYPTO?", ["C2", "H2"]),
     ("HOW DID YOU GET INTO CRYPTO?", ["C3", "H3"]),
     ("WHY TESSERA?", ["C4", "H4"]),
-    ("WHAT'S NEXT?", ["C5", "H5"]),
+    ("WHY BRING PRIVATE MARKETS ON-CHAIN?", ["C5", "H5"]),
 ]
 CHIPS = {
     "C1": [(29.0, "FOUNDER · TESSERA", 2.6), (32.9, "TOKENIZED PRE-IPO EXPOSURE", 3.0)],
@@ -635,3 +635,10 @@ if __name__ == "__main__":
         p.stdin.write(render_frame(fi).tobytes())
         if fi % 300 == 0: print("frame", fi, "/", N, flush=True)
     p.stdin.close(); p.wait(); print("done", out, round(TOTAL, 2))
+
+def render_range(t0, out):
+    p = subprocess.Popen(["ffmpeg", "-v", "error", "-y", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{W}x{H}", "-r", str(FPS),
+                          "-i", "-", "-c:v", "libx264", "-preset", "medium", "-crf", "19", "-pix_fmt", "yuv420p", out], stdin=subprocess.PIPE)
+    for fi in range(int(round(t0 * FPS)), int(TOTAL * FPS)):
+        p.stdin.write(render_frame(fi).tobytes())
+    p.stdin.close(); p.wait()
