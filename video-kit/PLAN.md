@@ -1,6 +1,6 @@
 # "Meet the team behind Tessera": edit plan v2 (horizontal, for X)
 
-> **v5 (current):** `tessera-team-x-v5.mp4`, 4:10. Chan's lip sync is fixed: his picture is shown 8 frames (0.27 s) later than in his source. You picked option A from a test clip (`SYNC` in `tools/render2.py`; `tools/pre.py` cuts out the extra frames before each answer). The v4 fix went the wrong direction.
+> **v6 (current):** `tessera-team-x-v6.mp4`, 4:16. Same lip-sync fix as v5. Rounds 4 and 5 are swapped so the talking ends on Hadan's "all the sevens lined up… that kind of takes me to being here today". The old end card is replaced by an 11 s outro that mirrors the intro: Chan's reveal with his highlights, then Hadan's, then both with the title, tagline and "Follow @Tessera_PE".
 >
 > **Rough cut v1:** `tessera-team-x-v1.mp4`. Chan answers first in every round and sits on the left. Built with `tools/` (cut.py does the background removal, render.py builds the video).
 

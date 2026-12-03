@@ -21,7 +21,7 @@ F_DISP = "/usr/share/fonts/opentype/inter/InterDisplay-Black.otf"
 F_MONO = "/usr/share/fonts/truetype/jetbrains-mono/JetBrainsMono-ExtraBold.ttf"
 F_BOLD = "/usr/share/fonts/opentype/inter/Inter-Bold.otf"
 BEATS = [0.83, 1.43, 2.04, 2.63, 3.23, 3.83, 4.42, 5.03, 5.63, 6.23, 6.82, 7.43, 8.03, 8.63, 9.24, 9.83, 10.43, 11.03, 11.62, 12.22]
-OPEN_LEN, CARD_LEN, END_LEN = 12.22, 1.4, 5.0
+OPEN_LEN, CARD_LEN, END_LEN = 12.22, 1.4, 11.0
 
 SEGS = {s[0]: s for s in json.load(open("segs.json"))}
 WORDS = json.load(open("../words.json"))
@@ -31,8 +31,8 @@ QUESTIONS = [
     ("WHO ARE YOU?", ["C1", "H1"]),
     ("WHAT DID YOU DO BEFORE CRYPTO?", ["C2", "H2"]),
     ("HOW DID YOU GET INTO CRYPTO?", ["C3", "H3"]),
-    ("WHY TESSERA?", ["C4", "H4"]),
     ("WHY BRING PRIVATE MARKETS ON-CHAIN?", ["C5", "H5"]),
+    ("WHY TESSERA?", ["C4", "H4"]),
 ]
 CHIPS = {
     "C1": [(29.0, "FOUNDER · TESSERA", 2.6), (32.9, "TOKENIZED PRE-IPO EXPOSURE", 3.0)],
@@ -232,6 +232,20 @@ TITLE_BIG = pil_rgba(text_img("TESSERA", F_DISP, 150, INK, stroke=3, stroke_fill
 END_SUB = pil_rgba(text_img("Tokenized private equity on Solana", F_BOLD, 46, INK))
 END_HANDLE = pil_rgba(text_img(HANDLE, F_MONO, 40, LIME))
 END_CREDIT = pil_rgba(text_img(CREDIT, F_BOLD, 26, (160, 170, 155)))
+
+OUTRO_CHIPS = {"C": [(1.43, "FOUNDER & CEO"), (2.04, "17 YRS · GOLDMAN SACHS · JPMORGAN"), (2.63, "PhD · COMPUTATIONAL FINANCE")],
+               "H": [(4.42, "COMMUNITY LEAD"), (5.03, "HARVARD · PHYSICS"), (5.63, "~10 YRS · GOLDMAN SACHS")]}
+for _v in OUTRO_CHIPS.values():
+    for _t, _txt in _v: CHIPIMG.setdefault(_txt, make_chip(_txt))
+def make_follow(txt):
+    t = text_img(txt, F_MONO, 44, BG, pad=0)
+    w, h = t.width + 80, t.height + 36
+    im = Image.new("RGBA", (w, h), (0, 0, 0, 0)); d = ImageDraw.Draw(im)
+    d.rounded_rectangle([0, 0, w - 1, h - 1], h // 2, fill=LIME)
+    im.alpha_composite(t, (40, (h - t.height) // 2))
+    return pil_rgba(im)
+FOLLOW = make_follow("FOLLOW " + HANDLE)
+OUTRO_TITLE_SMALL = pil_rgba(text_img("THE TEAM BEHIND", F_MONO, 40, LIME))
 
 # ---------- slot machine ----------
 SYMS = ["7", "$", "%", "#", "7", "@", "&", "+"]
@@ -469,12 +483,71 @@ def render_intro(t, fi):
     draw_nametag(canvas, "C", t - 9.83, 99); draw_nametag(canvas, "H", t - 10.13, 99)
     return canvas
 
+OUTRO = {"C": dict(start=0.83, end=3.83, beats=[0.83, 1.43, 2.04, 2.63, 3.23]),
+         "H": dict(start=3.83, end=6.82, beats=[3.83, 4.42, 5.03, 5.63, 6.23])}
+OUTRO_BOTH = 6.82
+
+def reveal_person(canvas, who, t, t_in, beats, cx):
+    x0, y0, w, h = (0, 190, 930, 523) if who == "C" else (55, 0, 791, 445)
+    sp = W / (w / 1.06)
+    pop = 1 + 0.06 * (1 - ease_out((t - t_in) / 0.25)) + bump(t, beats, 0.03)
+    sp2 = sp * (0.6 if who == "C" else 0.62) * pop
+    draw_person(canvas, who, INTRO[who]["sid"], 61 if who == "C" else 36, 1.0, 1.0,
+                cx=cx, base=sp2, lift=0 if who == "C" else 150, kern=KERN_BIG)
+
+def render_outro(lt, fi):
+    for who in "CH":
+        o = OUTRO[who]
+        if o["start"] <= lt < o["end"]:
+            k = max(i for i, bt in enumerate(o["beats"]) if bt <= lt)
+            canvas = reveal_bg(who, k + 1).copy()
+            reveal_person(canvas, who, lt, o["start"], o["beats"], 620)
+            fa = 0.7 if who == "C" else 1.0
+            canvas = canvas * (1 - BOTTOM_A * fa) + np.array(BG, np.float32) * BOTTOM_A * fa
+            draw_nametag(canvas, who, lt - o["start"] - 0.1, 99, pos=(110, 830), s=1.15)
+            for i, (ct, txt) in enumerate(OUTRO_CHIPS[who]):
+                kk = lt - ct
+                if kk >= 0:
+                    paste_center(canvas, CHIPIMG[txt], 1400, 360 + i * 120, s=max(ease_out_back(kk / 0.28), 0.01))
+            return canvas
+    canvas = BGIMG.copy()
+    if lt < OUTRO["C"]["start"]:          # opening beat of the outro: both, then cut to Chan
+        canvas += GLOW["C"] + GLOW["H"]
+        for who in "CH":
+            lsid = "CL" if who == "C" else "HL"
+            draw_person(canvas, who, lsid, listen_idx(lsid, fi), 0.92, 1.0)
+        canvas = canvas * (1 - BOTTOM_A) + np.array(BG, np.float32) * BOTTOM_A
+        if lt < 0.12: canvas = canvas * 0.4 + np.array(LIME, np.float32) * 0.6
+        return canvas
+    bl = lt - OUTRO_BOTH
+    for i, bt in enumerate([6.82, 8.03]):
+        if bt <= lt < bt + 0.14: canvas = FLASHES[(i + 1) % 3].copy()
+    canvas += GLOW["C"] + GLOW["H"]
+    for who in "CH":
+        lsid = "CL" if who == "C" else "HL"
+        sl = ease_out_back(bl / 0.4)
+        dx = (-900 if who == "C" else 900) * (1 - sl)
+        draw_person(canvas, who, lsid, listen_idx(lsid, fi), 0.92, 1.0, zoom=1 + bump(lt, [6.82, 7.43, 8.03, 8.63, 9.24, 9.83], 0.02), dx=dx)
+    canvas = canvas * (1 - BOTTOM_A) + np.array(BG, np.float32) * BOTTOM_A
+    s_ = 1.0 + 0.4 * (1 - ease_out(bl / 0.18))
+    paste_center(canvas, OUTRO_TITLE_SMALL, W / 2, 62, alpha=clamp01(bl / 0.15))
+    paste_center(canvas, TITLE_BIG, W / 2, 168, s=s_, alpha=clamp01(bl / 0.1))
+    k2 = lt - 7.43
+    if k2 >= 0: paste_center(canvas, END_SUB, W / 2, 285, alpha=ease_out(k2 / 0.3))
+    k3 = lt - 8.03
+    if k3 >= 0: paste_center(canvas, FOLLOW, W / 2, 370, s=max(ease_out_back(k3 / 0.3), 0.01))
+    paste_center(canvas, END_CREDIT, W / 2, H - 34, alpha=clamp01(bl / 0.4))
+    canvas *= 1 - clamp01((lt - END_LEN + 0.8) / 0.8)
+    return canvas
+
 def render_frame(fi):
     t = fi / FPS
     ii, (st, en, kind, data) = find_item(t)
     lt = t - st
     if kind == "open":
         return np.clip(render_intro(t, fi), 0, 255).astype(np.uint8)
+    if kind == "end":
+        return np.clip(render_outro(lt, fi), 0, 255).astype(np.uint8)
     canvas = BGIMG.copy()
     ox = int(t * 10) % 32; oy = int(t * 6) % 32
     canvas += DOTS[oy:oy + H, ox:ox + W] * np.array(LIME, np.float32)
@@ -544,14 +617,6 @@ def render_frame(fi):
                 act = max([i for i, w in enumerate(ch) if w[0] <= src_t + 0.03] or [0])
                 paste_center(canvas, render_caption(ch, act), W / 2, 985)
                 break
-    if kind == "end":
-        a = ease_out(lt / 0.35)
-        paste_center(canvas, TITLE_SMALL, W / 2, 80, alpha=a)
-        paste_center(canvas, TITLE_BIG, W / 2, 185, s=0.9 + 0.1 * a, alpha=a)
-        paste_center(canvas, END_SUB, W / 2, 300, alpha=a)
-        paste_center(canvas, END_HANDLE, W / 2, 365, alpha=a)
-        paste_center(canvas, END_CREDIT, W / 2, H - 34, alpha=a)
-        canvas *= 1 - clamp01((lt - END_LEN + 0.6) / 0.6)
     return np.clip(canvas, 0, 255).astype(np.uint8)
 
 def draw_nametag(canvas, who, k, dur, pos=None, s=1.0):
@@ -598,8 +663,8 @@ def build_audio(path):
         if kind == "card" and data > 0:
             o = int(st * sr); out[o:o + len(sting)] += sting * 0.6
     e0 = int((TOTAL - END_LEN) * sr)
-    seg = music[int(2.04 * sr):int(7.04 * sr)].copy()
-    fl = int(0.7 * sr); seg[-fl:] *= np.linspace(1, 0, fl)[:, None]
+    seg = np.concatenate([music[:int(8.03 * sr)], music[int(0.83 * sr):]])[:int(END_LEN * sr)].copy()
+    fl = int(1.0 * sr); seg[-fl:] *= np.linspace(1, 0, fl)[:, None]
     out[e0:e0 + len(seg)] += seg * 0.85
     # ding at slot landing
     for st, en, kind, data in TL:
