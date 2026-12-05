@@ -30,3 +30,6 @@ description: Animated text design — kinetic typography, lyric videos, quote an
 
 ## Implementation
 Remotion: map words to `<Sequence from={start}>` with per-word `spring`. Web: wrap words in `<span style="--i:n">` and stagger CSS animation / GSAP `stagger`. Exit before the next phrase (ease-in, ~70% duration), or transform the previous phrase into the next (match cut).
+
+## Gotcha
+Word spans set to `display:inline-block` can lose the spaces between them (especially inside grid/flex parents). Add `margin-right:.25em` per word (or `gap` on a flex row) instead of relying on whitespace. Always check a contact sheet.
