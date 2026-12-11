@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>T-SpaceX style frames</title>
+<style>
+@font-face{font-family:Jakarta;src:url(fonts/jakarta.woff) format('woff');font-weight:200 800}
+@font-face{font-family:PlexMono;src:url(fonts/plexmono.woff) format('woff');font-weight:400}
+:root{
+  --ink:#121826;--mute:#4A5160;--soft:#6B7280;--faint:#8A90A0;--line:#E4E7EE;--surf:#F4F5F8;
+  --blue:#3D4BE0;--coral:#FF7A59;--dn:#B3261E;--up:#0E6B62;
+  --peach:#FFC9B3;--mint:#A9E3D9;--lav:#CFC6F7;
+  --k-bg:#D3F1EC;--k-fg:#0E6B62;--o-bg:#E7E2FB;--o-fg:#4B36A8;--s-bg:#FFE4D9;--s-fg:#B03A12;
+  --sh:0 1px 1px rgba(18,24,38,.04),0 2px 4px rgba(18,24,38,.04),0 12px 24px -8px rgba(18,24,38,.10),0 40px 80px -24px rgba(18,24,38,.22);
+  --sh-lo:0 1px 2px rgba(18,24,38,.05),0 18px 40px -18px rgba(18,24,38,.18);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:1920px;height:1080px;overflow:hidden;background:#fff}
+body{font-family:Jakarta,system-ui,sans-serif;color:var(--ink);-webkit-font-smoothing:antialiased;font-feature-settings:"tnum" 1,"ss01" 1}
+.frame{position:relative;width:1920px;height:1080px;overflow:hidden;
+  background:
+    radial-gradient(1200px 800px at 72% 42%,#FFFFFF 0%,rgba(255,255,255,0) 70%),
+    radial-gradient(900px 700px at 10% 110%,#EEF0FB 0%,rgba(238,240,251,0) 70%),
+    #F2F3F7}
+/* faint dot grid for depth reference */
+.frame:before{content:"";position:absolute;inset:0;
+  background-image:radial-gradient(rgba(18,24,38,.07) 1.2px,transparent 1.3px);background-size:32px 32px;
+  -webkit-mask-image:radial-gradient(900px 600px at 70% 50%,#000 0%,transparent 75%);mask-image:radial-gradient(900px 600px at 70% 50%,#000 0%,transparent 75%)}
+/* film grain */
+.frame:after{content:"";position:absolute;inset:0;pointer-events:none;opacity:.05;mix-blend-mode:multiply;
+  background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='220' height='220'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>")}
+
+/* chrome */
+.eyebrow{font-family:PlexMono,monospace;font-size:17px;letter-spacing:.14em;text-transform:uppercase;color:var(--soft);display:flex;align-items:center;gap:14px}
+.eyebrow b{font-weight:400;color:var(--ink)}
+.eyebrow i{width:10px;height:10px;border-radius:3px;background:var(--blue);display:inline-block}
+.chrome{position:absolute;left:120px;right:120px;bottom:64px;display:flex;justify-content:space-between;align-items:center;font-family:PlexMono,monospace;font-size:15px;color:var(--faint);letter-spacing:.06em;z-index:20}
+.prog{display:flex;gap:6px;align-items:center}
+.prog span{width:22px;height:4px;border-radius:2px;background:#DADDE6}
+.prog span.on{background:var(--ink)}
+.prog span.done{background:#A9AEBC}
+
+/* type */
+h1{font-weight:800;font-size:128px;line-height:.94;letter-spacing:-.045em}
+h1 .dim,h2 .dim{color:#A3A8B6}
+h2{font-weight:800;font-size:92px;line-height:.98;letter-spacing:-.04em}
+.lede{font-size:30px;line-height:1.35;color:var(--mute);font-weight:500;letter-spacing:-.01em}
+
+/* 3D stage */
+.stage{position:absolute;perspective:2200px;perspective-origin:50% 40%}
+.c{position:absolute;background:#fff;border-radius:28px;box-shadow:var(--sh);transform-style:preserve-3d}
+.c .k{font-family:PlexMono,monospace;font-size:15px;letter-spacing:.12em;text-transform:uppercase;color:var(--soft)}
+.c .big{font-weight:800;letter-spacing:-.05em;line-height:1}
+.c .sub{font-size:20px;color:var(--soft);font-weight:500}
+.far{filter:blur(3px);opacity:.85}
+.tile{position:absolute;border-radius:24%}
+.bokeh{filter:blur(14px);opacity:.9}
+.chip{display:inline-flex;align-items:center;gap:10px;border-radius:999px;font-weight:700;padding:12px 22px}
+.src{font-family:PlexMono,monospace;font-size:14px;color:var(--faint);letter-spacing:.04em}
+.warn{background:#FFF1DC;color:#6B4A00}
+.hide{display:none}
+</style>
+</head>
+<body>
+
+<!-- ============ FRAME 1 · HOOK ============ -->
+<section class="frame" id="f1">
+  <div class="tile bokeh" style="width:180px;height:180px;background:var(--peach);left:-40px;top:720px;rotate:-12deg"></div>
+  <div class="tile bokeh" style="width:120px;height:120px;background:var(--lav);left:1760px;top:60px;rotate:18deg"></div>
+  <div class="tile" style="width:34px;height:34px;background:var(--blue);left:930px;top:250px;rotate:14deg"></div>
+  <div class="tile" style="width:22px;height:22px;background:var(--mint);left:880px;top:900px;rotate:-10deg"></div>
+
+  <div style="position:absolute;left:120px;top:250px;width:820px">
+    <div class="eyebrow"><i></i><b>T-SpaceX</b> · Solana · Dec 9, 2026</div>
+    <h1 style="margin-top:40px">20% cheaper.<br><span class="dim">Fishy, or normal?</span></h1>
+  </div>
+
+  <div class="stage" style="left:960px;top:0;width:960px;height:1080px">
+    <!-- back card: 5 SPCX -->
+    <div class="c" style="left:250px;top:150px;width:560px;height:400px;padding:44px 48px;transform:rotateY(-18deg) rotateX(6deg) translateZ(-260px)">
+      <div class="k">5 × SPCX shares</div>
+      <div class="big" style="font-size:150px;margin-top:34px">$676</div>
+      <div class="sub" style="margin-top:22px">5 × $135.13 · Dec 8 close</div>
+      <div style="position:absolute;left:48px;right:48px;bottom:44px;height:14px;border-radius:7px;background:var(--ink)"></div>
+    </div>
+    <!-- front card: token -->
+    <div class="c" style="left:70px;top:470px;width:560px;height:400px;padding:44px 48px;transform:rotateY(-18deg) rotateX(6deg) translateZ(60px)">
+      <div class="k" style="display:flex;justify-content:space-between"><span>1 T-SpaceX token</span><span style="color:var(--blue)">● live</span></div>
+      <div class="big" style="font-size:150px;margin-top:34px;color:var(--blue)">$537</div>
+      <div class="sub" style="margin-top:22px">Pool price · Dec 9</div>
+      <div style="position:absolute;left:48px;bottom:44px;height:14px;width:calc((100% - 96px) * .795);border-radius:7px;background:var(--blue)"></div>
+      <div style="position:absolute;right:48px;bottom:44px;height:14px;width:calc((100% - 96px) * .205 - 6px);border-radius:7px;background-image:repeating-linear-gradient(135deg,var(--coral) 0 3px,transparent 3px 9px);box-shadow:inset 0 0 0 2px var(--coral)"></div>
+    </div>
+    <!-- gap chip -->
+    <div class="chip" style="position:absolute;left:640px;top:600px;font-size:44px;padding:18px 30px;background:var(--coral);color:#fff;box-shadow:0 20px 40px -12px rgba(255,122,89,.6);transform:rotateY(-18deg) translateZ(160px) rotate(-4deg)">−20.5%</div>
+  </div>
+
+  <div class="chrome"><span>Prices as of Dec 8–9, 2026</span><span class="prog"><span class="on"></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span></div>
+</section>
+
+<!-- ============ FRAME 2 · THE MATH ============ -->
+<section class="frame" id="f2">
+  <div class="tile bokeh" style="width:200px;height:200px;background:var(--mint);left:1700px;top:780px;rotate:10deg"></div>
+  <div class="tile" style="width:28px;height:28px;background:var(--coral);left:1600px;top:150px;rotate:-14deg"></div>
+
+  <div style="position:absolute;left:120px;top:120px">
+    <div class="eyebrow"><i></i><b>03</b> · The math</div>
+  </div>
+
+  <div class="stage" style="left:0;top:0;width:1920px;height:1080px">
+    <!-- far loan receipt -->
+    <div class="c far" style="left:1300px;top:20px;width:460px;height:240px;padding:36px 40px;transform:rotateY(-14deg) rotateX(4deg) translateZ(-420px) rotate(4deg)">
+      <div class="k">Loan · Jan 13, 2026</div>
+      <div class="big" style="font-size:64px;margin-top:22px">500,990</div>
+      <div class="sub" style="margin-top:10px">USDC lent for SpaceX exposure</div>
+    </div>
+
+    <!-- hero equation -->
+    <div class="c" style="left:120px;top:250px;width:1340px;height:420px;padding:56px 64px;transform:rotateY(8deg) rotateX(3deg) translateZ(0)">
+      <div style="display:grid;grid-template-columns:auto auto auto auto auto;align-items:end;column-gap:30px">
+        <div><div class="k">USDC lent</div><div class="big" style="font-size:96px;margin-top:20px">500,990</div></div>
+        <div class="big" style="font-size:90px;color:#A3A8B6;padding-bottom:10px">÷</div>
+        <div><div class="k">Tokens</div><div class="big" style="font-size:96px;margin-top:20px">1,189.97</div></div>
+        <div class="big" style="font-size:90px;color:#A3A8B6;padding-bottom:10px">=</div>
+        <div><div class="k" style="color:var(--blue)">Per token</div><div class="big" style="font-size:96px;margin-top:20px;color:var(--blue)">$421</div></div>
+      </div>
+      <div style="position:absolute;left:64px;right:64px;bottom:56px;display:flex;align-items:center;gap:18px;padding-top:30px;border-top:2px solid var(--line)">
+        <span class="chip" style="background:var(--o-bg);color:var(--o-fg);font-size:22px;padding:10px 18px">= SpaceX insider sale price</span>
+        <span class="sub">December 2025</span>
+      </div>
+    </div>
+
+    <!-- split card, nearer -->
+    <div class="c" style="left:1080px;top:560px;width:640px;height:330px;padding:44px 48px;transform:rotateY(-12deg) rotateX(4deg) translateZ(140px) rotate(-2deg)">
+      <div class="k">SpaceX split 5-for-1</div>
+      <div style="display:flex;align-items:baseline;gap:22px;margin-top:22px">
+        <div class="big" style="font-size:96px">1</div><div class="sub" style="font-size:26px">token</div>
+        <div class="big" style="font-size:72px;color:#A3A8B6">≈</div>
+        <div class="big" style="font-size:96px">5</div><div class="sub" style="font-size:26px">SPCX shares</div>
+      </div>
+      <div style="display:flex;gap:10px;margin-top:22px">
+        <i style="width:34px;height:34px;border-radius:9px;background:var(--blue)"></i>
+        <i style="width:34px;height:34px;border-radius:9px;background:var(--ink)"></i><i style="width:34px;height:34px;border-radius:9px;background:var(--ink)"></i><i style="width:34px;height:34px;border-radius:9px;background:var(--ink)"></i><i style="width:34px;height:34px;border-radius:9px;background:var(--ink)"></i><i style="width:34px;height:34px;border-radius:9px;background:var(--ink)"></i>
+      </div>
+      <span class="chip warn" style="position:absolute;left:48px;bottom:36px;font-size:18px;padding:8px 16px">◆ My inference · not confirmed by Tessera</span>
+    </div>
+  </div>
+
+  <div class="chrome"><span>Prices as of Dec 8–9, 2026</span><span class="prog"><span class="done"></span><span class="done"></span><span class="on"></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span></div>
+</section>
+
+<!-- ============ FRAME 3 · GBTC ============ -->
+<section class="frame" id="f3">
+  <div class="tile bokeh" style="width:160px;height:160px;background:var(--lav);left:40px;top:60px;rotate:-8deg"></div>
+  <div class="tile" style="width:26px;height:26px;background:var(--mint);left:640px;top:840px;rotate:12deg"></div>
+
+  <div style="position:absolute;left:120px;top:200px;width:560px">
+    <div class="eyebrow"><i></i><b>07</b> · We've seen this before</div>
+    <h2 style="margin-top:36px">GBTC did<br>the same.</h2>
+    <p class="lede" style="margin-top:34px">Couldn't be redeemed for its bitcoin, so it traded below it. Until it became an ETF.</p>
+  </div>
+
+  <div class="stage" style="left:620px;top:0;width:1300px;height:1080px">
+    <div class="c" style="left:90px;top:150px;width:1100px;height:720px;padding:44px 52px;transform:rotateY(-10deg) rotateX(4deg)">
+      <div style="display:flex;justify-content:space-between;align-items:baseline">
+        <div class="k">GBTC price vs. its bitcoin · discount</div>
+        <div class="src">Source: The Block</div>
+      </div>
+      <svg id="gbtc" width="996" height="560" style="margin-top:24px;overflow:visible"></svg>
+      <div class="src" style="position:absolute;left:52px;bottom:28px">Reported data points, joined by straight lines</div>
+    </div>
+    <div class="c" style="left:-500px;top:680px;width:420px;height:160px;padding:32px 36px;transform:rotateY(12deg) translateZ(80px) rotate(-3deg)">
+      <div class="k">Same setup</div>
+      <div style="font-size:30px;font-weight:700;letter-spacing:-.02em;margin-top:12px;line-height:1.15">No redemption<br><span style="color:var(--coral)">→ a discount</span></div>
+    </div>
+  </div>
+
+  <div class="chrome"><span>Not financial advice</span><span class="prog"><span class="done"></span><span class="done"></span><span class="done"></span><span class="done"></span><span class="done"></span><span class="done"></span><span class="on"></span><span></span><span></span><span></span></span></div>
+</section>
+
+<!-- ============ FRAME 4 · VERDICT ============ -->
+<section class="frame" id="f4">
+  <div class="tile bokeh" style="width:220px;height:220px;background:var(--peach);left:1720px;top:-40px;rotate:14deg"></div>
+  <div class="tile bokeh" style="width:140px;height:140px;background:var(--mint);left:60px;top:860px;rotate:-6deg"></div>
+  <div class="tile" style="width:30px;height:30px;background:var(--blue);left:900px;top:180px;rotate:-12deg"></div>
+
+  <div style="position:absolute;left:120px;top:250px;width:860px">
+    <div class="eyebrow"><i></i><b>08</b> · Is it fishy?</div>
+    <h1 style="margin-top:40px">No.</h1>
+    <h2 style="margin-top:28px;font-size:72px;line-height:1.04"><span class="dim">The 20% is what</span><br>the wait costs.</h2>
+  </div>
+
+  <div class="stage" style="left:940px;top:0;width:980px;height:1080px">
+    <div id="checks"></div>
+  </div>
+
+  <div class="chrome"><span>Not financial advice · Prices as of Dec 8–9, 2026</span><span class="prog"><span class="done"></span><span class="done"></span><span class="done"></span><span class="done"></span><span class="done"></span><span class="done"></span><span class="done"></span><span class="on"></span><span></span><span></span></span></div>
+</section>
+
+<script>
+// show one frame via ?f=N
+const f = new URLSearchParams(location.search).get('f') || '1';
+document.querySelectorAll('.frame').forEach(s => { if (s.id !== 'f' + f) s.classList.add('hide'); });
+
+// ---- GBTC chart (reported points only) ----
+(function(){
+  const pts = [
+    ['2021-02-26', 0,    ''],
+    ['2021-05-13', -20.0,''],
+    ['2022-09-30', -36.2,''],
+    ['2022-12-13', -48.9,'low'],
+    ['2023-03-02', -45.9,''],
+    ['2023-11-23', -9.8, ''],
+    ['2024-01-11', 0,    'etf'],
+  ];
+  const W = 996, H = 560, L = 70, R = 30, T = 20, B = 60;
+  const t0 = Date.parse('2021-01-01'), t1 = Date.parse('2024-04-01');
+  const x = d => L + (Date.parse(d) - t0) / (t1 - t0) * (W - L - R);
+  const y = v => T + (5 - v) / (5 + 60) * (H - T - B);
+  const ns = 'http://www.w3.org/2000/svg', svg = document.getElementById('gbtc');
+  const el = (n, a, txt) => { const e = document.createElementNS(ns, n); for (const k in a) e.setAttribute(k, a[k]); if (txt) e.textContent = txt; svg.appendChild(e); return e; };
+  // grid + y labels
+  [0, -10, -20, -30, -40, -50].forEach(v => {
+    el('line', {x1: L, x2: W - R, y1: y(v), y2: y(v), stroke: v === 0 ? '#121826' : '#E4E7EE', 'stroke-width': v === 0 ? 2 : 1.5});
+    el('text', {x: L - 16, y: y(v) + 6, 'text-anchor': 'end', 'font-family': 'PlexMono', 'font-size': 17, fill: '#8A90A0'}, v === 0 ? '0%' : v + '%');
+  });
+  ['2021', '2022', '2023', '2024'].forEach(yr => {
+    el('text', {x: x(yr + '-01-01'), y: H - B + 38, 'font-family': 'PlexMono', 'font-size': 17, fill: '#8A90A0', 'text-anchor': 'middle'}, yr);
+    el('line', {x1: x(yr + '-01-01'), x2: x(yr + '-01-01'), y1: H - B + 8, y2: H - B + 16, stroke: '#C9CDD6', 'stroke-width': 1.5});
+  });
+  // area to zero
+  const line = pts.map((p, i) => (i ? 'L' : 'M') + x(p[0]).toFixed(1) + ' ' + y(p[1]).toFixed(1)).join(' ');
+  const defs = el('defs', {});
+  defs.innerHTML = '<linearGradient id="ga" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3D4BE0" stop-opacity=".04"/><stop offset="1" stop-color="#3D4BE0" stop-opacity=".22"/></linearGradient>';
+  el('path', {d: line + ` L ${x(pts.at(-1)[0])} ${y(0)} L ${x(pts[0][0])} ${y(0)} Z`, fill: 'url(#ga)'});
+  el('path', {d: line, fill: 'none', stroke: '#3D4BE0', 'stroke-width': 4, 'stroke-linejoin': 'round', 'stroke-linecap': 'round'});
+  pts.forEach(p => el('circle', {cx: x(p[0]), cy: y(p[1]), r: p[2] ? 9 : 6, fill: '#fff', stroke: p[2] === 'low' ? '#FF7A59' : '#3D4BE0', 'stroke-width': p[2] ? 4 : 3}));
+  // annotations
+  const lo = pts[3];
+  el('text', {x: x(lo[0]) - 26, y: y(lo[1]) + 4, 'text-anchor': 'end', 'font-family': 'Jakarta', 'font-weight': 800, 'font-size': 44, fill: '#121826', 'letter-spacing': '-1.5'}, '−48.9%');
+  el('text', {x: x(lo[0]) - 26, y: y(lo[1]) + 32, 'text-anchor': 'end', 'font-family': 'PlexMono', 'font-size': 16, fill: '#6B7280'}, 'Dec 13, 2022 · record');
+  const etf = x('2024-01-11');
+  el('line', {x1: etf, x2: etf, y1: y(5), y2: y(-58), stroke: '#121826', 'stroke-width': 1.5, 'stroke-dasharray': '4 6'});
+  const g = el('g', {});
+  const bx = etf - 236, by = y(-46);
+  const rect = document.createElementNS(ns, 'rect'); Object.entries({x: bx, y: by, width: 220, height: 72, rx: 16, fill: '#121826'}).forEach(([k, v]) => rect.setAttribute(k, v)); g.appendChild(rect);
+  const t1e = document.createElementNS(ns, 'text'); Object.entries({x: bx + 20, y: by + 30, 'font-family': 'PlexMono', 'font-size': 14, fill: '#A3A8B6'}).forEach(([k, v]) => t1e.setAttribute(k, v)); t1e.textContent = 'JAN 11, 2024'; g.appendChild(t1e);
+  const t2e = document.createElementNS(ns, 'text'); Object.entries({x: bx + 20, y: by + 56, 'font-family': 'Jakarta', 'font-weight': 700, 'font-size': 20, fill: '#fff'}).forEach(([k, v]) => t2e.setAttribute(k, v)); t2e.textContent = 'ETF → gap closed'; g.appendChild(t2e);
+})();
+
+// ---- verdict check cards ----
+(function(){
+  const items = [
+    ['Loans published', 'Amounts and dates, in public'],
+    ['Chainlink Proof of Reserve', 'Holdings checked onchain'],
+    ['Fireblocks custody', 'Assets held by a known custodian'],
+    ['Public correction', "Editor's note · Sep 20, 2026"],
+  ];
+  const host = document.getElementById('checks');
+  items.forEach((it, i) => {
+    const d = document.createElement('div');
+    d.className = 'c';
+    const z = -120 + i * 70;
+    d.style.cssText = `left:${120 + i * 26}px;top:${190 + i * 168}px;width:700px;height:140px;padding:0 36px;display:flex;align-items:center;gap:28px;transform:rotateY(-16deg) rotateX(5deg) translateZ(${z}px)`;
+    d.innerHTML = `<span style="flex:none;width:68px;height:68px;border-radius:20px;background:var(--k-bg);display:grid;place-items:center">
+        <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#0E6B62" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>
+      <span><div style="font-size:34px;font-weight:800;letter-spacing:-.025em">${it[0]}</div><div class="sub" style="margin-top:6px">${it[1]}</div></span>
+      <span class="k" style="margin-left:auto">0${i + 1}</span>`;
+    host.appendChild(d);
+  });
+})();
+</script>
+</body>
+</html>
