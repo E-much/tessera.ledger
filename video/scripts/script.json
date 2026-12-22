@@ -1,0 +1,14 @@
+[
+["hook","SpaceX was founded in two thousand and two. It joined the stock market in twenty twenty-six. For twenty-four years, most people could only watch."],
+["problem","That's how private markets work. The shares sit with founders, staff, and big funds. In the United States, most private deals are reserved for accredited investors. And getting out can take years."],
+["intro","Tessera is trying a different route. It turns exposure to private companies into tokens on Solana. They're called T-Tokens."],
+["what","So let's be precise about what you'd hold. A T-Token is not a share. You don't own part of the company. No vote. No dividend. It's a loan participation right. Its value is linked to the company, but your claim is against the issuer."],
+["how","Here's how it's built. One. Money from a token sale is lent to an issuer, set up for that one token. Two. The issuer lends it on, to a separate portfolio inside a Cayman Islands company. Three. That portfolio holds the economic exposure to the private company. Four. The tokens live on Solana, where they can move between wallets and trade in open pools."],
+["proof","Can you check it? Partly. Chainlink publishes proof-of-reserve data on-chain, so you can compare the token supply with the reported exposure. That's useful. But the loan itself is unsecured. Proof of reserve is information, not a guarantee."],
+["price","There are also two numbers to watch. The reference value, and the pool price. They can drift apart. Buy at a premium, and you're paying more than the reference value."],
+["exit","So how does it end? You can't redeem before a liquidity event. After that, Tessera announces a start date, and a ninety-day window opens. Miss it, and you have no further claim."],
+["spacex","The first real test is T-SpaceX. SpaceX listed in June twenty twenty-six, and the investment behind the token is being sold. As of late October, no redemption date had been announced."],
+["risk","So know the risks. Prices can fall. Liquidity can dry up. There's no fixed maturity date. And you could lose everything you put in. Tessera also isn't available in the United States, the United Kingdom, China, and other excluded places."],
+["desk","So do your homework. Read the terms. Check the mint address. Compare the pool price with the reference value. That's the idea behind Tessera Desk."],
+["outro","Private markets, tokenised. A new idea, with real trade-offs. Now you know what you're looking at."]
+]
