@@ -1,274 +1,139 @@
 import React from 'react';
-import {AbsoluteFill, Audio, Img, Sequence, staticFile, useCurrentFrame, interpolate, Easing} from 'remotion';
-import {C, Center, Check, Coin, Eyebrow, Fill, Ground, Line, OVER, Rim, Rings, Show, W, Wordmark, at, io, len, loadFonts, out, pop, rgba, sc, scenes, tw, FPS} from './kit';
+import {Audio, Img, staticFile} from 'remotion';
+import {abs, BAR, C, Coin, Cursor, Drop, DROP, Fill, Flat, Ground, INK, inn, io, keys, LIGHT, lin, LIME, Lit, loadFonts, Mark, Mid, mix, OUT0, out, Panel, pop, RED, REDK, rgba, RingPill, Sent, Shot, TOTAL, tw, useF, VEND, W, Wordmark, World, beat} from './kit';
+
 loadFonts();
-const abs = (s:React.CSSProperties):React.CSSProperties => ({position:'absolute', ...s});
+const L = (n:string) => staticFile(`brand/${n}`);
+const At:React.FC<{y:number; children:React.ReactNode}> = ({y, children}) => <div style={abs({left:0, right:0, top:y, display:'flex', justifyContent:'center'})}>{children}</div>;
+const Note:React.FC<{a:number; ink?:boolean; children:string}> = ({a, ink, children}) => { const f = useF(); const p = tw(f, a, 14); return <div style={abs({left:0, right:0, top:850, textAlign:'center', fontSize:46, fontWeight:600, color:ink ? C.ink : C.text, opacity:p*.92, transform:`translateY(${(1-p)*40}px)`})}>{children}</div>; };
+/** Giant word the camera slides past. */
+/** Door with light behind it. `glow` = light leaking round the edges, `o` = how far it is open. */
+const Door:React.FC<{glow:number; o:number}> = ({glow, o}) => { const w = 430, h = 740; return <>
+  <Fill style={{background:`radial-gradient(${340 + 800*o}px ${520 + 240*o}px at 960px 560px, ${rgba('#8FE04A',.12 + .3*glow + .3*o)}, transparent)`}} />
+  <div style={abs({left:960 - w/2, top:540 - h/2, width:w, height:h, background:'linear-gradient(180deg, #FFFFFF, #E9FFC9 45%, #CFF991)', boxShadow:`0 0 ${20 + 90*glow + 200*o}px ${8*glow + 20*o}px ${rgba(C.lime,.35 + .5*glow)}`, perspective:1300})}><div style={abs({inset:0, background:`linear-gradient(90deg, #1B2314, ${C.panel})`, border:`5px solid ${mix('#33402A', C.lime, Math.max(glow, o)*.7)}`, boxSizing:'border-box', transformOrigin:'0% 50%', transform:`rotateY(${-98*o}deg)`})}>
+    {[0,1].map((i) => <i key={i} style={abs({left:58, right:58, top:62 + i*318, height:i ? 290 : 250, border:`3px solid ${rgba(C.text,.1)}`, borderRadius:14})} />)}<i style={abs({right:26, top:h*.49, width:24, height:24, borderRadius:20, background:C.lime, boxShadow:`0 0 30px ${C.lime}`})} /></div></div></>; };
+const X:React.FC<{a:number; size:number}> = ({a, size}) => { const f = useF(); const l = (d:string, t:number) => <path d={d} stroke={C.dangerD} strokeWidth="13" strokeLinecap="round" fill="none" pathLength={1} strokeDasharray={1} strokeDashoffset={1 - tw(f, t, 6)} opacity={f < t ? 0 : 1} />; return <svg width={size} height={size} viewBox="0 0 100 100">{l('M18 18L82 82', a)}{l('M82 18L18 82', a + 4)}</svg>; };
 
-const Hook = () => {
-  const f = useCurrentFrame(); const k = 'hook';
-  const a = at(k,'two'), b = at(k,'it'), y = at(k,'twenty',0), c = at(k,'for'), m = at(k,'most');
-  const n = tw(f, b, y + 26 - b, 0, 24, io); const z = tw(f, 4, 60, 2.5, 1, io);
-  return <>
-    <Show to={c - 2}>
-      <Center>
-        <div style={{transform:`scale(${z})`, textAlign:'center', marginTop:-40}}>
-          <div style={{fontSize:150, height:170}}><W at={2} d={24} dy={0} style={{fontWeight:800, letterSpacing:-5}}>SpaceX</W></div>
-          <div style={{opacity:tw(f,a-6,14), fontSize:330, fontWeight:800, letterSpacing:-14, lineHeight:1, color:n > 23.9 ? C.lime : C.text, fontVariantNumeric:'tabular-nums'}}>{2002 + Math.floor(n + .001)}</div>
-        </div>
-        <div style={abs({bottom:210, display:'flex', gap:22, alignItems:'flex-end', opacity:tw(f,a+6,14)})}>
-          {Array.from({length:25}).map((_, i) => <div key={i} style={{width:7, borderRadius:9, height:i % 24 === 0 ? 58 : 30, background:i <= n ? C.lime : rgba(C.text,.2)}} />)}
-        </div>
-        <div style={abs({bottom:140, width:760, display:'flex', justifyContent:'space-between', fontSize:28, fontWeight:600, color:C.text})}>
-          <span style={{opacity:tw(f,a+8,14)}}>Founded</span><span style={{opacity:tw(f,y+18,12)}}>Listed</span></div>
-      </Center>
-    </Show>
-    <Show from={c - 2}>
-      <Center style={{gap:26}}>
-        <div style={{transform:`scale(${tw(f,c,34,1.5,1)})`}}><Line t="24 years." at={c} gap={6} size={280} hi={{0:C.lime}} /></div>
-        <Line t="Most people could only watch." at={m} gap={7} size={84} weight={600} />
-      </Center>
-    </Show>
-  </>;
-};
+/* 1 ─ hook */
+const Hook = () => { const f = useF(); const a = W(3,4), b = W(3,7) - 1, c = W(3,14) - 5; return <>
+  <Shot a={0} b={a - 1} i="none" o="whip" drift={.2}><Mid><div style={{transform:`translateX(${keys(f, [[0, 90], [a, -50]], lin)}px)`}}><Lit t="Wagwan" a={2} size={370} step={4} /></div></Mid></Shot>
+  <Shot a={a - 1} b={b} i="none" o="shrink"><Mid><Sent t="I found something" a={[a - 2, W(3,5) - 2, W(3,6) - 2]} size={150} hi={{2:LIME}} /></Mid></Shot>
+  <Shot a={b} b={c} i="cut" o="whip" drift={0}><Fill style={{transform:`rotate(${(f - b)*.5 - 14}deg) scale(${keys(f, [[b, 1.5], [c, .9]], out)})`}}><Mid><Mark size={430} spread={keys(f, [[b, 330], [b + 30, 150], [c, 110]])} /></Mid></Fill></Shot></>; };
+const Pill = () => { const f = useF(); const a = W(3,14) - 5, b = W(3,19) - 6, k = W(3,18) + 3; const t = 'SpaceX'; const n = Math.floor(tw(f, W(3,15), k - W(3,15) - 4, 0, t.length, lin)); const s = tw(f, a, 9);
+  return <Shot a={a} b={b} i="none" o="dive" drift={0}><World cam={{x:keys(f, [[a, -430], [a + 10, -430], [k, 0]]), z:keys(f, [[a, 880], [a + 10, 820], [k, 90]]), rx:4, ry:keys(f, [[a, -9], [k, 5]])}}>
+    <Panel w={1250} h={190} r={95} lines={false} hot={1.2 + .6*tw(f, k, 8)}><div style={{display:'flex', alignItems:'center', height:'100%', padding:'0 70px', fontSize:84, fontWeight:700, color:C.text}}>{t.slice(0, n)}<i style={{width:9 + (1-s)*260, height:92, marginLeft:8 + (1-s)*700, background:`linear-gradient(90deg, ${C.lime}, ${rgba(C.lime, s < .9 ? 0 : 1)})`}} />
+      <svg width="74" height="74" viewBox="0 0 24 24" style={{marginLeft:'auto'}}><path d="M10 3a7 7 0 1 0 0 14a7 7 0 1 0 0-14M15.2 15.2L21 21" fill="none" stroke={C.mutedD} strokeWidth="2.2" strokeLinecap="round" /></svg></div></Panel>
+    <Flat w={2} h={2} z={40}><Cursor x={keys(f, [[k - 16, 900], [k - 2, 500]], out)} y={keys(f, [[k - 16, 420], [k - 2, 0]], out)} s={1.1 - .22*Math.max(0, 1 - Math.abs(f - k)/4)} r={-6} /></Flat></World></Shot>; };
 
-const Problem = () => {
-  const f = useCurrentFrame(); const k = 'problem';
-  const a = at(k,"that's"), s = at(k,'shares'), u = at(k,'united'), g = at(k,'getting');
-  const cam = tw(f, u - 22, 30, 0, 1, io) + tw(f, g - 16, 30, 0, 1, io);
-  const card = (i:number, head:string, body:React.ReactNode) => { const d = i - cam; return (
-    <div key={i} style={abs({left:'50%', top:'50%', transform:`translate(-50%,-50%) perspective(1800px) translateX(${d*1180}px) translateZ(${-Math.abs(d)*420}px) rotateY(${-d*24}deg) scale(${tw(f,s-14+i*4,24,.8,1)})`, opacity:tw(f,s-14+i*4,18)*(1 - Math.min(.65, Math.abs(d)*.6)), zIndex:10 - Math.round(Math.abs(d)*3)})}>
-      <Rim w={1120} h={620} hot={1 - Math.min(.7, Math.abs(d)*.7)}><div style={{padding:'64px 72px', height:'100%', boxSizing:'border-box', display:'flex', flexDirection:'column'}}>
-        <div style={{fontSize:26, fontWeight:700, letterSpacing:2.2, color:C.lime, textTransform:'uppercase'}}>{head}</div>{body}</div></Rim></div>); };
-  const row = (t:string, fr:number) => { const p = pop(f,fr,15); return <div key={t} style={{display:'flex', alignItems:'center', gap:30, fontSize:76, fontWeight:800, letterSpacing:-2, color:C.text, opacity:Math.min(1,p), transform:`translateX(${(1-p)*-50}px)`}}><i style={{width:22, height:22, borderRadius:22, background:C.lime}} />{t}</div>; };
-  return <>
-    <Show to={s - 8}><Center><Line t="That's how private markets work." at={a} gap={6} size={112} hi={{2:C.lime,3:C.lime}} /></Center></Show>
-    {f > s - 16 && <Fill>
-      {card(0, 'Who holds the shares', <div style={{flex:1, display:'flex', flexDirection:'column', justifyContent:'center', gap:26}}>{row('Founders',at(k,'founders'))}{row('Staff',at(k,'staff'))}{row('Big funds',at(k,'big'))}</div>)}
-      {card(1, 'US private deals', <div style={{flex:1, display:'flex', flexDirection:'column', justifyContent:'center', gap:22}}>
-        <div style={{fontSize:104, fontWeight:800, letterSpacing:-3.5, lineHeight:1.02, color:C.text}}>Mostly for<br/><span style={{color:C.lime}}>accredited investors</span></div>
-        <div style={{fontSize:36, fontWeight:500, color:C.mutedD, opacity:tw(f,at(k,'accredited'),14)}}>People who meet income, wealth or licence tests</div></div>)}
-      {card(2, 'Getting out', <div style={{flex:1, display:'flex', flexDirection:'column', justifyContent:'center', gap:40}}>
-        <div style={{fontSize:124, fontWeight:800, letterSpacing:-4, color:C.text}}>Can take years</div>
-        <div style={{height:18, borderRadius:20, background:rgba(C.text,.12)}}><div style={{height:'100%', width:`${tw(f,g,70,2,34,Easing.out(Easing.quad))}%`, borderRadius:20, background:C.lime}} /></div>
-      </div>)}
-    </Fill>}
-  </>;
-};
+/* 2 ─ SpaceX, 2002 → June 2026 */
+const SpaceX = () => { const f = useF(); const a = W(3,19) - 6, b = W(3,33) - 3, y1 = W(3,23), y2 = W(3,31); const p = tw(f, y1 + 6, y2 - y1 - 8, 0, 1, io), done = tw(f, y2, 9);
+  return <Shot a={a} b={b} i="none" o="flyL" drift={0}><World cam={{x:keys(f, [[a, -560], [y1 - 2, -60], [y2, 60], [y2 + 14, 0]]), y:keys(f, [[a, -290], [y1 - 2, 0]]), z:keys(f, [[a, 860], [y1 - 2, -90], [y2, -40], [y2 + 14, -190]]), rx:keys(f, [[a, 2], [y1, 10], [y2, 6], [b, 2]]), ry:keys(f, [[a, 14], [y1, 9], [y2, -11], [b, -4]])}}>
+    <Panel w={1560} h={840} hot={1.3}><Img src={L('spacex.png')} style={abs({left:66, top:56, width:150})} /><div style={abs({left:246, top:86, fontSize:76, fontWeight:800, letterSpacing:-2, color:C.text})}>SpaceX</div>
+      <div style={abs({left:150, top:530, width:1250, height:10, borderRadius:9, background:rgba(C.text,.13)})}><div style={{height:'100%', width:`${p*100}%`, borderRadius:9, background:`linear-gradient(90deg, ${C.green}, ${C.lime})`, boxShadow:`0 0 40px ${C.lime}`}} /></div>
+      {Array.from({length:25}).map((_, i) => <i key={i} style={abs({left:149 + i*52, top:566, width:4, height:i % 24 ? 20 : 34, background:p >= i/24 && f > y1 ? C.lime : rgba(C.text,.22)})} />)}
+      <div style={abs({left:104, top:312, opacity:tw(f, y1 - 3, 7), transform:`translateY(${(1 - tw(f, y1 - 3, 12))*70}px)`})}><div style={{fontSize:150, fontWeight:800, letterSpacing:-6, lineHeight:1.1, color:C.text}}>2002</div></div><div style={abs({left:112, top:634, fontSize:44, fontWeight:600, color:C.mutedD})}>Founded</div>
+      <div style={abs({right:104, top:312, textAlign:'right', opacity:tw(f, y2 - 2, 5), transform:`scale(${1 + .5*(1-done)})`, transformOrigin:'100% 60%', fontSize:150, fontWeight:800, letterSpacing:-6, lineHeight:1.1, color:C.lime})}>June 2026</div><div style={abs({right:112, top:634, fontSize:44, fontWeight:600, color:C.mutedD})}>Listed</div></Panel></World></Shot>; };
 
-const Cursor:React.FC<{x:number;y:number;s?:number}> = ({x,y,s = 1}) => <svg width="92" height="92" viewBox="0 0 46 46" style={abs({left:x, top:y, opacity:1, transform:`scale(${s*.8})`, transformOrigin:'20% 15%', filter:`drop-shadow(5px 8px 0 ${C.green})`})}><path d="M9 5 L37 21 L24 24.5 L17.5 37 Z" fill={C.lime} stroke={C.lime} strokeWidth="4" strokeLinejoin="round" /></svg>;
-const Intro = () => {
-  const f = useCurrentFrame(); const k = 'intro';
-  const turns = at(k,'it'), tok = at(k,'tokens'), called = at(k,"they're");
-  const beam = tw(f, 0, 26);
-  return <>
-    <Show to={turns - 4}>
-      <Fill style={{opacity:beam, background:`radial-gradient(520px 1100px at 50% 100%, ${rgba(C.lime,.62 - .2*tw(f,0,40))}, ${rgba('#4FA32A',.28)} 45%, transparent 100%)`}} />
-      <Center><div style={{transform:`scale(${tw(f,0,46,1.35,1)})`}}><Wordmark size={270} /></div>
-      <div style={abs({top:710})}><Line t="A different route." at={at(k,'different')} size={62} weight={600} /></div></Center>
-    </Show>
-    <Show from={turns - 4}>
-      {Array.from({length:9}).map((_, i) => { const p = tw(f, turns + i*3, 46); const an = i/9*Math.PI*2 + f/70 - (1-p)*2.4; const r = 470 + (1-p)*900;
-        return <Coin key={i} x={960 + Math.cos(an)*r*1.42} y={540 + Math.sin(an)*r*.78} size={128 + Math.sin(an)*34} ry={f*3.1 + i*40} rx={14} label="T" o={Math.min(1,p*2)} />; })}
-      <Show to={called - 2}><Center style={{gap:14}}><Line t="Private company exposure," at={turns+4} gap={8} size={78} weight={700} /><Line t="as tokens on Solana" at={tok-4} gap={6} size={78} weight={700} color={C.lime} /></Center></Show>
-      <Show from={called - 2}><Center><div style={{transform:`scale(${tw(f,called,30,1.5,1)})`}}><W at={called+6} style={{fontSize:230, fontWeight:800, letterSpacing:-9}} color={C.lime}>T-Tokens</W></div></Center></Show>
-    </Show>
-  </>;
-};
+const Years = () => { const f = useF(); const a = W(3,33) - 3, b = W(3,41) - 2, c = W(3,34); const n = Math.round(tw(f, c - 4, W(3,36) - c + 6, 1, 24, lin)); return <Shot a={a} b={b} i="flyL" o="flyL"><Mid><RingPill a={a - 6} count={[0,1,2,3,4].map((i) => c - 2 + i*5)} w={700} h={230}><span style={{fontSize:118, fontWeight:800, letterSpacing:-4, color:C.ink}}>{n} years</span></RingPill></Mid></Shot>; };
 
-const What = () => {
-  const f = useCurrentFrame(); const k = 'what';
-  const a = at(k,'so'), t = at(k,'a'), y = at(k,'you',1), l = at(k,"it's"), v = at(k,'its'), cl = at(k,'your');
-  const items:[string,number][] = [['Ownership',at(k,'own')],['Vote',at(k,'vote')],['Dividend',at(k,'dividend')]];
-  return <>
-    <Show to={t - 3}><Center><Line t="What would you actually hold?" at={a} gap={6} size={116} color={C.ink} /></Center></Show>
-    <Show from={t - 3} to={l - 5}><Center style={{gap:70}}>
-      <div style={{fontSize:150, fontWeight:800, letterSpacing:-5, color:C.ink, display:'flex', gap:40}}><W at={t} color={C.ink}>T-Token</W><W at={at(k,'not')} color={C.danger} from={C.danger}>is not</W><W at={at(k,'share')} color={C.ink}>a share</W></div>
-      <div style={{display:'flex', gap:32, height:150}}>{items.map(([n, fr]) => { const p = pop(f,fr,13); return <div key={n} style={{opacity:Math.min(1,p), transform:`translateY(${(1-p)*60}px) scale(${.8+.2*p})`, display:'flex', alignItems:'center', gap:22, padding:'0 44px 0 34px', height:124, borderRadius:100, background:'#FFFFFF', border:`2px solid ${rgba(C.ink,.12)}`, fontSize:52, fontWeight:700, color:C.ink}}><Check at={fr+3} kind="no" size={64} />{n}</div>; })}</div>
-    </Center></Show>
-    <Show from={l - 5} to={v - 4}><Center><Rings at={l} w={1130} h={220}><span style={{fontSize:86, fontWeight:800, letterSpacing:-3, color:C.ink}}>Loan participation right</span></Rings></Center></Show>
-    <Show from={v - 4}><Center>
-      <div style={{position:'relative', width:1560, height:620}}>
-        <svg width="1560" height="620" style={abs({inset:0})}>
-          <path d="M330 330 C 560 330 620 140 1130 140" fill="none" stroke={C.muted} strokeWidth="5" strokeDasharray="4 18" strokeLinecap="round" opacity={tw(f,at(k,'linked')-6,16)} />
-          <path d="M330 350 C 560 350 620 500 1130 500" pathLength={1} fill="none" stroke={C.green} strokeWidth="10" strokeDasharray="1" strokeDashoffset={1 - tw(f,at(k,'claim')-4,26,0,1,io)} strokeLinecap="round" /></svg>
-        {[['You',30,250,v,300,C.ink,C.lime],['The company',1130,60,at(k,'linked'),430,'#FFFFFF',C.ink],['The issuer',1130,420,at(k,'claim'),430,C.lime,C.ink]].map(([n,x,yy,fr,w,bg,fg]:any) => { const p = pop(f,fr,15); return <div key={n} style={abs({left:x, top:yy, width:w, height:170, borderRadius:36, background:bg, color:fg, border:`2px solid ${rgba(C.ink,.12)}`, boxSizing:'border-box', display:'flex', alignItems:'center', justifyContent:'center', fontSize:60, fontWeight:800, letterSpacing:-2, opacity:Math.min(1,p), transform:`scale(${.7+.3*p})`})}>{n}</div>; })}
-        <div style={abs({left:560, top:68, fontSize:38, fontWeight:600, color:C.muted, opacity:tw(f,at(k,'linked')+6,14)})}>Value is linked to</div>
-        <div style={abs({left:520, top:520, fontSize:44, fontWeight:700, color:C.green, opacity:tw(f,at(k,'claim')+10,14)})}>Your claim is against</div>
-      </div></Center></Show>
-  </>;
-};
+const Out3 = () => { const f = useF(); const t = [W(3,41) - 2, W(3,43) - 2, W(3,45) - 2, W(3,48) - 4]; const e = W(4,0) - 5; return <>
+  {['Founder', 'Staff', 'Big fund'].map((x, i) => <Shot key={x} a={t[i]} b={t[i+1]} i={i ? 'cut' : 'slam'} o={i === 2 ? 'shrink' : 'none'} drift={.16}><Mid><Drop t={x} a={t[i]} size={320 - i*20} g={LIME} /></Mid></Shot>)}
+  <Shot a={t[3]} b={e} i="dive" o="none" drift={0}><Fill style={{transform:`perspective(1500px) rotateY(${keys(f, [[t[3], -16], [e, 10]], lin)}deg) scale(${keys(f, [[t[3], .74], [e, 1.06]], lin)})`}}><Door glow={.1 + .1*beat(f)} o={0} /></Fill></Shot></>; };
+/* 3 ─ reveal */
+const Build = () => { const f = useF(); const a = W(4,0) - 5, b = W(4,4) - 2, c = W(4,10) - 3, d = DROP - 15; return <>
+  <Shot a={a} b={b} i="slam" o="shrink"><Mid><Drop t="Not cool." a={a} size={340} g={RED} /></Mid></Shot>
+  <Shot a={b} b={d} i="cut" o="none" drift={0}><Fill style={{transform:`translateX(${f < c ? Math.sin(f*1.9)*5*tw(f, b, c - b, 0, 1, lin) : 0}px) scale(${keys(f, [[b, .8], [c, 1], [d - 13, 1.12], [d, 6]])})`}}><Door glow={tw(f, b, c - b, .1, 1, lin)} o={tw(f, c, d - c - 14, 0, 1, io)} /></Fill><Fill style={{background:'#F4FFE6', opacity:tw(f, d - 5, 5, 0, 1, inn)}} /></Shot></>; };
+const Reveal = () => { const f = useF(); const a = DROP - 15, b = W(4,18) - 4; const hit = tw(f, DROP, 26), w = tw(f, DROP + 14, 24, 0, 1, io); const k = Math.exp(-Math.max(0, f - DROP)/5)*(f >= DROP ? 1 : 0);
+  return <Shot a={a} b={b} i="none" o="dive" drift={0}>
+    <Fill style={{background:`radial-gradient(${420 + 120*beat(f)}px 1000px at 960px 1120px, ${rgba('#D9FFA8',.95*hit)} 0%, ${rgba('#58B02C',.62*hit)} 34%, ${rgba(C.green,.2*hit)} 68%, transparent 100%)`}} />
+    {[0,1,2].map((i) => { const p = tw(f, DROP + i*5, 34); return <div key={i} style={abs({left:960 - 1100*p, top:540 - 1100*p, width:2200*p, height:2200*p, borderRadius:'50%', border:`${10*(1-p) + 1}px solid ${rgba(C.lime,(1-p)*.8)}`})} />; })}
+    <Mid style={{transform:`scale(${1.12 + .22*k - .0009*Math.max(0, f - DROP)})`}}><div style={{display:'flex', alignItems:'center', gap:46*w}}><Mark size={430 - 170*w} lock={DROP} /><div style={{width:w*800, overflow:'visible'}}>{w > .02 && <Wordmark size={216} a={DROP + 19} />}</div></div></Mid>
+    <Fill style={{background:C.lime, opacity:k*.75}} /></Shot>; };
+const Wild = () => { const f = useF(); const a = W(4,18) - 4, c = W(4,26) - 3, b = W(4,27) - 1; return <>
+  <Shot a={a} b={c} i="none" o="none" drift={0}><Fill style={{transform:`rotate(${keys(f, [[a, 0], [c, 150]])}deg) scale(${keys(f, [[a, 1.1], [c - 12, 1.5], [c, .5]])})`}}><Mid><Mark size={330} spread={keys(f, [[a, 8], [a + 18, 230], [c - 12, 260], [c, 1]])} /></Mid></Fill></Shot>
+  <Shot a={c} b={b} i="slam" o="none" drift={.2}><Mid><Drop t="wild." a={c} size={560} g={LIME} /></Mid></Shot></>; };
+/* 4 ─ companies → coins */
+const Card:React.FC<{img:string; name:string; sub?:React.ReactNode; big?:boolean}> = ({img, name, sub, big}) => <div style={{height:'100%', display:'flex', alignItems:'center', gap:big ? 70 : 38, padding:big ? '0 90px' : '0 52px', background:`radial-gradient(700px 500px at 0% 100%, ${rgba('#58B02C',.38)}, transparent)`}}><Img src={L(img)} style={{width:big ? 360 : 190}} /><div><div style={{fontSize:big ? 142 : 88, fontWeight:800, letterSpacing:big ? -6 : -3, lineHeight:1.1, color:C.text, whiteSpace:'pre'}}>{name}</div>{sub && <div style={{fontSize:big ? 60 : 54, fontWeight:600, color:C.lime, marginTop:14}}>{sub}</div>}</div></div>;
+const Companies = () => { const f = useF(); const a = W(4,27) - 1, b = W(4,34) - 1; return <Shot a={a} b={b} i="panL" o="panR" drift={0}><World cam={{x:keys(f, [[a - 8, -60], [b + 8, 50]], lin), z:keys(f, [[a - 8, 90], [b + 8, -130]]), ry:keys(f, [[a - 8, -16], [b + 8, 12]], lin), rx:5}}>
+  <Panel x={540} y={-215} z={-300} ry={-14} w={680} h={320} lines={false}><Card img="kalshi.png" name="Kalshi" /></Panel><Panel x={-540} y={-160} z={-200} ry={14} w={680} h={320} lines={false}><Card img="openai.png" name="OpenAI" /></Panel><Panel x={0} y={130} z={60} w={780} h={370}><Card img="spacex.png" name="SpaceX" /></Panel></World></Shot>; };
+const Tokens = () => { const f = useF(); const a = W(4,34) - 1, b = W(4,45) - 4, t = W(4,41) - 1; const n = 11, u = tw(f, a + 6, 40, 0, 1, io);
+  const cs = Array.from({length:n}).map((_, i) => { const th = i*.72*u + f*.035*u - 1.2; return {i, d:Math.sin(th)*u, x:960 + Math.cos(th)*700*u, y:540 + (i - 5)*(30 + 44*u) + Math.sin(th)*90*u, ry:f*4 + i*24*u, s:170 + 60*Math.sin(th)*u}; }); const im = ['', 'spacex.png', '', 'openai.png', '', 'kalshi.png'];
+  const Co = (k:typeof cs[0]) => <Coin key={k.i} x={k.x} y={k.y} size={k.s} ry={k.ry} rx={62 - 44*u} rz={14} warm={k.i % 3 === 0 ? .7 : 0} img={im[k.i % 6] ? L(im[k.i % 6]) : undefined} />;
+  return <Shot a={a} b={b} i="panR" o="panR" drift={.1}>{cs.filter((k) => k.d < 0).sort((p, q) => p.d - q.d).map(Co)}
+    {f < t ? <Mid><Img src={L('solana.jpg')} style={{width:360, borderRadius:92, transform:`scale(${pop(f, W(4,38) - 2, 10)*(1 - tw(f, t - 7, 7, 0, 1, inn))}) rotate(${(1 - pop(f, W(4,38) - 2))*-70}deg)`, boxShadow:'0 0 130px rgba(120,90,255,.6)'}} /></Mid> : <Mid><Lit t="T-Tokens" a={W(4,44) - 6} size={290} step={2} g={LIME} /></Mid>}
+    {cs.filter((k) => k.d >= 0).sort((p, q) => p.d - q.d).map(Co)}</Shot>; };
+const Tunnel = () => { const f = useF(); const a = W(4,45) - 4, b = W(5,0) - 5; const t = [W(4,46) - 6, W(4,53) - 6, W(4,55) - 6], s = tw(f, W(4,56) - 2, 16, 0, 1, io); const D:[string,string,string][] = [['spacex.png','T-SpaceX','The first one'],['openai.png','T-OpenAI',''],['kalshi.png','T-Kalshi','']];
+  return <Shot a={a} b={b} i="panR" o="none" drift={0}><World cam={{z:keys(f, [[a - 8, 60], [t[2], 30], [W(4,56) - 2, 0], [W(4,56) + 14, -1850], [b, -1980]]), y:keys(f, [[a, -40], [t[2], -70], [b, -10]]), rx:keys(f, [[a, 7], [b, 1]]), ry:keys(f, [[a - 8, 12], [t[1], -6], [b, 3]])}}>
+    {D.map(([im, nm, sb], j) => { const e = tw(f, t[j], 15); const back = t.slice(j + 1).reduce((q, x) => q + tw(f, x, 15), 0)*(1-s); return f < t[j] ? null : <Panel key={nm} x={(j - 1)*1290*s} y={(1-e)*1100 - back*215} z={-back*380} w={1220} h={620} lines={j === 2} echo={j === 2 ? (1-s)*.8 : 0}><Card big img={im} name={nm} sub={sb} /></Panel>; })}</World></Shot>; };
 
-const icons:Record<number,React.ReactNode> = {
-  0:<><rect x="20" y="52" width="80" height="50" rx="8"/><path d="M12 52 L60 20 L108 52"/><path d="M42 66 V90 M60 66 V90 M78 66 V90"/></>,
-  1:<><rect x="14" y="22" width="92" height="76" rx="12"/><rect x="30" y="40" width="26" height="40" rx="6" fill={C.lime}/><rect x="66" y="40" width="26" height="40" rx="6"/></>,
-  2:<><path d="M14 98 H106"/><path d="M20 82 L46 56 L66 70 L102 26"/><path d="M80 26 H102 V48"/></>,
-  3:<><circle cx="60" cy="24" r="13"/><circle cx="24" cy="90" r="13"/><circle cx="96" cy="90" r="13"/><path d="M54 36 L30 78 M66 36 L90 78 M38 90 H82"/></>};
-const How = () => {
-  const f = useCurrentFrame(); const k = 'how';
-  const T = ['one','two','three','four'].map((w) => at(k,w)); const end = at(k,'move') + 12;
-  let cam = 0; for (let i = 1; i < 4; i++) cam += tw(f, T[i] - 15, 28, 0, 1, io);
-  const wide = tw(f, end, 40, 0, 1, io); const cx = cam*(1 - wide) + 1.5*wide; const s = 1 - wide*.61; const gap = 1360 - 170*wide; const seg = T.filter((t) => f >= t - 15).pop() ?? T[0]; const drift = tw(f, seg + 13, 170, 0, 1, Easing.linear)*(1 - wide);
-  const tilt = [0,1,2].reduce((q,i) => q + Math.sin(Math.PI*interpolate(f,[T[i+1]-15,T[i+1]+13],[0,1],{extrapolateLeft:'clamp',extrapolateRight:'clamp'})),0);
-  const data = [['Issuer','Money from the token sale is lent to an issuer set up for that one token.'],['Separate portfolio','The issuer lends it on, to a portfolio inside a Cayman Islands company.'],['Economic exposure','That portfolio holds the exposure to the private company.'],['Tokens on Solana','They can move between wallets and trade in open pools.']];
-  return <>
-    <Show to={T[0] - 5}><Center><Line t="How it's built" at={at(k,"here's")} gap={6} size={170} /></Center></Show>
-    {f > T[0] - 8 && <Fill style={{perspective:2000, opacity:tw(f,T[0]-8,12)}}>
-      <div style={abs({left:960, top:540 + 70*wide, transformStyle:'preserve-3d', transform:`scale(${s*(1 + .035*drift)}) rotateY(${tilt*-16}deg) rotateX(${tilt*5 + 3*(1-wide)}deg) translateX(${-cx*gap}px)`})}>
-        <div style={abs({left:0, top:-4, width:gap*3, height:8, background:rgba(C.text,.14)})} /><div style={abs({left:0, top:-4, width:gap*cam, height:8, background:C.lime, boxShadow:`0 0 30px ${C.lime}`})} />
-        {data.map(([h, b], i) => <div key={h} style={abs({left:i*gap - 560, top:-300, opacity:f > T[i] - 15 ? 1 : .25})}>
-          <Rim w={1120} h={600} hot={Math.max(.35, 1 - Math.abs(cam - i), wide)}><div style={{padding:'62px 70px', height:'100%', boxSizing:'border-box', display:'flex', flexDirection:'column', justifyContent:'space-between'}}>
-            <div style={{display:'flex', justifyContent:'space-between', alignItems:'flex-start'}}><div style={{fontSize:150, lineHeight:.85, fontWeight:800, letterSpacing:-6, color:C.lime}}>{i+1}</div>
-              <svg width="170" height="170" viewBox="0 0 120 120" fill="none" stroke={C.lime} strokeWidth="5" strokeLinecap="round" strokeLinejoin="round" style={{transform:`scale(${pop(f,T[i],12)})`}}>{icons[i]}</svg></div>
-            <div><div style={{fontSize:94, fontWeight:800, letterSpacing:-3, color:C.text, marginBottom:16, transform:`translateY(${wide*90}px) scale(${1+.18*wide})`, transformOrigin:'0 100%', whiteSpace:'nowrap'}}>{h}</div><div style={{fontSize:42, fontWeight:500, lineHeight:1.3, color:C.mutedD, opacity:1-wide}}>{b}</div></div>
-          </div></Rim></div>)}
-      </div></Fill>}
-    {wide > 0 && <div style={abs({top:225, width:'100%'})}><Line t="One token. One issuer. One portfolio." at={end+26} gap={3} size={96} hi={{0:C.lime,2:C.lime,4:C.lime}} /></div>}
-  </>;
-};
+/* 5 ─ what you own */
+const Ask = () => { const f = useF(); const a = W(5,0) - 5, b = W(5,9) - 5, c = W(5,24) - 4; const st = W(5,14) - 3; const P = (x:number, im:string, n:string, t0:number, t:number) => f < t0 ? null : <><Panel x={x} y={-90 + (1 - pop(f, t0))*500} w={800} h={400} ry={(x < 0 ? 10 : -10) + (1 - pop(f, t0))*50} lines={x < 0}><Card img={im} name={n} sub={<span style={{display:'inline-block', opacity:tw(f, st, 5), transform:`scale(${2 - pop(f, st, 12)})`}}>Still private</span>} /></Panel>
+      <Flat x={x} y={260 + (1 - pop(f, t))*420} z={120} w={600} h={160} style={{opacity:tw(f, t, 5)}}><div style={{height:160, borderRadius:90, background:`linear-gradient(180deg, ${C.lime}, #F1FFDD)`, display:'flex', alignItems:'center', justifyContent:'center', fontSize:88, fontWeight:800, letterSpacing:-3, color:C.ink, boxShadow:`0 0 90px ${rgba('#6FD032',.6)}`}}>T-{n}</div></Flat></>;
+  return <><Shot a={a} b={b} i="slam" o="shrink" drift={.2}><Mid><div style={{transform:`rotate(${9*Math.sin((f - a)/13)}deg)`}}><Drop t="?" a={a} size={680} g={LIME} /></div></Mid></Shot>
+  <Shot a={b} b={c} i="cut" o="shrink" drift={0}><World cam={{x:keys(f, [[b, -240], [W(5,11) - 2, -200], [W(5,11) + 14, 0]]), z:keys(f, [[b, 60], [W(5,11) + 14, -230], [c, -150]]), ry:keys(f, [[b, 15], [st, -9], [c, 9]]), rx:5}}>{P(-450, 'kalshi.png', 'Kalshi', W(5,9) - 4, W(5,19) - 2)}{P(450, 'openai.png', 'OpenAI', W(5,11) - 3, W(5,22) - 2)}</World></Shot></>; };
+const Orb:React.FC<{a:number; b:number}> = ({a, b}) => { const f = useF(); const s = 1 + 3*(1 - tw(f, a, 18)); const e = 1 - tw(f, b - 10, 10, 0, 1, inn); const r = f*3;
+  return <Mid>{[0,1,2,3].map((i) => { const p = ((f - a - 14)/80 + i/4) % 1; return f < a + 14 ? null : <div key={i} style={abs({width:560 + p*1500, height:560 + p*1500, borderRadius:'50%', background:rgba(i % 2 ? C.peach : C.soft, (1-p)*.3*e)})} />; })}
+    {[1.32, 1.14, 1].map((k, i) => <div key={k} style={abs({width:560*k*s*e, height:560*k*s*e, borderRadius:'50%', opacity:i === 2 ? 1 : .4, background:`radial-gradient(circle at ${40 + 14*Math.sin(f/15)}% 26%, #FFFFFF, transparent 42%), conic-gradient(from ${r}deg, ${C.lime}, ${C.yellow}, ${C.peach}, #8FD155, ${C.lime})`, boxShadow:'inset 0 -30px 90px rgba(42,106,20,.35)'})} />)}</Mid>; };
+const Own = () => { const f = useF(); const a = W(5,24) - 4, b = W(5,35) - 3, t = W(5,29) - 3; return <Shot a={a} b={b} i="cut" o="none" drift={.08}><Orb a={a} b={b - 6} /><Mid style={{transform:`scale(${1 - tw(f, b - 9, 9, 0, .95, inn)})`}}><Sent t="Own a piece?" a={[t, W(5,30) - 2, W(5,31) - 2]} size={210} g={INK} /></Mid></Shot>; };
+const No = () => { const a = W(5,35) - 3, b = W(5,38) - 2; return <Shot a={a} b={b} i="slam" o="shrink" drift={.25}><Mid><Drop t="No." a={a} size={640} g={RED} /></Mid></Shot>; };
+const Not = () => { const f = useF(); const a = W(5,38) - 2, b = W(5,57) - 4; const R:[string,number][] = [['Shares', W(5,48)], ['A vote', W(5,54)], ['Dividends', W(5,56)]];
+  return <Shot a={a} b={b} i="none" o="flyL" drift={0}><World cam={{y:keys(f, [[a, -20], [R[0][1], -26], [R[2][1], 26], [R[2][1] + 12, 0]]), z:keys(f, [[a, -700], [a + 18, -60], [R[0][1], 40], [R[2][1], 40], [R[2][1] + 12, -120]]), ry:keys(f, [[a, 84], [a + 18, 12], [R[1][1], -9], [b, 5]], out), rx:5}}>
+    <Panel w={1240} h={820} hot={1.2}><div style={{padding:'56px 80px'}}><div style={{fontSize:46, fontWeight:600, color:C.mutedD}}>What you don’t get</div>{R.map(([n, t]) => { const p = tw(f, t, 8); return <div key={n} style={{display:'flex', alignItems:'center', justifyContent:'space-between', height:208, borderTop:`2px solid ${rgba(C.text,.12)}`, marginTop:n === 'Shares' ? 28 : 0, fontSize:132, fontWeight:800, letterSpacing:-5, color:mix(C.text, '#8E5145', p)}}>{n}<X a={t} size={140} /></div>; })}</div></Panel></World></Shot>; };
+const arc = (r:number, a0:number, a1:number) => { const q = (t:number) => `${Math.cos(t)*r} ${Math.sin(t)*r}`; return `M0 0L${q(a0)}A${r} ${r} 0 ${a1 - a0 > Math.PI ? 1 : 0} 1 ${q(a1)}Z`; };
+const Slice = () => { const f = useF(); const a = W(5,57) - 4, b = W(5,66) - 3, t = W(5,61) - 2; const g = tw(f, a, 20), p = pop(f, t, 11); const A0 = -2.95, A1 = -2.3, m = (A0 + A1)/2; const rot = (1-g)*140 - (f - a)*.12;
+  return <Shot a={a} b={b} i="flyL" o="whip" drift={.12}><svg width="900" height="900" viewBox="-450 -450 900 900" style={abs({left:900, top:90, overflow:'visible'})}><defs><linearGradient id="sl" x1="0" x2="1" y1="0" y2="1"><stop offset="0" stopColor="#F4FFE6" /><stop offset="1" stopColor={C.lime} /></linearGradient></defs><g transform={`rotate(${rot}) scale(${g})`}><path d={arc(330, A1, A0 + Math.PI*2)} fill={C.panel} stroke="#58B02C" strokeWidth="4" />{[.4,1.1,1.8,2.5,3.1].map((k) => <path key={k} d={`M0 0L${Math.cos(k)*330} ${Math.sin(k)*330}`} stroke={rgba('#58B02C',.45)} strokeWidth="3" />)}
+      <g transform={`translate(${Math.cos(m)*120*p} ${Math.sin(m)*120*p}) scale(${1 + .16*p})`}><path d={arc(330, A0, A1)} fill={p > .02 ? 'url(#sl)' : C.panel} stroke={C.lime} strokeWidth="5" style={{filter:`drop-shadow(0 0 ${50*p}px ${C.lime})`}} /></g></g></svg>
+    <div style={abs({left:230, top:330})}><Sent t="A slice" a={[60,61].map((i) => W(5,i) - 2)} size={170} hi={{1:LIME}} /><Sent t="of a loan" a={[62,63,64].map((i) => W(5,i) - 2)} size={170} /></div></Shot>; };
+const Depends = () => { const f = useF(); const a = W(5,66) - 3, b = W(6,0) - 5; const y = (u:number) => .72*(-120*Math.sin(u*2.6 + .2) + 105*Math.sin(u*7.4) + 34*Math.sin(u*17)); const p = tw(f, a, b - a + 10, .04, 1, lin); const N = 90; const line = (dy:number) => Array.from({length:N + 1}).map((_, i) => i/N).filter((u) => u <= p).map((u, i) => `${i ? 'L' : 'M'}${u*2300} ${dy + y(u)}`).join(''); const cam = -p*2300 + 1300; const k = f >= W(5,73) - 3;
+  return <Shot a={a} b={b} i="cut" o="none" drift={.1}><Fill style={{transform:`translateX(${cam}px)`}}><svg width="2400" height="1080" style={{position:'absolute', overflow:'visible'}}>{Array.from({length:16}).map((_, i) => <path key={i} d={`M${i*200 - 300} 0V1080`} stroke={rgba(C.text,.07)} strokeWidth="2" />)}<path d={line(480)} fill="none" stroke={C.text} strokeOpacity={k ? 1 : .25} strokeWidth="11" strokeLinejoin="round" /><path d={line(690)} fill="none" stroke={C.lime} strokeWidth="15" strokeLinejoin="round" style={{filter:`drop-shadow(0 0 24px ${C.lime})`}} /><path d={`M${p*2300} ${480 + y(p)}V${690 + y(p)}`} stroke={C.mutedD} strokeWidth="4" strokeDasharray="10 12" /></svg><Coin x={p*2300} y={690 + y(p)} size={150} ry={34*Math.sin(f/9)} /></Fill>
+    <At y={130}><Sent t="The investment" a={W(5,73) - 3} size={92} /></At><At y={835}><Sent t="What you get back" a={W(5,66)} size={92} g={LIME} /></At></Shot>; };
 
-const Proof = () => {
-  const f = useCurrentFrame(); const k = 'proof';
-  const ch = at(k,'chainlink'), a = at(k,'token'), b = at(k,'reported'), us = at(k,"that's"), un = at(k,'but'), pr = at(k,'proof',1) + 16, inf = at(k,'information'), no = at(k,'not');
-  const bar = (n:string, fr:number, x:number, col:string) => <div style={abs({left:x, bottom:150, width:330, textAlign:'center'})}>
-    <div style={{height:440, borderRadius:36, background:rgba(C.ink,.06), position:'relative', overflow:'hidden'}}><div style={abs({left:0, right:0, bottom:0, height:`${tw(f,fr,34,0,82)}%`, background:col, borderRadius:36})} /></div>
-    <div style={{marginTop:26, fontSize:42, fontWeight:700, color:C.ink, opacity:tw(f,ch+10,14), whiteSpace:'nowrap', marginLeft:-60, marginRight:-60}}>{n}</div></div>;
-  const orb = pop(f,ch,14);
-  return <>
-    <Show to={ch - 3}><Center><div style={{display:'flex', gap:50, fontSize:150, fontWeight:800, letterSpacing:-5}}><W at={at(k,'can')} color={C.ink}>Can you check it?</W><W at={at(k,'partly')} color={C.green}>Partly.</W></div></Center></Show>
-    <Show from={ch - 3} to={un - 4}>
-      {bar('Token supply',a,300,C.ink)}{bar('Reported exposure',b,1290,C.soft)}
-      <div style={abs({left:960, top:500, transform:`translate(-50%,-50%) scale(${orb})`})}>
-        {[430,330].map((d,i) => <div key={d} style={abs({left:-(d+Math.sin(f/14+i)*14)/2, top:-(d+Math.sin(f/14+i)*14)/2, width:d+Math.sin(f/14+i)*14, height:d+Math.sin(f/14+i)*14, borderRadius:'50%', background:rgba(C.soft,.28+.14*i)})} />)}
-        <div style={abs({left:-125, top:-125, width:250, height:250, borderRadius:'50%', background:`radial-gradient(circle at ${36+Math.sin(f/20)*8}% 28%, #F4FFE4, ${C.lime} 38%, #6AA22F 100%)`, display:'flex', alignItems:'center', justifyContent:'center', textAlign:'center', fontSize:38, lineHeight:1.05, fontWeight:800, color:C.ink})}>Proof of<br/>reserve</div></div>
-      <div style={abs({top:100, width:'100%', display:'flex', justifyContent:'center'})}><Eyebrow at={ch}>Published on-chain by Chainlink</Eyebrow></div>
-      <div style={abs({top:820, left:710, width:500, textAlign:'center', fontSize:52, fontWeight:800, color:C.green, opacity:tw(f,us,12)})}>Useful.</div>
-    </Show>
-    <Show from={un - 4} to={pr - 3}><Center style={{gap:30}}><Line t="But the loan is" at={un} gap={5} size={92} weight={600} color={C.ink} /><div style={{transform:`scale(${tw(f,at(k,'unsecured')-3,18,1.5,1)})`}}><W at={at(k,'unsecured')-3} dy={0} color={C.danger} from={C.danger} style={{fontSize:250, fontWeight:800, letterSpacing:-9}}>unsecured</W></div></Center></Show>
-    <Show from={pr - 3}><Center style={{gap:24}}><Eyebrow at={pr} style={{marginBottom:14}}>Proof of reserve is</Eyebrow><Line t="Information." at={Math.max(pr+4, inf-2)} size={190} color={C.green} /><Line t="Not a guarantee." at={no} gap={5} size={150} color={C.ink} /></Center></Show>
-  </>;
-};
+/* 6 ─ check it */
+const Hex:React.FC<{x:number; y:number; on:number; scan:number}> = ({x, y, on, scan}) => <g transform={`translate(${x} ${y}) scale(${.86 + .14*on})`}><path d="M0 -104L90 -52V52L0 104L-90 52V-52Z" fill={mix(C.surface, '#0B3FD9', on)} stroke={mix(mix('#33402A', C.lime, scan), '#6E9BFF', on)} strokeWidth="9" strokeLinejoin="round" style={{filter:scan > .1 && on < .1 ? `drop-shadow(0 0 ${34*scan}px ${C.lime})` : on > .1 ? `drop-shadow(0 0 ${34*on}px #2F62FF)` : undefined}} /><path d="M-32 2L-8 27L36 -24" fill="none" stroke="#fff" strokeWidth="14" strokeLinecap="round" strokeLinejoin="round" opacity={on} /></g>;
+const Chain = () => { const f = useF(); const a = W(6,0) - 5, c = W(6,8) - 4, b = W(6,15) - 3, t = W(6,11) - 2, e = W(6,14) + 4; return <>
+  <Shot a={a} b={b} i="cut" o="dive" drift={0}><World cam={{x:keys(f, [[a, -900], [c, 0], [t, -90], [e, 90], [b, 0]]), y:keys(f, [[a, 130], [c - 4, 110], [c + 14, 0]]), z:keys(f, [[a, 420], [c, 120], [t, 20], [b, -120]]), ry:keys(f, [[a, 26], [t, 9], [e, -9], [b, -4]]), rx:6}}>
+    {f >= c && <Panel y={-170 - (1 - pop(f, c))*700} w={1000} h={320} light hot={.8}><Mid><Img src={L('chainlink.png')} style={{width:760}} /></Mid></Panel>}<Flat y={170} z={40} w={2300} h={330}><svg width="2300" height="330" style={{overflow:'visible'}}>{Array.from({length:9}).map((_, i) => { const on = tw(f, t + (e - t)*i/9, 7); return <g key={i}>{i < 8 && <path d={`M${150 + i*250 + 90} 150H${150 + (i+1)*250 - 90}`} stroke={mix('#33402A', '#6E9BFF', on)} strokeWidth="12" />}<Hex x={150 + i*250} y={150} on={on} scan={Math.exp(-Math.pow(i - ((f - a)/6.5)%11, 2)/1.6)} /></g>; })}</svg></Flat></World></Shot></>; };
+const Go = () => { const f = useF(); const a = W(6,15) - 3, b = W(7,0) - 5, k = W(6,19) + 2; return <Shot a={a} b={b} i="slam" o="shrink">
+  <World cam={{y:50, z:keys(f, [[a, 260], [k, 60], [b, 0]]), ry:keys(f, [[a, -12], [b, 8]]), rx:5}}><Panel w={1160} h={230} r={115} lines={false} hot={1 + tw(f, k, 8)}><Mid><span style={{fontSize:96, fontWeight:700, color:f >= k ? C.lime : C.text}}>Proof of Reserve</span></Mid></Panel><Flat w={2} h={2} z={40}><Cursor x={keys(f, [[a + 4, 900], [k - 2, 400]], out)} y={keys(f, [[a + 4, 500], [k - 2, 20]], out)} s={1.15 - .25*Math.max(0, 1 - Math.abs(f - k)/4)} r={-6} /></Flat></World><Note a={a + 8}>The loan is unsecured. This isn’t a guarantee.</Note></Shot>; };
 
-const Price = () => {
-  const f = useCurrentFrame(); const k = 'price';
-  const r = at(k,'reference'), p = at(k,'pool'), d = at(k,'drift'), b = at(k,'buy');
-  const X = 250, WD = 1420, n = 90;
-  const ref = (u:number) => 610 - u*50, pool = (u:number) => ref(u) - 6 - Math.sin(u*9)*46*(1-u*.4) - Math.pow(Math.max(0,u-.42),1.25)*430 - Math.sin(u*41)*9;
-  const pts = (fn:(u:number)=>number, m:number) => Array.from({length:Math.floor(m*n)+1}).map((_, i) => `${X+i/n*WD},${fn(i/n).toFixed(1)}`);
-  const mr = tw(f,r,50,0,1,io), mp = tw(f,p,at(k,'apart')+14-p,0,1,Easing.inOut(Easing.quad)); const gap = tw(f,d,20)*mp;
-  const area = gap > 0 ? [...pts(pool,mp), ...pts(ref,mp).reverse()].join(' ') : '';
-  return <>
-    <div style={abs({left:250, top:100})}><Line t="Two numbers to watch" at={6} gap={5} size={92} style={{justifyContent:'flex-start'}} /></div>
-    <svg width="1920" height="1080" style={abs({inset:0})}>
-      {[0,1,2,3].map((i) => <line key={i} x1={X} x2={X+WD} y1={330+i*140} y2={330+i*140} stroke={rgba(C.text,.1)} strokeWidth="2" />)}
-      <polygon points={area} fill={rgba(C.lime,.16*gap)} />
-      <polyline points={pts(ref,mr).join(' ')} fill="none" stroke={C.mutedD} strokeWidth="7" strokeLinecap="round" />
-      <polyline points={pts(pool,mp).join(' ')} fill="none" stroke={C.lime} strokeWidth="10" strokeLinecap="round" strokeLinejoin="round" />
-      {mp > 0 && <circle cx={X+Math.floor(mp*n)/n*WD} cy={pool(Math.floor(mp*n)/n)} r="17" fill={C.lime} />}
-      {f > b && <line x1={X+WD} x2={X+WD} y1={pool(1)+28} y2={pool(1)+28+(ref(1)-pool(1)-40)*tw(f,b,20)} stroke={C.text} strokeWidth="5" strokeDasharray="4 14" strokeLinecap="round" />}
-    </svg>
-    <div style={abs({left:270, top:655, fontSize:42, fontWeight:700, color:C.mutedD, opacity:tw(f,r,14)})}>Reference value</div>
-    <div style={abs({left:760, top:405, fontSize:42, fontWeight:700, color:C.lime, opacity:tw(f,p,14)})}>Pool price</div>
-    <div style={abs({right:290, top:425, padding:'16px 34px', borderRadius:100, background:C.lime, color:C.ink, fontSize:46, fontWeight:800, opacity:Math.min(1,pop(f,at(k,'premium'),12)), transform:`scale(${pop(f,at(k,'premium'),12)})`})}>Premium</div>
-    <div style={abs({left:250, top:800, fontSize:28, fontWeight:600, color:C.text, opacity:tw(f,20,14)*.85})}>Illustrative chart. Not real prices.</div>
-  </>;
-};
+/* 7 ─ getting out */
+const Exit = () => { const f = useF(); const a = W(7,0) - 5, m = W(7,6) - 2, b = W(7,15) - 4; const t = [m + 1, W(7,11) - 3]; return <>
+  <Shot a={a} b={m} i="slam" o="shrink"><Mid><Sent t="Getting out" a={[a, W(7,4) - 3]} size={240} hi={{1:LIME}} /></Mid></Shot>
+  <Shot a={m} b={b} i="cut" o="dive" drift={0}><World cam={{z:keys(f, [[m, 160], [t[1] + 10, -120], [b, -60]]), ry:keys(f, [[m, 14], [b, -7]], lin), rx:5}}>{['Sell it', 'Or wait'].map((n, i) => f < t[i] ? null : <Panel key={n} x={i ? 420 : -420} y={(1 - pop(f, t[i]))*600} ry={(1 - pop(f, t[i]))*60} w={740} h={420} lines={!i} hot={1.2}><Mid><div style={{fontSize:72, fontWeight:700, color:C.lime}}>{i + 1}</div><div style={{fontSize:140, fontWeight:800, letterSpacing:-5, lineHeight:1.15, color:C.text}}>{n}</div></Mid></Panel>)}</World></Shot></>; };
+const Sell = () => { const f = useF(); const a = W(7,15) - 4, b = W(7,22) - 3, t = W(7,20) - 3, u = W(7,21) - 3; return <Shot a={a} b={b} i="none" o="flyL">{f < t ? <Fill style={{transform:`scale(${1 - tw(f, t - 8, 8, 0, .9, inn)})`}}><Coin x={960} y={540} size={420*pop(f, a + 2, 11)} ry={(1 - tw(f, a, t - a, 0, 1, out))*900 + 20} rx={8} /></Fill>
+  : <Mid><RingPill a={t} count={[0,1,2,3].map((i) => u + i*4)} w={760} h={240}><span style={{fontSize:126, fontWeight:800, letterSpacing:-4, color:C.ink, transform:`scale(${f < u ? 1 : 1.25 - .25*tw(f, u, 9)})`}}>{f < u ? 'Anytime' : '24/7'}</span></RingPill></Mid>}<Note a={u + 6} ink>If somebody’s buying</Note></Shot>; };
+const Dex = () => { const f = useF(); const a = W(7,22) - 3, b = W(7,31) - 6; const T = (x:number, im:string, n:string, t:number) => { const p = pop(f, t, 11); return f < t ? null : <Panel x={x} y={0} w={480} h={480} r={122} ry={(1-p)*90 + Math.sin((f - t)/22)*9} z={(1-p)*-700} lines={false} hot={1.2}><Img src={L(im)} style={{width:'100%', height:'100%', objectFit:'cover'}} /></Panel>; };
+  const t1 = W(7,26) - 3, t2 = W(7,27) - 3; return <Shot a={a} b={b} i="cut" o="none" drift={.1}><World cam={{x:keys(f, [[t1, -320], [t2, -300], [t2 + 14, 0]]), z:keys(f, [[a, 200], [t1, 180], [t2 + 14, 40], [b, -260]]), ry:keys(f, [[a, -8], [b, 8]])}}>{T(-320, 'jupiter.jpg', 'Jupiter', t1)}{T(320, 'meteora.jpg', 'Meteora', t2)}</World><Img src={L('solana.jpg')} style={abs({left:960 - 180, top:360 - tw(f, t1 - 8, 10, 0, 900, inn), width:360, borderRadius:76, transform:`scale(${pop(f, a + 3, 11)}) rotate(${(1 - pop(f, a + 3))*-90 + 5*Math.sin(f/16)}deg)`, boxShadow:'0 0 130px rgba(120,90,255,.6)'})} /></Shot>; };
+const Glyph:React.FC<{k:number}> = ({k}) => <svg width="190" height="190" viewBox="0 0 100 100" fill="none" stroke={C.lime} strokeWidth="6" strokeLinecap="round" strokeLinejoin="round">{k === 0 ? <><path d="M12 84H90M18 70L40 48L54 60L86 22" /><path d="M64 22H86V44" /></> : k === 1 ? <><path d="M22 40H72L60 26M78 62H28L40 76" /></> : <><rect x="14" y="20" width="72" height="66" rx="10" /><path d="M14 42H86M34 10V28M66 10V28" /><circle cx="50" cy="63" r="7" fill={C.lime} /></>}</svg>;
+const Wait = () => { const f = useF(); const a = W(7,31) - 6, c = W(7,40) - 4, b = W(7,55) - 3; const S:[string,string,number][] = [['The company', 'goes public', W(7,42)], ['The investment', 'gets sold', W(7,47)], ['Tessera', 'announces a date', W(7,51)]]; const X3 = (i:number):[number, number, number] => [i*2300, i*900, -i*500];
+  const cam = (ax:0|1|2, off = 0) => keys(f, [[c, X3(0)[ax] + (ax === 2 ? 300 : 0) + off], [S[0][2], X3(0)[ax] + off], [S[1][2] - 8, X3(0)[ax] + off], [S[1][2] + 6, X3(1)[ax] + off], [S[2][2] - 8, X3(1)[ax] + off], [S[2][2] + 6, X3(2)[ax] + off]]);
+  return <><Shot a={a} b={c} i="slam" o="dive"><Mid><Sent t="Or wait" a={[33,35].map((i) => W(7,i) - 4)} size={300} hi={{1:LIME}} /></Mid></Shot>
+  <Shot a={c} b={b} i="none" o="whip" drift={0}><World cam={{x:cam(0), y:cam(1), z:150 - cam(2), ry:7*Math.sin((f - c)/24), rx:5}}>{S.map(([p, q, t], i) => { const [x, y, z] = X3(i); return <Panel key={p} x={x} y={y} z={z} w={1130} h={430} lines={i === 0} hot={.5 + .9*tw(f, t, 12)}><div style={{height:'100%', display:'flex', alignItems:'center', gap:56, padding:'0 70px'}}><Glyph k={i} /><div style={{fontSize:92, fontWeight:800, letterSpacing:-3.5, lineHeight:1.12, color:C.text, whiteSpace:'pre'}}>{p}<br /><span style={{color:C.lime}}>{q}</span></div></div></Panel>; })}</World></Shot></>; };
+const Ninety = () => { const f = useF(); const a = W(7,55) - 3, z = W(7,62) - 2, b = W(7,66) - 3, c = W(8,0) - 6; const n = Math.round(f < z ? 90 : tw(f, z, b - z - 5, 90, 0, inn)); const d = n/90, col = mix(C.lime, C.dangerD, tw(f, z + 6, 24)); const r = 330, L0 = 2*Math.PI*r; const s = pop(f, a, 12);
+  return <><Shot a={a} b={b} i="cut" o="none" drift={.12}><Mid><svg width="820" height="820" viewBox="-410 -410 820 820" style={{position:'absolute', transform:`scale(${s}) rotate(-90deg)`, overflow:'visible'}}><circle r={r} fill={rgba(C.surface,.8)} stroke={rgba(C.text,.12)} strokeWidth="34" /><circle r={r} fill="none" stroke={col} strokeWidth="34" strokeLinecap="round" strokeDasharray={L0} strokeDashoffset={L0*(1 - d*tw(f, a, W(7,58) - a + 6))} opacity={n ? 1 : 0} style={{filter:`drop-shadow(0 0 30px ${col})`}} />{Array.from({length:90}).map((_, i) => <path key={i} d="M372 0H392" transform={`rotate(${i*4})`} stroke={i < n ? col : rgba(C.text,.16)} strokeWidth="5" />)}</svg>
+    <div style={{textAlign:'center', color:C.text, opacity:tw(f, W(7,57) - 2, 6), transform:`scale(${1.7 - .7*tw(f, W(7,58) - 3, 10)})`}}><div style={{fontSize:290, fontWeight:800, letterSpacing:-14, lineHeight:1, fontVariantNumeric:'tabular-nums'}}>{n}</div><div style={{fontSize:58, fontWeight:600, marginTop:4}}>days to redeem</div></div></Mid></Shot>
+  <Shot a={b} b={c} i="slam" o="shrink" drift={.3}><Mid><Drop t="Gone." a={b} size={420} g={RED} /></Mid></Shot></>; };
 
-const Exit = () => {
-  const f = useCurrentFrame(); const k = 'exit';
-  const r = at(k,'you'), l = at(k,'liquidity'), an = at(k,'announces'), w = at(k,'ninety'), m = at(k,'miss'), nf = at(k,'no');
-  const x = [360,960,1560]; const line = tw(f,l,24,0,.0) + tw(f,an-6,26,0,.5,io) + tw(f,w-10,26,0,.5,io);
-  const days = Math.round(tw(f,w,m+8-w,90,0,Easing.inOut(Easing.quad)));
-  return <>
-    <Show to={r - 3}><Center><Line t="So how does it end?" at={at(k,'so')} gap={6} size={150} color={C.ink} /></Center></Show>
-    <Show from={r - 3} to={m - 4}>
-      <div style={abs({top:130, width:'100%'})}><Line t={'No redemption before a liquidity event'} at={r} gap={5} size={80} color={C.ink} hi={{4:C.green,5:C.green}} /></div>
-      <div style={abs({left:x[0], top:536, width:1200, height:8, borderRadius:8, background:rgba(C.ink,.12)})}><div style={{height:'100%', width:`${line*100}%`, background:C.green, borderRadius:8}} /></div>
-      {[['Liquidity event','Investment sold for cash',l],['Start date','Announced by Tessera',an]].map(([h,s,fr]:any, i) => { const p = pop(f,fr,13); return <div key={h} style={abs({left:x[i]-300, top:480, width:600, textAlign:'center', opacity:Math.min(1,p)})}>
-        <div style={{width:120, height:120, margin:'0 auto', borderRadius:100, background:C.ink, color:C.lime, fontSize:60, fontWeight:800, lineHeight:'120px', transform:`scale(${p})`}}>{i+1}</div><div style={{marginTop:36, fontSize:52, fontWeight:800, letterSpacing:-1.5, color:C.ink}}>{h}</div><div style={{marginTop:8, fontSize:34, fontWeight:500, color:C.muted}}>{s}</div></div>; })}
-      {f >= w - 4 && <div style={abs({left:x[2]-120, top:420})}><Rings at={w} w={240} h={240} n={2}><div style={{textAlign:'center', color:C.ink}}><div style={{fontSize:104, fontWeight:800, lineHeight:.95, letterSpacing:-4, fontVariantNumeric:'tabular-nums'}}>{days}</div><div style={{fontSize:32, fontWeight:700}}>days left</div></div></Rings></div>}
-      <div style={abs({left:x[2]-300, top:880, width:600, textAlign:'center', fontSize:52, fontWeight:800, letterSpacing:-1.5, color:C.ink, opacity:tw(f,w+8,14)})}>Redemption window</div>
-    </Show>
-    <Show from={m - 4}><Center style={{gap:20}}><Line t="Miss it," at={m} gap={5} size={130} weight={600} color={C.ink} /><Line t="no further claim." at={nf-3} gap={6} size={200} color={C.danger} from={C.danger} /></Center></Show>
-  </>;
-};
+/* 8 ─ the honest part */
+const Risk = () => { const f = useF(); const a = W(8,0) - 6, b = W(8,9) - 2, d = W(8,17) - 3, e = W(8,19) - 3, g = W(8,31) - 5; return <>
+  <Shot a={a} b={b} i="slam" o="shrink" drift={.2}><Mid><div style={{transform:`rotate(${7*Math.sin((f - a)/12)}deg) scale(${1 + .06*beat(f)})`}}><Drop t="!" a={a} size={700} g={REDK} /></div></Mid></Shot>
+  <Shot a={b} b={d} i="cut" o="whip" drift={.12}><Mid><Sent t="Not financial" a={[W(8,11) - 3, W(8,12) - 3]} size={210} /><Sent t="advice" a={W(8,13) - 3} size={210} g={LIME} /></Mid></Shot>
+  <Shot a={d} b={e} i="slam" o="shrink" drift={.2}><Mid><Drop t="Highly risky" a={d} size={270} g={RED} /></Mid></Shot>
+  <Shot a={e} b={g} i="cut" o="none">{Array.from({length:42}).map((_, i) => { const t = f - e - i*2.4 + 28; const y = -200 + t*t*.36; return t < 0 || y > 1300 ? null : <Coin key={i} x={170 + ((i*733) % 1600)} y={y} size={150 + (i % 4)*52} ry={f*(7 + i % 4)} rz={i*31} rx={30} warm={.8} />; })}</Shot></>; };
+const Where = () => { const f = useF(); const a = W(8,31) - 5, b = Math.round(OUT0); const t = [W(8,31) - 3, W(8,33) - 3, W(8,35) - 3], k = W(8,37) - 3; const N = ['US', 'UK', 'China'];
+  return <Shot a={a} b={b} i="cut" o="shrink" drift={0}><World cam={{x:0, y:50, z:keys(f, [[a, 60], [k, 0], [b, -140]]), ry:keys(f, [[a, 13], [t[1], 3], [k, -11], [b, 0]]), rx:5}}>{N.map((n, i) => { const p = pop(f, t[i], 12), x = tw(f, k + i*3, 8); return f < t[i] ? null : <Panel key={n} x={(i - 1)*540} w={480} h={400} ry={(1-p)*-80} z={(1-p)*-500} lines={i === 1} hot={1 - .8*x}><Mid><div style={{fontSize:140, fontWeight:800, letterSpacing:-5, color:mix(C.text, '#8E5145', x)}}>{n}</div><div style={abs({right:26, top:22, opacity:x})}><X a={k + i*3} size={104} /></div></Mid></Panel>; })}</World><Note a={k + 4}>Not available there, or in some other countries</Note></Shot>; };
+/* 9 ─ outro on the music */
+const O = (n:number) => Math.round(OUT0 + n*BAR);
+const Wheel = () => { const f = useF(); const a = O(0), b = O(1.5); const w = ['T-SpaceX', 'T-OpenAI', 'T-Kalshi', 'On Solana', 'Not shares', 'A loan', 'Proof of Reserve', 'Sell it', 'Or wait', '90 days', 'Highly risky']; const p = tw(f, a, b - a - 4, 0, w.length - 1, io); const s = 1.3 - .5*Math.sin(Math.PI*p/(w.length - 1));
+  return <Shot a={a} b={b} i="cut" o="none"><Fill style={{transform:`scale(${s})`}}>{w.map((t, i) => { const d = i - p; return Math.abs(d) > 2.2 ? null : <div key={t} style={abs({left:0, right:0, top:540 + d*128 - 75, textAlign:'center', fontSize:112, fontWeight:800, letterSpacing:-4, lineHeight:'150px', color:i === 10 ? C.danger : Math.abs(d) < .5 ? C.green : C.ink, opacity:Math.max(.05, 1 - Math.abs(d)*.62), transform:`scale(${1 - Math.min(.35, Math.abs(d)*.14)})`})}>{t}</div>; })}</Fill></Shot>; };
+const Slams = () => <>{['Look.', 'Read.', 'Decide.'].map((t, i) => <Shot key={t} a={O(1.5 + i*.5)} b={O(2 + i*.5)} i={i ? 'cut' : 'slam'} o={i === 2 ? 'shrink' : 'none'} drift={.25}><Mid><Drop t={t} a={O(1.5 + i*.5)} size={480 - i*70} g={LIME} /></Mid></Shot>)}</>;
+const End = () => { const f = useF(); const a = O(3), s = O(4) + 8, e = s + 16; const q = tw(f, s, 16, 0, 1, inn), k = f - a; const w = tw(f, e, 24, 0, 1, io); const R = [250, 370, 480];
+  const orb = (i:number, g:number) => { const ff = f - g*2, qq = tw(ff, s, 16, 0, 1, inn), th = ff*(.032 - i*.006) + i*2.2 + qq*2.4; const r = R[i % 3]*(1 - qq); return {x:960 + Math.cos(th)*r, y:540 + Math.sin(th)*r*.92, z:(118 + (i % 3)*30)*(1 - qq*.7)}; };
+  return <Shot a={a} b={TOTAL + 20} i="none" o="none" drift={0}><Fill style={{background:`radial-gradient(900px 900px at 960px 540px, ${rgba('#58B02C',.3 + .14*beat(f))}, transparent)`}} />{R.map((r) => <div key={r} style={abs({left:960 - r*(1-q), top:540 - r*(1-q)*.92, width:2*r*(1-q), height:2*r*(1-q)*.92, borderRadius:'50%', border:`2px solid ${rgba(C.text,.17*(1-q))}`})} />)}
+    {f < e && [0,1,2,3,4].flatMap((i) => (q > 0 ? [3,2,1,0] : [0]).map((g) => { const o = orb(i, g), im = ['spacex.png', 'openai.png', 'kalshi.png'][i]; return <div key={`${i}${g}`} style={abs({left:o.x - o.z/2, top:o.y - o.z/2, width:o.z, height:o.z, opacity:(g ? .3/g : 1)*tw(f, a, 6), transform:`scale(${pop(f, a + i*2)})`})}>{im ? <Img src={L(im)} style={{width:'100%'}} /> : <div style={{width:'100%', height:'100%', borderRadius:'50%', background:`radial-gradient(circle at 34% 28%, #fff, ${C.lime} 30%, #58B02C 66%, #173A0B)`}} />}</div>; }))}
+    <Fill style={{transform:`translateY(${-70*w}px) scale(${.92 + .55*Math.exp(-k/5) + .12*Math.exp(-Math.max(0, f - e)/4)*(f >= e ? 1 : 0) - .0004*k})`}}><Mid><div style={{display:'flex', alignItems:'center', gap:40*w}}><Mark size={270 - 60*w} /><div style={{width:w*650}}>{w > .02 && <Wordmark size={176} a={e + 4} />}</div></div></Mid></Fill>
+    <div style={abs({left:0, right:0, top:660, display:'flex', flexDirection:'column', alignItems:'center'})}><Sent t="Read the terms." a={e + 16} size={62} /></div><Note a={e + 26}>I’m a Tessera ambassador. Not financial advice.  Edit: @emuch4pf</Note><Fill style={{background:C.canvas, opacity:tw(f, TOTAL - 12, 12, 0, 1, lin)}} /></Shot>; };
 
-const SpaceX = () => {
-  const f = useCurrentFrame(); const k = 'spacex'; const t = at(k,'t-spacex'), l = at(k,'spacex');
-  const mv = tw(f,l-10,26,0,1,io);
-  const rows:[string,string,'yes'|'wait',number][] = [['SpaceX listed','12 June 2026','yes',at(k,'listed')],['Underlying investment','Being sold','wait',at(k,'investment')],['Redemption start date','Not announced','wait',at(k,'no')]];
-  return <>
-    <Center style={{transform:`translateY(${-330*mv}px) scale(${1-.5*mv})`}}><div style={{textAlign:'center'}}><Eyebrow dark at={at(k,'first')} style={{fontSize:40, opacity:1-mv}}>The first real test</Eyebrow><div style={{transform:`scale(${tw(f,t-4,30,1.4,1)})`}}><W at={t-4} color={C.lime} style={{fontSize:270, fontWeight:800, letterSpacing:-11}}>T-SpaceX</W></div></div></Center>
-    <div style={abs({left:260, top:340, perspective:1800})}><div style={{opacity:mv, transform:`rotateX(${tw(f,l-10,40,32,5)}deg) translateY(${(1-mv)*240}px)`}}><Rim w={1400} h={530}><div style={{padding:'18px 60px', height:'100%', boxSizing:'border-box', display:'flex', flexDirection:'column'}}>
-      {rows.map(([a,b,kind,fr],i) => <div key={a} style={{flex:1, display:'flex', alignItems:'center', gap:34, borderTop:i ? `2px solid ${rgba(C.text,.1)}` : undefined, opacity:.2+.8*tw(f,fr,12)}}><div style={{width:72}}>{f >= fr && <Check dark at={fr} kind={kind} size={72} />}</div><span style={{fontSize:52, fontWeight:700, color:C.text, flex:1}}>{a}</span><span style={{fontSize:52, fontWeight:800, color:kind === 'yes' ? C.lime : C.warn, opacity:tw(f,fr+2,12)}}>{b}</span></div>)}
-    </div></Rim></div></div>
-    <div style={abs({left:260, top:905, fontSize:30, fontWeight:600, color:C.text, opacity:tw(f,at(k,'as'),14)})}>Status published by Tessera, 28 October 2026. Check for updates.</div>
-  </>;
-};
-
-const Risk = () => {
-  const f = useCurrentFrame(); const k = 'risk';
-  const L:[string,number][] = [['Know the risks',at(k,'so')],['Prices can fall',at(k,'prices')],['Liquidity can dry up',at(k,'liquidity')],['No fixed maturity date',at(k,'there')],['You could lose everything',at(k,'and')]];
-  const te = at(k,'tessera'); let pos = 0; for (let i = 1; i < L.length; i++) pos += tw(f,L[i][1]-5,14,0,1,io);
-  const no:[string,number][] = [['United States',at(k,'united',0)],['United Kingdom',at(k,'united',1)],['China',at(k,'china')],['Other excluded places',at(k,'other')]];
-  return <>
-    <Show to={te - 4}><Fill style={{opacity:tw(f,0,14)}}>{L.map(([t],i) => { const d = i - pos; const q = Math.max(0, 1 - Math.abs(d)); return Math.abs(d) > 2.6 ? null : <div key={t} style={abs({top:540, width:'100%', textAlign:'center', transform:`translateY(calc(-50% + ${d*185}px)) perspective(900px) rotateX(${-d*24}deg) scale(${.52+.48*q})`, fontSize:156, fontWeight:800, letterSpacing:-6, whiteSpace:'nowrap', color:q > .5 ? (i === 4 ? C.danger : i ? C.ink : C.green) : C.muted, opacity:Math.max(.0, .28+.72*q-Math.max(0,Math.abs(d)-1)*.2)})}>{t}</div>; })}</Fill></Show>
-    <Show from={te - 4}><Center style={{gap:64}}><Line t="Not available in" at={te} gap={5} size={130} color={C.ink} />
-      <div style={{display:'flex', flexWrap:'wrap', justifyContent:'center', gap:28, width:1300}}>{no.map(([t,fr]) => { const p = pop(f,fr,14); return <div key={t} style={{opacity:Math.min(1,p), transform:`scale(${.75+.25*p})`, display:'flex', alignItems:'center', gap:22, height:124, padding:'0 46px 0 32px', borderRadius:100, background:'#FFFFFF', border:`2px solid ${rgba(C.ink,.12)}`, fontSize:54, fontWeight:700, color:C.ink}}><Check at={fr+2} kind="no" size={62} />{t}</div>; })}</div>
-    </Center></Show>
-  </>;
-};
-
-const Desk = () => {
-  const f = useCurrentFrame(); const k = 'desk'; const rd = at(k,'read'), dk = at(k,'desk');
-  const L:[string,number][] = [['Read the terms',rd],['Check the mint address',at(k,'check')],['Compare the prices',at(k,'compare')]];
-  const z = tw(f,at(k,"that's")-6,30,0,1,io);
-  const mini = (n:string,i:number) => <div key={n} style={{flex:1, borderRadius:26, background:C.panel, border:`2px solid ${rgba(C.lime,.16)}`, padding:28}}><div style={{fontSize:34, fontWeight:800, color:C.text}}>{n}</div>
-    <svg viewBox="0 0 260 120" style={{width:'100%', marginTop:18}}><polyline fill="none" stroke={C.mutedD} strokeWidth="4" points="0,80 260,68" /><polyline fill="none" stroke={C.lime} strokeWidth="6" strokeLinejoin="round" strokeLinecap="round" points={Array.from({length:Math.floor(tw(f,rd+i*6,60,1,27))}).map((_,j) => `${j*10},${(76-j*.8+Math.sin(j*.7+i*2)*16-(i-1)*j*.7).toFixed(1)}`).join(' ')} /></svg>
-    <div style={{display:'flex', justifyContent:'space-between', marginTop:16, fontSize:22, fontWeight:600}}><span style={{color:C.lime}}>Pool</span><span style={{color:C.mutedD}}>Reference</span></div></div>;
-  return <>
-    <Show to={rd - 5}><Center><Line t="Do your homework." at={at(k,'so')} gap={6} size={160} hi={{2:C.lime}} /></Center></Show>
-    <Show from={rd - 4}>
-      <div style={abs({left:130, top:300, opacity:1-z})}>{L.map(([t,fr]) => <div key={t} style={{display:'flex', alignItems:'center', gap:30, height:150, opacity:tw(f,fr,12), transform:`translateX(${tw(f,fr,18,-60,0)}px)`, fontSize:62, fontWeight:800, letterSpacing:-2, color:C.text}}>{f >= fr && <Check dark at={fr+2} kind="yes" size={76} />}{t}</div>)}</div>
-      <div style={abs({left:960 + 560*(1-z), top:585 - 45*(1-z), transform:'translate(-50%,-50%)', perspective:1700})}><div style={{opacity:tw(f,rd-3,14), transform:`rotateY(${-24*(1-z)+Math.sin(f/40)*2}deg) rotateX(${tw(f,rd-6,40,24,7)}deg) scale(${.92+.12*z})`}}>
-        <Rim w={1180} h={640}><div style={{padding:'34px 40px'}}><div style={{display:'flex', justifyContent:'space-between', alignItems:'center', marginBottom:34}}><span style={{fontSize:38, fontWeight:800, letterSpacing:-1, color:C.text}}>Tessera Desk</span><div style={{display:'flex', gap:10, fontSize:22, fontWeight:700}}>{['Arbitrage desk','Exit simulator','Verification'].map((t,i) => <span key={t} style={{padding:'12px 22px', borderRadius:50, background:i ? 'transparent' : C.lime, color:i ? C.mutedD : C.ink}}>{t}</span>)}</div></div>
-          <div style={{display:'flex', gap:22}}>{['T-SpaceX','T-OpenAI','T-Kalshi'].map(mini)}</div>
-          <div style={{marginTop:26, height:120, borderRadius:26, background:C.panel, border:`2px solid ${rgba(C.lime,.16)}`, display:'flex', alignItems:'center', padding:'0 30px', gap:20, fontSize:28, fontWeight:700, color:C.text}}>Mint address<span style={{color:C.lime}}>TSPXcLV…Pd99v</span><span style={{marginLeft:'auto', color:C.mutedD, fontSize:24}}>Illustration, no live data</span></div>
-        </div></Rim></div></div>
-      <div style={abs({top:84, width:'100%'})}><Line t="Tessera Desk" at={dk-10} gap={5} size={112} color={C.lime} /></div>
-    </Show>
-  </>;
-};
-
-const Outro = () => {
-  const f = useCurrentFrame(); const k = 'outro'; const n = at(k,'now'), n2 = at(k,'a'), e = at(k,'at') + 26; const mk = tw(f,e,34,0,1,io);
-  return <>
-    <Fill style={{opacity:1}}>{[270,430,610,800].map((r,i) => <div key={r} style={abs({left:960-r, top:540-r, width:r*2, height:r*2, borderRadius:'50%', border:`2px solid ${rgba(C.lime,.17-.03*i)}`, boxSizing:'border-box', transform:`scale(${tw(f,i*3,40,.6,1)})`, opacity:1-.6*mk})} />)}
-      {[[270,0,44,60],[430,2.2,76,-88],[430,5,40,-88],[610,1,96,120],[610,4,58,120],[800,3,110,-150]].map(([r,p,d,s],i) => { const a = p + f/s; return <div key={i} style={abs({left:960+Math.cos(a)*r-d/2, top:540+Math.sin(a)*r-d/2, width:d, height:d, borderRadius:'50%', opacity:tw(f,i*3,20)*(.75-.68*mk), background:`radial-gradient(circle at 35% 28%, #F7FFEC, ${C.lime} 35%, #4FA32A 72%, ${C.green})`, boxShadow:`0 0 40px ${rgba(C.lime,.4)}`})} />; })}</Fill>
-    <Show to={n2 - 3}><Center><Line t="Private markets, tokenised." at={at(k,'private')} gap={8} size={138} /></Center></Show>
-    <Show from={n2 - 3} to={n - 3}><Center style={{gap:12}}><Line t="A new idea," at={n2} gap={5} size={138} hi={{1:C.lime,2:C.lime}} /><Line t="with real trade-offs." at={at(k,'with')} gap={6} size={138} /></Center></Show>
-    <Show from={n - 3} to={e + 6}><Center style={{gap:12}}><Line t="Now you know" at={n} gap={6} size={138} /><Line t="what you're looking at." at={at(k,'what')} gap={5} size={138} color={C.lime} /></Center></Show>
-    {f > e && <Fill style={{alignItems:'center'}}>
-      <div style={abs({top:215, opacity:mk, transform:`scale(${.86+.14*mk})`})}><Wordmark size={220} /></div>
-      <div style={abs({top:510, opacity:tw(f,e+16,14), transform:`scale(${tw(f,e+16,20,.85,1)})`})}><Rim w={520} h={112} r={56}><div style={{height:'100%', display:'flex', alignItems:'center', paddingLeft:52, fontSize:50, fontWeight:600, letterSpacing:-1, color:C.text}}>{'tessera.pe'.slice(0, Math.max(0, Math.floor((f - e - 24)/2)))}<i style={{width:4, height:52, marginLeft:6, background:C.lime, opacity:f % 30 < 18 ? 1 : 0}} /></div></Rim>{f > e+42 && <Cursor x={tw(f,e+44,26,900,416,io)} y={tw(f,e+44,26,-40,58,io)} s={f > e+72 && f < e+78 ? .84 : 1} />}</div>
-      <div style={abs({top:730, width:1700, textAlign:'center', fontSize:31, lineHeight:1.45, fontWeight:500, color:C.text, opacity:tw(f,e+10,18)})}>
-        <b style={{fontWeight:700, color:C.lime}}>Made by a Tessera ambassador, @emuch4pf. Not an official Tessera video.</b><br/>Not financial advice. T-Tokens are high-risk loan participation rights, not shares. You could lose all your money.<br/>Not available in the US, UK, China or other excluded places. Read the terms first.<br/>AI voice by elevenlabs.io</div>
-    </Fill>}
-  </>;
-};
-
-const map:Record<string,[React.FC,boolean]> = {hook:[Hook,true],problem:[Problem,true],intro:[Intro,true],what:[What,false],how:[How,true],proof:[Proof,false],price:[Price,true],exit:[Exit,false],spacex:[SpaceX,true],risk:[Risk,false],desk:[Desk,true],outro:[Outro,true]};
-const Scene:React.FC<{k:string; i:number}> = ({k, i}) => {
-  const f = useCurrentFrame(); const [Comp, dark] = map[k]; const L = len(k) + (i ? 0 : 15); const last = i === scenes.length - 1;
-  const inn = i ? tw(f, 0, OVER, 0, 1, Easing.linear) : 1; const x = last ? 0 : tw(f, L - 5, OVER + 5, 0, 1, Easing.bezier(0.7,0,0.84,0));
-  return <AbsoluteFill style={{opacity:inn, fontFamily:'Outfit', color:C.text}}>
-    <Ground dark={dark} seed={i} power={last ? interpolate(f,[L-140,L-20],[1,.35],{extrapolateLeft:'clamp',extrapolateRight:'clamp'}) : 1} />
-    <AbsoluteFill style={{opacity:1 - x, transform:`scale(${(i ? tw(f,0,18,.94,1) : 1)*(1 + x*.14)})`}}><Comp /></AbsoluteFill>
-    {!last && <div style={abs({left:96, bottom:44, fontSize:24, fontWeight:600, color:dark ? C.text : C.ink, opacity:.8})}>High risk. Not financial advice.</div>}
-  </AbsoluteFill>;
-};
-export const Main = () => { const f = useCurrentFrame(); return <AbsoluteFill style={{background:C.canvas}}>
-  {scenes.map((s, i) => <Sequence key={s.k} from={Math.round(s.start*FPS) - (i ? 0 : 15)} durationInFrames={len(s.k) + (i ? 0 : 15) + (i === scenes.length-1 ? 30 : OVER)}><Scene k={s.k} i={i} /></Sequence>)}
-  <AbsoluteFill style={{backgroundImage:`url(${staticFile('grain.png')})`, backgroundPosition:`${(f*137)%960}px ${(f*89)%540}px`, opacity:.035}} />
-  <AbsoluteFill style={{background:'#000', opacity:tw(f,5380,19,0,1,Easing.linear)}} />
-  <Audio src={staticFile('mix.wav')} />
-</AbsoluteFill>; };
+export const Main:React.FC = () => <Fill style={{fontFamily:'Outfit', overflow:'hidden', background:C.canvas}}><Audio src={staticFile('mix.wav')} />
+  <Ground segs={[[0,'lime'], [W(3,14) - 5,'cool'], [W(3,18),'warm'], [W(3,33) - 3,'white'], [W(3,41) - 2,'lime'], [W(4,0) - 5,'warm'], [DROP - 17,'lime'], [W(4,27),'cool'], [W(4,45) - 4,'warm'], [W(5,0) - 5,'lime'], [W(5,24) - 4,'white'], [W(5,35) - 3,'warm'], [W(5,57) - 4,'lime'], [W(6,0) - 5,'cool'], [W(7,0) - 5,'lime'], [W(7,15) - 4,'white'], [W(7,22) - 3,'cool'], [W(7,31) - 6,'lime'], [W(7,62),'warm'], [W(8,0) - 6,'white'], [W(8,9) - 2,'warm'], [W(8,25) - 4,'cool'], [O(0),'white'], [O(1.5),'lime']]} />
+  <Hook /><Pill /><SpaceX /><Years /><Out3 /><Build /><Reveal /><Wild /><Companies /><Tokens /><Tunnel /><Ask /><Own /><No /><Not /><Slice /><Depends /><Chain /><Go /><Exit /><Sell /><Dex /><Wait /><Ninety /><Risk /><Where /><Wheel /><Slams /><End /></Fill>;

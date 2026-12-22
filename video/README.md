@@ -1,19 +1,13 @@
-# Tessera explained (1920x1080, 30 fps)
+# Tessera explainer video
 
-**Work in progress.** This is being rebuilt as a cut of about 130 seconds. `src/kit.tsx` is the new motion toolkit, but `src/Main.tsx` still holds the scenes of the 180-second version, so the project does not compile right now. The last version that renders is commit 5c2f7d4. `scripts/voiceover.md` is the new script, and it replaces `scripts/script.json` once it is recorded.
+135 s, 1920x1080, 30 fps, built in Remotion. Voice: the owner's recordings. Music: the song from the reference video they supplied.
 
-Built with Remotion. The narration text is in `scripts/script.json`; the scenes are in `src/Main.tsx`; the colours, from the brand book, are in `src/kit.tsx`.
+1. `python3 scripts/voice.py`: joins the recordings (`voice/Ifo_*.m4a`, not in this public repo) and writes `src/timeline.json` and `out/captions.srt`.
+2. `python3 scripts/audio.py`: lays the song (`out/song.wav`, not in the repo) under the voice so its drop lands on the word "Tessera". Writes `public/mix.wav`.
+3. `npx remotion render src/index.ts Main out/raw.mp4 --crf=16 --concurrency=4 --browser-executable=/opt/pw-browsers/chromium`
+4. `python3 scripts/flash.py out/raw.mp4`: looks for one-frame glitches. `scripts/sheet.mjs` makes contact sheets.
 
-    npm install
-    python3 scripts/vo.py            # narration (ElevenLabs); makes missing lines only, or name a line to redo it
-    python3 scripts/timeline.py      # scene timings and out/captions.srt
-    python3 scripts/audio.py         # song + voice mix; needs numpy and out/song.wav
-    npm run render
+Owner's rules for this video: real Tessera logo (`public/brand`), nothing about Tessera Desk, no captions of whole sentences (key words, logos and visuals only),
+no text near the frame edges, keep the ums, music only from the reference.
 
-`public/mix.wav` isn't in the repo either, because it contains that song. `out/song.wav` is the soundtrack of the reference video and isn't in the repo: `ffmpeg -i reference.mp4 -vn -ar 44100 -ac 2 out/song.wav`
-
-The facts were checked against Tessera's docs, terms and blog on 22 December 2026. Recheck the T-SpaceX redemption status before reusing them.
-
-The raw render is very large because of the film grain. Encode the upload version from it:
-
-    ffmpeg -i out/tessera-explained.mp4 -vf "hqdn3d=3:3:14:14,scale=in_range=pc:out_range=tv:out_color_matrix=bt709,format=yuv420p" -c:v libx264 -preset veryfast -crf 20 -maxrate 6M -bufsize 12M -colorspace bt709 -color_primaries bt709 -color_trc bt709 -color_range tv -c:a aac -b:a 192k -t 180 -movflags +faststart out/tessera-explained-final.mp4
+`src/kit.tsx` holds the motion toolkit, `src/Main.tsx` the scenes. Frames are tied to spoken words with `W(recording, word)`.
