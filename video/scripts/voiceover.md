@@ -1,13 +1,17 @@
-# Voiceover, draft 3 (to be recorded by the owner; awaiting their approval)
+# Voiceover, draft 4 (for the owner to record)
 
-1. Okay, so we found something, and I can't stop thinking about it.
-2. You know SpaceX, right? That company started in 2002, and it only hit the stock market this June. So for 24 years, unless you were a founder, or staff, or some big fund, you pretty much just had to watch.
-3. That bugged us. So we went digging, and that's how we ended up on Tessera.
-4. What they're doing is kind of wild. They take exposure to these private companies and turn it into tokens on Solana. They call them T-Tokens. SpaceX was the first. Now there's OpenAI, and Kalshi too.
-5. So I'm thinking, wait, I'd own a piece of OpenAI? No. And that's really easy to get wrong. You're not buying shares, so you don't get a vote or dividends. It's more like a slice of a loan, and what you get back depends on how the real investment does.
-6. You can check on it, too. Chainlink puts the reserve numbers on-chain, so anybody can go look. But that loan isn't secured, so don't treat those numbers like a guarantee.
-7. Okay, so how do you get out? You can sell your token, if somebody's buying. Or you wait for the big moment, like the company going public and the investment getting sold. Then Tessera announces a date, and you've got 90 days to redeem. Miss that, and it's gone.
-8. And we're watching that play out with SpaceX. It's listed, the investment's being sold, and last we checked, everybody's still waiting on that date.
-9. Look, it's risky. You could lose all of it. And if you're in the US, the UK or China, you can't use it.
-10. Also, I'm a Tessera ambassador, so don't just take my word for it. Go read the terms.
-11. But that door's been shut for years, and somebody finally got it open a crack. That's Tessera.
+Built from the owner's own recordings (transcripts in `video/sources/owner_answers*` on `claude/bold-ritchie-t14ixf`).
+Lines marked * are the owner's own words, or very close to them. The rest are joins and facts. Awaiting approval.
+
+1. Wagwan guys. So we found something, and I've got to show you this.
+2. You know the likes of SpaceX, right? That company started in 2002, and it only just listed this June. So for 24 years, if you weren't an insider or a big fund, basically, you couldn't get in.
+3. So we went looking for a way in. And that's how we found Tessera.
+4. * Okay, so this is kind of complex, but it is simple. Tessera takes private companies, the likes of SpaceX, OpenAI and Kalshi, and gives you exposure to them through tokens on Solana. They call them T-Tokens.
+5. * And you do not need account approval or accreditation. All you need is your Solana wallet and a minimum of one dollar. You just can't be in a restricted country like the UK or the US.
+6. Now, you're not buying shares, you know. So no votes, no dividends. It's basically a slice of a loan, and what you get back depends on how that investment does.
+7. * And each company has its own separate portfolio. So one portfolio, one company. If something goes wrong with one asset, it doesn't affect the others.
+8. * Then Chainlink Proof of Reserve puts that reserve data on chain. So anyone can go there and verify.
+9. * And selling your tokens is just as easy as buying them. Any time of the day, on Solana markets like Jupiter and Meteora.
+10. Or you wait till the company lists and they sell the investment. Then Tessera gives a date, and you've got 90 days to claim. Miss it, and it's gone. We're waiting on that date for SpaceX right now.
+11. But it's still risky, yeah? Some days there might not be many buyers, and you can lose your money. And I'm a Tessera ambassador, so go and read the terms yourself.
+12. So yeah. That door was closed for years, and now it's open a little. That's Tessera. See you in the next one.
