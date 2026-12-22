@@ -11,3 +11,7 @@ Built with Remotion. The narration text is in `scripts/script.json`; the scenes 
 `public/mix.wav` isn't in the repo either, because it contains that song. `out/song.wav` is the soundtrack of the reference video and isn't in the repo: `ffmpeg -i reference.mp4 -vn -ar 44100 -ac 2 out/song.wav`
 
 The facts were checked against Tessera's docs, terms and blog on 22 December 2026. Recheck the T-SpaceX redemption status before reusing them.
+
+The raw render is very large because of the film grain. Encode the upload version from it:
+
+    ffmpeg -i out/tessera-explained.mp4 -vf "hqdn3d=3:3:14:14,scale=in_range=pc:out_range=tv:out_color_matrix=bt709,format=yuv420p" -c:v libx264 -preset veryfast -crf 20 -maxrate 6M -bufsize 12M -colorspace bt709 -color_primaries bt709 -color_trc bt709 -color_range tv -c:a aac -b:a 192k -t 180 -movflags +faststart out/tessera-explained-final.mp4
