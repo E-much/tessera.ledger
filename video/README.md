@@ -1,4 +1,6 @@
-# Tessera explained (180 s, 1920x1080, 30 fps)
+# Tessera explained (1920x1080, 30 fps)
+
+**Work in progress.** This is being rebuilt as a cut of about 130 seconds. `src/kit.tsx` is the new motion toolkit, but `src/Main.tsx` still holds the scenes of the 180-second version, so the project does not compile right now. The last version that renders is commit 5c2f7d4. `scripts/voiceover.md` is the new script, and it replaces `scripts/script.json` once it is recorded.
 
 Built with Remotion. The narration text is in `scripts/script.json`; the scenes are in `src/Main.tsx`; the colours, from the brand book, are in `src/kit.tsx`.
 

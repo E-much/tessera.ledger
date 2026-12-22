@@ -4,7 +4,7 @@ print('chars',sum(len(t) for _,t in S),'words',sum(len(t.split()) for _,t in S))
 only=sys.argv[1:]
 for i,(k,t) in enumerate(S):
     if (only and k not in only) or (not only and os.path.exists(f'public/vo/{k}.json')): continue
-    b={"text":t,"model_id":"eleven_multilingual_v2","seed":7,"voice_settings":{"stability":0.5,"similarity_boost":0.75,"style":0.15,"speed":0.97}}
+    b={"text":t,"model_id":"eleven_multilingual_v2","seed":7,"voice_settings":{"stability":0.42,"similarity_boost":0.75,"style":0.3,"speed":1.07}}
     if i: b["previous_text"]=S[i-1][1]
     if i<len(S)-1: b["next_text"]=S[i+1][1]
     r=urllib.request.Request(f'https://api.elevenlabs.io/v1/text-to-speech/{V}/with-timestamps?output_format=mp3_44100_128',json.dumps(b).encode(),{'Content-Type':'application/json'})

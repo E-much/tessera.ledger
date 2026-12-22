@@ -3,97 +3,109 @@ import {AbsoluteFill, Easing, interpolate, spring, useCurrentFrame, staticFile, 
 import tl from './timeline.json';
 
 // Colours are the exact tokens in the Tessera brand book.
-export const C = {cream:'#FAF8F3', deep:'#F0EDE4', ink:'#0F0F0D', lime:'#CFF991', soft:'#B8E870', green:'#2A6A14', bright:'#B6F26A',
-  canvas:'#070706', surface:'#111110', panel:'#141A10', text:'#F8F6EF', muted:'#686C62', mutedD:'#A6AA9E', sage:'#E7EED4', danger:'#A13A27', dangerD:'#F0876F', dangerSoft:'#FBE7E1', warn:'#E6B85A'};
-export const FPS = 30;
-export const OVER = 9; // frames each scene overlaps the next one
+export const C = {cream:'#FAF8F3', deep:'#F0EDE4', ink:'#0F0F0D', lime:'#CFF991', soft:'#B8E870', green:'#2A6A14', bright:'#B6F26A', canvas:'#070706', surface:'#111110', panel:'#141A10',
+  text:'#F8F6EF', muted:'#686C62', mutedD:'#A6AA9E', sage:'#E7EED4', yellow:'#F7E78C', peach:'#F5D4B8', rust:'#C77A4B', teal:'#5C8F7D', danger:'#A13A27', dangerD:'#F0876F', warn:'#E6B85A'};
+export const FPS = 30; export const TOTAL = Math.round(tl.total * FPS);
 type Word = [string, number, number];
-export const scenes = tl.scenes as unknown as {k:string; start:number; end:number; vo:number; words:Word[]}[];
-export const sc = (k:string) => scenes.find((s) => s.k === k)!;
-export const len = (k:string) => Math.round(sc(k).end * FPS) - Math.round(sc(k).start * FPS);
+const scenes = tl.scenes as unknown as {k:string; start:number; end:number; vo:number; words:Word[]}[];
+const sc = (k:string) => scenes.find((s) => s.k === k)!;
 const norm = (s:string) => s.toLowerCase().replace(/[.,?]/g, '');
-/** Local frame where the n-th word starting with `p` is spoken. */
+/** Every frame number in this project is absolute (from the start of the video). */
+export const S0 = (k:string) => Math.round(sc(k).start * FPS);
 export const at = (k:string, p:string, n = 0) => {
-  const s = sc(k); const w = s.words.filter((x) => norm(x[0]).startsWith(p.toLowerCase()))[n];
-  if (!w) throw new Error(`no word "${p}" #${n} in ${k}`);
-  return Math.round((s.vo - s.start + w[1]) * FPS) + (k === scenes[0].k ? 15 : 0); // first scene is mounted 15 frames early
+  const s = sc(k); const w = s.words.filter((x) => norm(x[0]).startsWith(p))[n];
+  if (!w) throw new Error(`no word "${p}" #${n} in ${k}`); return Math.round((s.vo + w[1]) * FPS);
 };
-export const loadFonts = () => {
-  const h = delayRender('fonts');
-  Promise.all([500, 600, 700, 800].map((w) => new FontFace('Outfit', `url(${staticFile(`fonts/${w}.woff2`)})`, {weight:String(w)}).load().then((f) => (document.fonts as any).add(f)))).then(() => continueRender(h));
-};
-export const out = Easing.bezier(0.16, 1, 0.3, 1);
-export const io = Easing.bezier(0.65, 0, 0.35, 1);
+export const loadFonts = () => { const h = delayRender('fonts');
+  Promise.all([500, 600, 700, 800].map((w) => new FontFace('Outfit', `url(${staticFile(`fonts/${w}.woff2`)})`, {weight:String(w)}).load().then((f) => (document.fonts as any).add(f)))).then(() => continueRender(h)); };
+export const useF = useCurrentFrame;
+export const out = Easing.bezier(0.16, 1, 0.3, 1); export const io = Easing.bezier(0.7, 0, 0.2, 1); export const inn = Easing.bezier(0.7, 0, 0.95, 0.4); export const lin = Easing.linear;
 export const tw = (f:number, a:number, d:number, x = 0, y = 1, e = out) => interpolate(f, [a, a + d], [x, y], {extrapolateLeft:'clamp', extrapolateRight:'clamp', easing:e});
-export const pop = (f:number, a:number, damping = 14) => spring({frame:f - a, fps:FPS, config:{damping, stiffness:150}});
+/** Camera track: eases through [frame, value] keys. */
+export const keys = (f:number, k:[number, number][], e = io) => { if (f <= k[0][0]) return k[0][1]; for (let i = 1; i < k.length; i++) if (f <= k[i][0]) return interpolate(f, [k[i-1][0], k[i][0]], [k[i-1][1], k[i][1]], {easing:e}); return k[k.length-1][1]; };
+export const pop = (f:number, a:number, damping = 13) => spring({frame:f - a, fps:FPS, config:{damping, stiffness:170}});
+export const beat = (f:number) => { const b = 60/115.05; const p = (((f/FPS - 0.505) % b) + b) % b / b; return Math.exp(-p*4.5); };
+const ch = (h:string) => [1,3,5].map((i) => parseInt(h.slice(i,i+2),16));
+export const rgba = (h:string, a:number) => `rgba(${ch(h).join(',')},${a})`;
+export const mix = (a:string, b:string, t:number) => '#' + ch(a).map((v, i) => Math.round(v*(1-t) + ch(b)[i]*t).toString(16).padStart(2,'0')).join('');
+export const abs = (s:React.CSSProperties):React.CSSProperties => ({position:'absolute', ...s});
 export const Fill = AbsoluteFill;
-export const Center:React.FC<{children:React.ReactNode; style?:React.CSSProperties}> = ({children, style}) =>
-  <AbsoluteFill style={{alignItems:'center', justifyContent:'center', ...style}}>{children}</AbsoluteFill>;
+export const Mid:React.FC<{children:React.ReactNode; style?:React.CSSProperties}> = ({children, style}) => <AbsoluteFill style={{alignItems:'center', justifyContent:'center', ...style}}>{children}</AbsoluteFill>;
 
-const hexA = (h:string, a:number) => `rgba(${parseInt(h.slice(1,3),16)},${parseInt(h.slice(3,5),16)},${parseInt(h.slice(5,7),16)},${a})`;
-export const rgba = hexA;
-const mixHex = (a:string, b:string, t:number) => '#' + [1,3,5].map((i) => Math.round(parseInt(a.slice(i,i+2),16)*(1-t) + parseInt(b.slice(i,i+2),16)*t).toString(16).padStart(2,'0')).join('');
+/* ---------- light ---------- */
+export type Mode = 'lime' | 'warm' | 'cool' | 'white';
+const PAL:Record<Mode, string[]> = {lime:[C.lime, '#58B02C', C.green], warm:[C.yellow, C.rust, '#4B7A1C'], cool:[C.lime, C.teal, '#1D5A46'], white:[C.lime, C.soft, C.sage]};
+/** One light that never stops travelling along the floor and swells on every beat. */
+export const Ground:React.FC<{segs:[number, Mode][]}> = ({segs}) => {
+  const f = useF(); let i = 0; while (i + 1 < segs.length && f >= segs[i+1][0]) i++;
+  const m = segs[i][1], prev = segs[Math.max(0, i-1)][1]; const t = m === 'white' || prev === 'white' ? 1 : tw(f, segs[i][0], 16);
+  const p = PAL[m].map((c, j) => mix(PAL[prev === 'white' ? m : prev][j], c, t)); const b = beat(f); const w = m === 'white';
+  const g = (x:number, y:number, rx:number, ry:number, c:string, a:number) => `radial-gradient(${rx}px ${ry}px at ${x}px ${y}px, ${rgba(c,a)} 0%, ${rgba(c,a*.8)} 22%, ${rgba(c,a*.42)} 48%, ${rgba(c,a*.12)} 76%, ${rgba(c,0)} 100%)`;
+  const x = 960 + Math.sin(f/27)*800 + Math.sin(f/11)*70, x2 = 960 + Math.sin(f/33 + 2.4)*860;
+  return <AbsoluteFill style={{backgroundColor:w ? C.cream : C.canvas, backgroundImage:[g(x, 1170, 620, 400 + 70*b + Math.sin(f/19)*70, p[0], w ? 1 : .85), g(x2, 1190, 860, 520 + 60*b, p[1], w ? .9 : .85), g(960, 1240, 1700, 560 + 40*b, p[2], w ? 1 : .8)].join(',')}} />;
+};
 
-/** One word: rises, sharpens, and settles from a lime tint into its final colour (the template's reveal). */
-export const W:React.FC<{at:number; children:React.ReactNode; color?:string; from?:string; dy?:number; style?:React.CSSProperties; d?:number}> = ({at:a, children, color = C.text, from = C.green, dy = 34, style, d = 16}) => {
-  const f = useCurrentFrame(); const p = tw(f, a, d); const c = tw(f, a + 2, d + 8, 0, 1, io);
-  return <span style={{display:'inline-block', opacity:p, transform:`translateY(${(1-p)*dy}px)`, filter:p < 0.98 ? `blur(${(1-p)*10}px)` : undefined, color:mixHex(from, color, c), ...style}}>{children}</span>;
+/* ---------- shots: every cut happens mid-movement ---------- */
+type Move = 'cut' | 'slam' | 'shrink' | 'dive' | 'panL' | 'panR' | 'panU' | 'flyL' | 'none';
+const OV = 8;
+export const Shot:React.FC<{a:number; b:number; i?:Move; o?:Move; drift?:number; children:React.ReactNode}> = ({a, b, i = 'slam', o = 'shrink', drift = .07, children}) => {
+  const f = useF(); const pi = i.startsWith('pan'), po = o.startsWith('pan');
+  if (f < a - (pi ? OV : 0) || f >= b + (po ? OV : 0)) return null;
+  let x = 0, y = 0, s = 1 + drift*(.5 - (f - a)/Math.max(30, b - a)), bx = 0, by = 0, op = 1;
+  const v = (p:number) => Math.sin(Math.PI*p);
+  if (i === 'slam') { const p = tw(f, a, 17); s *= 1 + 1.9*(1-p); bx = by = Math.max(0, (.5-p))*26; }
+  if (i === 'dive') { const p = tw(f, a, 14); s *= .3 + .7*p; bx = by = (1-p)*8; op *= tw(f, a, 4, .3, 1); }
+  if (i === 'cut') s *= 1 + .1*(1 - tw(f, a, 20));
+  if (i === 'flyL') { const p = tw(f, a, 14); x += (1-p)*1700; bx = (1-p)*46; }
+  if (pi) { const p = tw(f, a - OV, OV*2, 0, 1, io); if (i === 'panL') x += (1-p)*1920; if (i === 'panR') x -= (1-p)*1920; if (i === 'panU') y += (1-p)*1080; if (i === 'panU') by = v(p)*34; else bx = v(p)*48; }
+  if (o === 'shrink') { const p = tw(f, b - 8, 8, 0, 1, inn); s *= Math.pow(.05, p); bx = by = Math.max(by, p*9); op *= 1 - tw(f, b - 2, 2, 0, .6, lin); }
+  if (o === 'dive') { const p = tw(f, b - 9, 9, 0, 1, inn); s *= Math.pow(9, p); bx = by = Math.max(by, p*22); op *= 1 - tw(f, b - 4, 4, 0, 1, lin); }
+  if (o === 'flyL') { const p = tw(f, b - 9, 9, 0, 1, inn); x -= p*1800; bx = Math.max(bx, p*50); }
+  if (po && f >= b - OV) { const p = tw(f, b - OV, OV*2, 0, 1, io); if (o === 'panL') x -= p*1920; if (o === 'panR') x += p*1920; if (o === 'panU') y -= p*1080; if (o === 'panU') by = v(p)*34; else bx = v(p)*48; }
+  const id = `b${a}`; const bl = bx > .6 || by > .6;
+  return <AbsoluteFill>{bl && <svg width="0" height="0" style={{position:'absolute'}}><filter id={id} x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation={`${bx.toFixed(1)} ${by.toFixed(1)}`} /></filter></svg>}
+    <AbsoluteFill style={{opacity:op, transform:`translate(${x}px,${y}px) scale(${s})`, filter:bl ? `url(#${id})` : undefined}}>{children}</AbsoluteFill></AbsoluteFill>;
 };
-/** Words that appear exactly as they are spoken, or staggered from a frame. */
-export const Line:React.FC<{t:string; at:number; gap?:number; size:number; color?:string; from?:string; weight?:number; hi?:Record<number,string>; style?:React.CSSProperties}> = ({t, at:a, gap = 3, size, color, from, weight = 800, hi = {}, style}) =>
-  <div style={{display:'flex', flexWrap:'wrap', justifyContent:'center', columnGap:size*0.24, fontSize:size, fontWeight:weight, letterSpacing:-size*0.028, lineHeight:1.08, ...style}}>
-    {t.split(' ').map((w, i) => <W key={i} at={a + i*gap} color={hi[i] ?? color} from={from}>{w}</W>)}
-  </div>;
-/** Visible between two frames, easing out before the end. */
-export const Show:React.FC<{from?:number; to?:number; children:React.ReactNode; zoom?:number}> = ({from = -99, to = 1e6, children, zoom = 0.12}) => {
-  const f = useCurrentFrame(); if (f < from || f > to) return null;
-  const x = tw(f, to - 9, 9, 0, 1, Easing.bezier(0.7, 0, 0.84, 0));
-  return <AbsoluteFill style={{opacity:1 - x, transform:`scale(${1 + x*zoom})`}}>{children}</AbsoluteFill>;
-};
-export const Eyebrow:React.FC<{at:number; children:React.ReactNode; dark?:boolean; style?:React.CSSProperties}> = ({at:a, children, dark, style}) => {
-  const f = useCurrentFrame(); const p = tw(f, a, 14);
-  return <div style={{opacity:p, transform:`translateY(${(1-p)*12}px)`, fontSize:26, fontWeight:700, letterSpacing:2.2, textTransform:'uppercase', color:dark ? C.lime : C.green, ...style}}>{children}</div>;
-};
-export const Wordmark:React.FC<{size:number; color?:string; dot?:string}> = ({size, color = C.text, dot = C.lime}) =>
-  <span style={{fontSize:size, fontWeight:800, letterSpacing:-size*0.045, color, lineHeight:1}}>tessera<span style={{color:dot}}>.</span></span>;
 
-/** Dark or cream ground with the template's soft light rising from the bottom edge, in lime and green. */
-export const Ground:React.FC<{dark:boolean; seed?:number; power?:number}> = ({dark, seed = 0, power = 1}) => {
-  const f = useCurrentFrame() + seed*140; const s = (p:number, a:number) => Math.sin(f/p + seed)*a;
-  const g = (x:number, y:number, w:number, h:number, c:string, a:number) => `radial-gradient(${w}px ${h}px at ${x}px ${y}px, ${hexA(c,a*power)} 0%, ${hexA(c,a*0.62*power)} 28%, ${hexA(c,a*0.22*power)} 58%, ${hexA(c,0)} 100%)`;
-  const bg = dark
-    ? [g(560 + s(46,260), 1130 + s(31,40), 820, 420, C.lime, .62), g(1350 + s(58,-300), 1150 + s(40,50), 980, 560, '#4FA32A', .72), g(960 + s(70,420), 1190, 1500, 760, C.green, .62)]
-    : [g(520 + s(50,280), 1140 + s(33,40), 900, 430, C.lime, .95), g(1400 + s(60,-300), 1160 + s(42,50), 900, 500, C.soft, .85), g(960, 1250, 1700, 700, C.sage, 1)];
-  return <AbsoluteFill style={{backgroundColor:dark ? C.canvas : C.cream, backgroundImage:bg.join(',')}} />;
-};
-/** Concentric rounded rings that breathe around a pill (template's "10x faster" moment). */
-export const Rings:React.FC<{at:number; w:number; h:number; dark?:boolean; n?:number; children:React.ReactNode}> = ({at:a, w, h, dark, n = 4, children}) => {
-  const f = useCurrentFrame();
-  return <div style={{position:'relative', width:w, height:h}}>
-    {Array.from({length:n}).map((_, i) => { const k = n - i; const p = pop(f, a + k*3, 13); const gr = k*62 + Math.sin((f - k*7)/13)*7;
-      return <div key={i} style={{position:'absolute', left:-gr, top:-gr, right:-gr, bottom:-gr, borderRadius:2000, background:hexA(dark ? C.bright : C.soft, dark ? .16 - k*.025 : .62 - k*.12), opacity:Math.min(1,p), transform:`scale(${.6 + .4*p})`}} />;})}
-    <div style={{position:'absolute', inset:0, borderRadius:2000, background:dark ? C.panel : `linear-gradient(180deg, ${C.lime}, #E8FBC9)`, display:'flex', alignItems:'center', justifyContent:'center', transform:`scale(${pop(f, a)})`}}>{children}</div>
-  </div>;
-};
-/** Panel with a bright rim that travels along the edge. */
-export const Rim:React.FC<{w:number; h:number; children:React.ReactNode; r?:number; hot?:number; style?:React.CSSProperties}> = ({w, h, children, r = 34, hot = 1, style}) => {
-  const f = useCurrentFrame(); const a = 200 + f*1.1;
-  return <div style={{position:'relative', width:w, height:h, borderRadius:r, padding:3, boxSizing:'border-box', background:`conic-gradient(from ${a}deg, ${hexA(C.lime,hot)}, ${hexA(C.green,.35)} 25%, ${hexA(C.bright,.12)} 45%, ${hexA(C.lime,hot*.9)} 60%, ${hexA(C.green,.3)} 80%, ${hexA(C.lime,hot)})`, boxShadow:`0 0 ${90*hot}px ${hexA('#4FA32A',.32*hot)}, 0 -10px 60px ${hexA(C.lime,.10*hot)}`, ...style}}>
-    <div style={{width:'100%', height:'100%', borderRadius:r - 3, background:C.surface, boxSizing:'border-box', overflow:'hidden', position:'relative'}}>{children}</div>
-  </div>;
-};
-/** Thick 3D coin built from stacked discs. */
-export const Coin:React.FC<{x:number; y:number; size:number; ry:number; rx?:number; label:string; o?:number}> = ({x, y, size, ry, rx = 12, label, o = 1}) => {
-  const n = 9, th = size*.13; const face = (z:number, flip = false) => <div style={{position:'absolute', inset:0, borderRadius:'50%', transform:`translateZ(${z}px) ${flip ? 'rotateY(180deg)' : ''}`, backfaceVisibility:'hidden', background:`radial-gradient(circle at 34% 26%, #F1FFDD, ${C.lime} 45%, ${C.soft})`, border:`${size*.045}px solid ${C.panel}`, boxSizing:'border-box', display:'flex', alignItems:'center', justifyContent:'center', fontWeight:800, fontSize:size*.42, letterSpacing:-size*.02, color:C.ink}}>{label}</div>;
-  return <div style={{position:'absolute', left:x - size/2, top:y - size/2, width:size, height:size, perspective:1400, opacity:o}}>
-    <div style={{position:'absolute', inset:0, transformStyle:'preserve-3d', transform:`rotateX(${rx}deg) rotateY(${ry}deg)`}}>
-      {Array.from({length:n}).map((_, i) => <div key={i} style={{position:'absolute', inset:0, borderRadius:'50%', background:i % 2 ? '#7FB83E' : '#6AA22F', transform:`translateZ(${-th/2 + th*i/(n-1)}px)`}} />)}
-      {face(th/2 + .6)}{face(-th/2 - .6, true)}
-    </div></div>;
-};
-export const Check:React.FC<{at:number; kind:'yes'|'no'|'wait'; size?:number; dark?:boolean}> = ({at:a, kind, size = 54, dark}) => {
-  const f = useCurrentFrame(); const p = tw(f, a + 3, 12); const s = pop(f, a, 12);
-  const col = kind === 'yes' ? (dark ? C.lime : C.green) : kind === 'no' ? (dark ? C.dangerD : C.danger) : C.warn;
-  const d = kind === 'yes' ? 'M14 28 L24 38 L41 18' : kind === 'no' ? 'M17 17 L37 37 M37 17 L17 37' : 'M27 15 L27 28 L36 33';
-  return <svg width={size} height={size} viewBox="0 0 54 54" style={{transform:`scale(${s})`, flexShrink:0}}><circle cx="27" cy="27" r="25" fill={hexA(col, .16)} stroke={col} strokeWidth="2.5" /><path d={d} pathLength={1} stroke={col} strokeWidth="5" fill="none" strokeLinecap="round" strokeLinejoin="round" strokeDasharray="1" strokeDashoffset={1 - p} /></svg>;
-};
+/* ---------- type ---------- */
+const clip = (g:string):React.CSSProperties => ({backgroundImage:g, WebkitBackgroundClip:'text', backgroundClip:'text', color:'transparent', WebkitTextFillColor:'transparent'});
+export const INK = `linear-gradient(180deg, ${C.ink} 45%, ${C.green} 92%)`, LIGHT = `linear-gradient(180deg, #FFFFFF 38%, #E9FBD0 58%, ${C.lime} 76%, #6FBF38 96%)`,
+  LIME = `linear-gradient(100deg, #7CCB45 0%, ${C.lime} 45%, #F4FFE6 75%, ${C.lime} 100%)`, RED = `linear-gradient(100deg, #C6473F, ${C.dangerD} 60%, #FFD0C2)`, REDK = `linear-gradient(100deg, #7E2516, ${C.danger} 50%, #D2553D)`;
+const base = (size:number):React.CSSProperties => ({fontSize:size, fontWeight:800, letterSpacing:-size*.032, lineHeight:1.25, whiteSpace:'pre'});
+/** Letters switched on one by one, as if the light under them is passing by. */
+export const Lit:React.FC<{t:string; a:number; size:number; step?:number; g?:string}> = ({t, a, size, step = 2.4, g = LIGHT}) => { const f = useF();
+  return <div style={{...base(size), display:'flex'}}>{[...t].map((c, i) => { const p = tw(f, a + i*step, 9); return <span key={i} style={{...clip(g), opacity:p, transform:`translateX(${(1-p)*size*.12}px)`, filter:p < .95 ? `blur(${(1-p)*size*.03}px)` : undefined}}>{c}</span>; })}</div>; };
+/** Letters fall to the baseline at different heights. */
+export const Drop:React.FC<{t:string; a:number; size:number; g?:string}> = ({t, a, size, g = LIGHT}) => { const f = useF();
+  return <div style={{...base(size), display:'flex'}}>{[...t].map((c, i) => { const p = tw(f, a + i*.9, 13, 0, 1, Easing.out(Easing.back(1.5))); return <span key={i} style={{...clip(g), transform:`translateY(${(1-p)*size*.5*Math.min(1,(i+1)/4)}px)`, opacity:tw(f, a + i*.5, 3, .15, 1)}}>{c}</span>; })}</div>; };
+/** Sentence: words start far apart and soft, then close up and sharpen; they leave one at a time. */
+export const Sent:React.FC<{t:string; a:number|number[]; size:number; leave?:number; g?:string; hi?:Record<number,string>}> = ({t, a, size, leave, g = LIGHT, hi = {}}) => { const f = useF(); const w = t.split(' '); const t0 = Array.isArray(a) ? a[0] : a;
+  const open = 1 - tw(f, t0, 26);
+  return <div style={{...base(size), display:'flex', columnGap:size*(.26 + 1.1*open)}}>{w.map((c, i) => { const p = tw(f, Array.isArray(a) ? a[Math.min(i, a.length-1)] : a + i*3, 13); const x = leave === undefined ? 0 : tw(f, leave + i*2.2, 8, 0, 1, inn);
+    return <span key={i} style={{...clip(hi[i] ?? g), opacity:(.0 + p)*(1-x), transform:`translateX(${-x*size*1.4}px)`, filter:p < .97 ? `blur(${(1-p)*size*.16}px)` : undefined}}>{c}</span>; })}</div>; };
+/** Big sliding line with faint copies drifting the other way above and below. */
+export const Marquee:React.FC<{t:string; a:number; b:number; size:number; from?:number; to?:number; g?:string}> = ({t, a, b, size, from = 760, to = -260, g = LIGHT}) => { const f = useF(); const p = tw(f, a, b - a, 0, 1, Easing.bezier(.2,.7,.6,1)); const x = from + (to - from)*p; const rep = `${t} — ${t} — ${t}`;
+  return <Fill style={{overflow:'visible'}}>{[-1, 1].map((d) => <div key={d} style={abs({...base(size*.8), fontWeight:600, left:-900 - x*.7*d, top:540 + d*size*1.02 - size*.5, color:rgba(C.text,.085)})}>{rep}</div>)}
+    <div style={abs({left:x, top:540 - size*.63})}><Lit t={t} a={a} size={size} step={1.3} g={g} /></div></Fill>; };
+
+/* ---------- 3D ---------- */
+export type Cam = {x?:number; y?:number; z?:number; rx?:number; ry?:number; rz?:number};
+export const World:React.FC<{cam:Cam; children:React.ReactNode}> = ({cam:{x = 0, y = 0, z = 0, rx = 0, ry = 0, rz = 0}, children}) =>
+  <Fill style={{perspective:1500}}><div style={abs({left:960, top:540, transformStyle:'preserve-3d', transform:`translateZ(${z}px) rotateX(${rx}deg) rotateY(${ry}deg) rotateZ(${rz}deg) translate(${-x}px,${-y}px)`})}>{children}</div></Fill>;
+/** Panel with a two-colour travelling rim light, construction lines, and optional trailing copies. */
+export const Panel:React.FC<{x?:number; y?:number; z?:number; ry?:number; w:number; h:number; r?:number; echo?:number; hot?:number; lines?:boolean; light?:boolean; children:React.ReactNode}> = ({x = 0, y = 0, z = 0, ry = 0, w, h, r = 38, echo = 0, hot = 1, lines = true, light, children}) => { const f = useF(); const a = 190 + f*2.6;
+  return <div style={abs({left:x - w/2, top:y - h/2, width:w, height:h, transformStyle:'preserve-3d', transform:`translateZ(${z}px) rotateY(${ry}deg)`})}>
+    {lines && <>{[-34, -58].map((d) => <React.Fragment key={d}><i style={abs({left:-900, top:d, width:w + 1800, height:1.5, background:rgba(C.text,.13)})} /><i style={abs({left:d, top:-700, width:1.5, height:h + 1400, background:rgba(C.text,.13)})} /><i style={abs({left:w - d, top:-700, width:1.5, height:h + 1400, background:rgba(C.text,.13)})} /></React.Fragment>)}</>}
+    {echo > .01 && [4,3,2,1].map((k) => <div key={k} style={abs({inset:0, borderRadius:r, border:`3px solid ${rgba(k % 2 ? C.lime : C.yellow, .55 - k*.1)}`, background:rgba(C.surface,.55), transform:`translate3d(0,${-34*k*echo}px,${-85*k*echo}px)`, opacity:echo})} />)}
+    <div style={abs({inset:0, borderRadius:r, padding:4, background:`conic-gradient(from ${a}deg, ${C.lime}, ${rgba(C.green,.5)} 18%, ${rgba(C.text,.08)} 36%, ${C.yellow} 52%, ${rgba(C.rust,.6)} 66%, ${rgba(C.text,.08)} 82%, ${C.lime})`, boxShadow:`-44px -14px 110px ${rgba('#6FD032',.42*hot)}, 44px -10px 110px ${rgba(C.rust,.38*hot)}`})}>
+      <div style={{position:'relative', width:'100%', height:'100%', borderRadius:r - 4, overflow:'hidden', background:light ? C.cream : C.surface}}>{children}</div></div></div>; };
+export const Coin:React.FC<{x:number; y:number; size:number; ry:number; rx?:number; rz?:number; warm?:number}> = ({x, y, size, ry, rx = 12, rz = 0, warm = 0}) => { const n = 9, th = size*.15; const a = mix(C.lime, C.yellow, warm);
+  const face = (z:number, flip = false) => <div style={abs({inset:0, borderRadius:'50%', transform:`translateZ(${z}px) ${flip ? 'rotateY(180deg)' : ''}`, backfaceVisibility:'hidden', background:`radial-gradient(circle at 34% 26%, #FBFFF2, ${a} 48%, ${mix(C.soft, C.rust, warm*.5)})`, border:`${size*.04}px solid ${C.panel}`, boxSizing:'border-box', display:'flex', alignItems:'center', justifyContent:'center', fontWeight:800, fontSize:size*.5, color:C.ink})}>T</div>;
+  return <div style={abs({left:x - size/2, top:y - size/2, width:size, height:size, perspective:1200})}><div style={abs({inset:0, transformStyle:'preserve-3d', transform:`rotateZ(${rz}deg) rotateX(${rx}deg) rotateY(${ry}deg)`})}>
+    {Array.from({length:n}).map((_, i) => <div key={i} style={abs({inset:0, borderRadius:'50%', background:i % 2 ? mix('#8CC94A', C.rust, warm*.6) : mix('#679E2E', '#8A5230', warm*.6), transform:`translateZ(${-th/2 + th*i/(n-1)}px)`})} />)}{face(th/2 + .6)}{face(-th/2 - .6, true)}</div></div>; };
+/** Pill with rings thrown out one after another. */
+export const RingPill:React.FC<{a:number; count:number[]; w:number; h:number; children:React.ReactNode}> = ({a, count, w, h, children}) => { const f = useF();
+  return <div style={{position:'relative', width:w, height:h}}>{[...count].reverse().map((t, j) => { const k = count.length - j; const p = pop(f, t, 12); const g = k*74*p + beat(f)*10*k*.5; return f < t ? null : <div key={k} style={abs({inset:-g, borderRadius:2000, background:rgba(mix(C.soft, C.lime, k/6), Math.max(.16, .78 - k*.12)), boxShadow:`inset 0 0 40px ${rgba('#FFFFFF',.5)}`})} />; })}
+    <div style={abs({inset:0, borderRadius:2000, background:`linear-gradient(180deg, ${C.lime}, #F1FFDD)`, boxShadow:`0 14px 50px ${rgba('#6FBF38',.45)}`, display:'flex', alignItems:'center', justifyContent:'center', transform:`scale(${pop(f, a)})`})}>{children}</div></div>; };
+export const Wordmark:React.FC<{size:number}> = ({size}) => <span style={{fontSize:size, fontWeight:800, letterSpacing:-size*.045, color:C.text, lineHeight:1}}>tessera<span style={{color:C.lime}}>.</span></span>;
+export const Cursor:React.FC<{x:number; y:number; s?:number; r?:number}> = ({x, y, s = 1, r = 0}) => <svg width="150" height="150" viewBox="0 0 46 46" style={abs({left:x, top:y, transform:`rotate(${r}deg) scale(${s})`, transformOrigin:'20% 15%', overflow:'visible'})}>{[4,3,2,1].map((k) => <path key={k} d="M9 5 L37 21 L24 24.5 L17.5 37 Z" transform={`translate(${k*.8} ${k*1.1})`} fill={C.green} stroke={C.green} strokeWidth="4" strokeLinejoin="round" />)}<path d="M9 5 L37 21 L24 24.5 L17.5 37 Z" fill={C.lime} stroke={C.lime} strokeWidth="4" strokeLinejoin="round" /></svg>;

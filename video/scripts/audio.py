@@ -1,11 +1,13 @@
-# Extends the supplied song to 180 s on its bar lines and ducks it under the narration. Writes public/mix.wav
+# Extends the supplied song to the video length on its bar lines and ducks it under the narration. Writes public/mix.wav
 # Needs out/song.wav: ffmpeg -i <template.mp4> -vn -ar 44100 -ac 2 out/song.wav
 import numpy as np,json,subprocess,wave
 SR=44100; T=json.load(open('src/timeline.json')); D=T["total"]; N=int(SR*D)
 w=wave.open('out/song.wav'); src=np.frombuffer(w.readframes(-1),'<i2').reshape(-1,2)/32768
 bar=4*60/115.05; I,A,O=0.505,0.505+8*bar,0.505+16*bar   # intro, drop, breakdown/ending
-# (source start, bars, gain)
-P=[(I,4,1),(I,8,1),(A,8,.5),(I+4*bar,4,1),(A,8,.5),(A+4*bar,4,.5),(O,7,1),(I+4*bar,4,1),(A,8,.5),(O,4,1),(A,8,.5),(I,8,1),(A+4*bar,4,.5),(O,None,1)]
+# (source start, bars, gain): opening, first drop, a repeating middle, then the song's own ending
+P=[(I,8,1),(A,8,.5)]; mid=T["bars"]-16-7; cyc=[(O,4,1),(I+4*bar,4,1),(A,8,.5),(I,4,1),(I+4*bar,4,1),(A,8,.5)]; j=0
+while mid>0: a,n,g=cyc[j%6]; n=min(n,mid); P.append((a,n,g)); mid-=n; j+=1
+P.append((O,None,1))
 mus=np.zeros((N+SR,2)); X=int(.02*SR)
 def put(t,a,b,g,fi=True):
     i=round(t*SR); s=src[max(0,round(a*SR)-X):round(b*SR)+X].copy()*g; r=np.linspace(0,1,2*X)[:,None]
