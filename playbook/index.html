@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Claude Code video playbook</title>
+<meta name="claude:search" content="A free step-by-step playbook by @emuch4pf on making motion graphics videos with Claude Code and Remotion. Readers watch an example, copy the prompts and a starter skill, and follow seven steps from idea to posted video. Black and white ink-drawn look with clouds and a moon. Also known as a tutorial, guide or prompt pack.">
+<meta name="description" content="How I make motion videos with Claude Code and Remotion. Seven steps, with every prompt ready to copy.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Figtree:wght@400;600;700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#111);--ink:light-dark(#111,#f4f4f4);--soft:light-dark(#f0f0f0,#1e1e1e);--line:light-dark(#111,#f4f4f4);--mute:light-dark(#555,#b5b5b5);--hot:#ff6a55}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 Figtree,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(36px,5vw,72px) max(5vw,16px)}
+.in{max-width:1160px;margin:auto}
+h1,h2{font-family:"Dela Gothic One",Impact,sans-serif;font-weight:400;line-height:1.08;margin:0;text-wrap:balance}
+h1{font-size:clamp(32px,5vw,52px)}h2{font-size:clamp(25px,3.2vw,36px)}
+h3{font-size:18px;margin:0 0 4px}p{margin:12px 0;max-width:66ch}a{color:inherit;text-underline-offset:3px}
+img,video{display:block;max-width:100%}
+.hero{background:#111 url(banner.jpg) center top/max(1100px,100%) auto no-repeat;color:#fff;padding-top:clamp(210px,27vw,390px)}
+.top{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:clamp(24px,4vw,56px);align-items:center}
+.hero .band{padding-top:30px;background:#111}
+.by{display:flex;gap:12px;align-items:center;margin:0 0 18px}.by img{width:52px;height:52px;border-radius:50%;border:2px solid #fff}
+figure{margin:0}video{width:100%;aspect-ratio:16/9;border:2px solid #fff;border-radius:10px;background:#000}
+figcaption{font-size:14px;color:#ccc;margin-top:10px}
+.btn,button{font:700 16px Figtree,system-ui,sans-serif;min-height:44px;padding:10px 18px;border-radius:8px;border:0;background:var(--hot);color:#111;cursor:pointer;text-decoration:none;display:inline-block}
+:focus-visible{outline:3px solid var(--hot);outline-offset:3px}
+nav{background:var(--bg);border-bottom:2px solid var(--line);display:flex;gap:22px;overflow-x:auto;padding:0 max(5vw,16px)}
+nav a{flex:none;padding:14px 0;font-weight:600;text-decoration:none}
+@media(min-width:900px){nav{position:sticky;top:0;z-index:2}}
+.step{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(18px,4vw,56px);border-top:2px solid var(--line);padding:clamp(28px,4vw,52px) 0}
+.step:first-child{border:0;padding-top:0}.step>div:first-child>b{display:block;margin-bottom:8px;color:var(--mute)}
+.pr{background:var(--soft);border-radius:10px;overflow:hidden;margin-bottom:16px;align-self:start}
+.pr header{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 10px 10px 18px;font-weight:700}
+.pr button{background:var(--ink);color:var(--bg);flex:none}
+pre{margin:0;padding:4px 18px 18px;font:15px/1.55 ui-monospace,Menlo,Consolas,monospace;white-space:pre-wrap;overflow-wrap:anywhere}
+.kit pre{max-height:430px;overflow:auto}
+ul,ol{padding-left:1.2em;margin:12px 0}li{margin:7px 0}
+.dark{background:#111;color:#fff}.dark a{color:#fff}
+.four{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:26px 36px;margin-top:26px}.four p{margin:0}
+.three{grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr))}
+.hot{background:var(--hot);color:#111}
+.end{display:flex;gap:28px;align-items:center;flex-wrap:wrap}.end>div{flex:1 1 320px}.end img{width:120px;border-radius:50%;border:3px solid #fff}
+small{font-size:14px;color:#bbb}
+@media(max-width:760px){.top,.step{grid-template-columns:minmax(0,1fr)}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style></head><body>
+<header class="hero"><div class="band"><div class="in top">
+<div><p class="by"><img src="avatar.jpg" alt=""><span>A free playbook by <a href="https://x.com/emuch4pf"><b>@emuch4pf</b></a></span></p>
+<h1>Make motion videos with Claude Code</h1>
+<p>You describe the video, Claude writes it as code, and it comes out as an MP4. No editing app. These are the seven steps, with prompts you can copy.</p>
+<a class="btn" href="#kit">Get the starter kit</a></div>
+<figure><video id="demo" controls playsinline preload="metadata" poster="poster.jpg" src="example.mp4"></video>
+<figcaption>27 seconds, made with Claude Code and Remotion, music included. I'm a Tessera ambassador. Not financial advice.</figcaption></figure>
+</div></div></header>
+<nav aria-label="Sections"><a href="#need">What you need</a><a href="#kit">Starter kit</a><a href="#steps">The steps</a><a href="#fix">Fixes</a><a href="#paid">Getting paid</a></nav>
+<main>
+<section class="band" id="need"><div class="in"><h2>What you need</h2><div class="four">
+<div><h3>Claude Code</h3><p>It writes and fixes the video. You need a Claude plan that includes it, or API access.</p></div>
+<div><h3>Remotion</h3><p>It turns code into video. Claude can install it. Free for individuals; <a href="https://www.remotion.dev/docs/license">larger companies need a licence</a>.</p></div>
+<div><h3>Your phone</h3><p>Voice notes are enough. Record somewhere quiet, close to the mic.</p></div>
+<div><h3>One reference</h3><p>A video whose pace and feel you like. You'll learn from it, not copy it.</p></div>
+</div></div></section>
+
+<section class="band hot" id="kit"><div class="in step" style="border:0;padding:0"><div><h2>Install the starter kit first</h2>
+<p>This is a skill: a set of rules Claude reads whenever you ask for a video. It saves you explaining the basics every time.</p>
+<ol><li>Open Claude Code in an empty folder.</li><li>Copy the whole box and paste it in.</li><li>When Claude says it's saved, start a new session and go to step 1.</li></ol></div>
+<div class="pr kit" style="color:var(--ink);margin:0"><header>Starter kit<button>Copy</button></header><pre tabindex="0">Create the file .claude/skills/motion-video/SKILL.md with exactly the content below, then tell me when it's saved.
+
+---
+name: motion-video
+description: Make motion graphics videos in code with Remotion and render them to MP4. Use for promos, explainers, social clips, animated text and product videos.
+---
+
+# Motion video
+
+## Before building
+- Ask only for what is missing: length, format, brand, script, voice, music.
+- Defaults: 1920x1080 at 30 fps. Vertical is 1080x1920.
+- Write a beat sheet first: time, what is on screen, how it moves, how it changes to the next beat. Wait for my OK.
+- One idea per beat. Most beats last 0.8 to 3 seconds.
+
+## Setup
+- Use Remotion with React and TypeScript.
+- Every movement must depend on the current frame. No CSS animations, no Math.random, no Date.now.
+- Keep scene times and brand colours at the top of the file.
+
+## Motion
+- Enter with cubic-bezier(0.16, 1, 0.3, 1). Leave with cubic-bezier(0.7, 0, 0.84, 0).
+- Never use linear movement for text or objects.
+- Normal moves take 12 to 18 frames. Big moments take 24 to 45.
+- Stagger related items by 2 to 5 frames.
+- One main movement at a time.
+- Hold text for at least (words / 3) seconds, never under 1.2 seconds.
+- Keep text away from the edges. On vertical, avoid the top 14% and bottom 20%.
+
+## Brand and facts
+- Only use real logos I supply. Never draw or invent one.
+- Never make up numbers, quotes or claims. Ask me.
+
+## Sound
+- My voice comes first. Music sits low underneath.
+- Land big movements on the beat or on the spoken word.
+- Only use music I have the rights to, or original music.
+
+## Check before showing me
+- Render still frames across the whole video and look at them.
+- Check for cut-off text, blank frames, overlaps and wrong colours. Fix them.
+- Then render the MP4 and tell me its length, size and location.</pre></div></div></section>
+
+<section class="band" id="steps"><div class="in" id="list"></div></section>
+
+<section class="band dark" id="fix"><div class="in"><h2>Mistakes I made, so you can skip them</h2><div class="four three">
+<div><h3>Too much text on screen</h3><p>If your voice says it, the screen doesn't need the whole sentence. Show the key word, logo or picture.</p></div>
+<div><h3>Lips out of sync</h3><p>On one interview edit, the picture ran about 0.23 seconds behind the sound. Check the mouth on a hard letter like B or P.</p></div>
+<div><h3>Cutting every pause</h3><p>Removing every "um" and breath made it obvious. Keep some. It should still sound like a person.</p></div>
+<div><h3>Not checking the script</h3><p>Two lines I recorded weren't accurate, so they came out. Check every claim before you animate it.</p></div>
+<div><h3>Over-cleaning my face</h3><p>I tried smoothing my skin and it was too much. Leave yourself as you are.</p></div>
+<div><h3>Expecting version one to be it</h3><p>I rebuilt my Tessera explainer from its first version. The feedback is where the video gets good.</p></div>
+</div></div></section>
+
+<section class="band" id="paid"><div class="in step" style="border:0;padding:0"><div><h2>Turn it into paid work</h2>
+<p>Nobody hires a promise. Pick a product you already use, make a short video for it, and post it.</p>
+<ul><li><b>Show the work.</b> Post the video, then a breakdown of how you made it.</li>
+<li><b>Offer one clear thing.</b> For example, one 30-second launch video with two rounds of changes.</li>
+<li><b>Agree on it in writing.</b> Length, deadline, price, number of changes, and who owns the files.</li>
+<li><b>Be open.</b> Say when a post is paid, or when you're an ambassador.</li></ul></div>
+<div class="pr"><header>Message to a brand<button>Copy</button></header><pre>Hi [name], I use [product] and made this short video about [feature]: [link]
+
+I make motion videos like this for launches and new features. If it's useful, I can make one for [upcoming launch or feature].
+
+Would you like me to send two ideas?</pre></div></div></section>
+</main>
+<footer class="band dark"><div class="in end"><img src="avatar.jpg" alt="Drawing of a monkey in a black top, E-much's profile picture"><div><h2>Made something with this?</h2><p>Post it and tag me. I want to see it.</p><p><a class="btn" style="color:#111" href="https://x.com/emuch4pf">Follow @emuch4pf on X</a></p><small>Independent guide. Not affiliated with Anthropic or Remotion.</small></div></div></footer>
+<script>{
+const S=[
+["Pick one idea","One video, one message. If you can't say it in a sentence, the video will feel confused. Decide what the viewer should know or do at the end.",
+ "Find the idea",`I want to make a [30]-second video about [topic] for [who it's for].
+
+Give me 5 angles. For each one, write the opening line, the one thing the viewer will remember, and the last shot. Tell me which one you'd pick and why.`],
+["Study a reference","Save a video you like and give Claude the file. Ask for its rhythm and structure, then use those with your own words, brand and visuals.",
+ "Break down a reference",`Study the video at [file path]. Take frames across the whole thing and look at them.
+
+Tell me: how long each shot lasts, how text enters and leaves, how scenes change, what the camera does, and where the music hits.
+
+Turn that into style rules I can reuse. Don't copy its footage, logos, words or music.`],
+["Write it, then say it","Write how you talk. For my Tessera explainer I recorded six voice notes and kept the ums, because that's how I speak. No voice? Use text and music, like the example at the top.",
+ "Write in my voice",`Here is me talking about [topic] in my own words: [paste a rough voice note transcript]
+
+Turn it into a [30]-second script. Keep my words and the way I speak. Short sentences. List every factual claim separately so I can check it.`],
+["Gather the brand","Put the real logo, colours, font and screenshots in one folder. This is what makes a video look like it belongs to the product.",
+ "Set up the brand",`Everything for this brand is in [folder]. Look at each file, then make a short brand file with the colours, fonts, logos and when to use each.
+
+Use only these files. If something is missing, ask me for it.`],
+["Plan the beats, then build","Approve the plan before anything is rendered. Changing a line in a plan is quick. Rebuilding a scene isn't.",
+ "Plan and build",`Use the motion-video skill. Make a [30]-second, 1920x1080 video from this script: [paste script]
+
+Style rules: [paste from step 2]
+Brand folder: [folder]
+Voice: [file, or "none"]
+
+First show me the beat sheet as a table and wait. After I approve it, build it in Remotion, check still frames, fix what's wrong, and render the MP4.`],
+["Give feedback that works","\"Make it better\" gets you nowhere. Say the time, what's wrong and what you want. Send several notes together, and say what to keep.",
+ "Feedback round",`Notes on this version:
+
+0:04 The text leaves before I can read it. Hold it longer.
+0:11 Too much text. Show only [word] and the logo.
+0:18 This change feels slow. Make it land on the beat.
+
+Keep the opening and the ending exactly as they are. Fix these, check the frames around each one, and render again.`],
+["Export and post","Watch it once on your phone with sound and once without. Then post it with a first line that makes sense even if nobody plays the video.",
+ "Export and caption",`Export the final video for X at 1920x1080, H.264 with AAC sound. Also make a 1080x1920 version with the layout rearranged for vertical, not just cropped.
+
+Then write 3 post captions in my voice. Start each with what the video shows. No hashtags, no hype.`]];
+document.getElementById('list').innerHTML=S.map((s,i)=>`<article class="step"><div><b>Step ${i+1}</b><h2>${s[0]}</h2><p>${s[1]}</p></div><div class="pr"><header>${s[2]}<button>Copy</button></header><pre>${s[3]}</pre></div></article>`).join('');
+document.addEventListener('click',async e=>{const b=e.target.closest('.pr button');if(!b)return;const p=b.closest('.pr').querySelector('pre');
+try{await navigator.clipboard.writeText(p.textContent);b.textContent='Copied'}catch{const r=document.createRange();r.selectNodeContents(p);const g=getSelection();g.removeAllRanges();g.addRange(r);b.textContent='Selected'}
+setTimeout(()=>b.textContent='Copy',1800)});
+}</script></body></html>
