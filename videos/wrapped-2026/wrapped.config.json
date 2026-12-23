@@ -1,0 +1,244 @@
+{
+ "name": "乇-MUCH福",
+ "handle": "@emuch4pf",
+ "year": "2026",
+ "avatar": "me.jpg",
+ "tagline": "One year of showing up on the timeline",
+ "stats": [
+  {
+   "id": "posts",
+   "value": 20316,
+   "suffix": "",
+   "label": "posts all time",
+   "note": "X profile, 23 Dec 2026"
+  },
+  {
+   "id": "followers",
+   "value": 560,
+   "suffix": "",
+   "label": "followers",
+   "note": "X profile, 23 Dec 2026"
+  },
+  {
+   "id": "impressions",
+   "value": 99168,
+   "suffix": "+",
+   "label": "views on my 2026 photo and video posts",
+   "note": "845 photo and video posts counted, 29 Jan to 23 Dec 2026"
+  },
+  {
+   "id": "rally_campaigns",
+   "value": null,
+   "suffix": "",
+   "label": "Rally campaigns",
+   "standIn": {
+    "value": 4032,
+    "suffix": "",
+    "label": "likes on those posts"
+   }
+  },
+  {
+   "id": "creator_tier",
+   "value": null,
+   "suffix": "",
+   "label": "creator tier",
+   "standIn": {
+    "value": 1373,
+    "suffix": "",
+    "label": "replies on those posts"
+   }
+  },
+  {
+   "id": "streak",
+   "value": null,
+   "suffix": " days",
+   "label": "Rally streak",
+   "standIn": {
+    "value": 67,
+    "suffix": "",
+    "label": "of them tag @Tessera_PE"
+   }
+  }
+ ],
+ "projectsTitle": "Projects I wrote about",
+ "projects": [
+  {
+   "name": "GenLayer",
+   "logo": "logos/genlayer.svg"
+  },
+  {
+   "name": "OnePump",
+   "logo": "logos/onepump.jpg"
+  },
+  {
+   "name": "2Factor",
+   "logo": null
+  },
+  {
+   "name": "LayerZero",
+   "logo": "logos/layerzero.jpg"
+  },
+  {
+   "name": "Tessera",
+   "logo": "logos/tessera.svg"
+  }
+ ],
+ "postsTitle": "My best posts",
+ "posts": [
+  {
+   "url": "https://x.com/emuch4pf/status/2020282378527338857",
+   "date": "Feb 07",
+   "text": "➥ Pendle’s Cross-Chain PT Powered by LayerZero.\n\nPendle is a DeFi protocol that splits yield-bearing assets into tradable components, \n\nbut until recently, those assets were trapped on single chains.\n\nLayerZero's approach to this?",
+   "image": "posts/pendle.jpg",
+   "screenshot": null,
+   "replies": 12,
+   "reposts": 5,
+   "likes": 24,
+   "views": 943
+  },
+  {
+   "url": "https://x.com/emuch4pf/status/2050860574624403942",
+   "date": "May 03",
+   "text": "➥ Project Spotlight: Alpha Leaks - Week 18/2026\n\n► Hero Project: @GoDark\n► @stable_VAULT  \n► @Dehta_ai  \n► @sproutfi_xyz\n► @mynebrowser  \n► @Neronaxyz  \n► @DlicomApp  \n► @cineflicksOTT  \n► @airbillspay",
+   "image": "posts/spotlight.jpg",
+   "screenshot": null,
+   "replies": 12,
+   "reposts": 5,
+   "likes": 42,
+   "views": 2028
+  },
+  {
+   "url": "https://x.com/emuch4pf/status/2100131028274712694",
+   "date": "Sep 16",
+   "text": "i know you know SpaceX had the biggest IPO in history, \n\nbut you probably don't know that months before it, retail was already trading exposure to it on-chain, with a $1 minimum.\n\n••••",
+   "image": "posts/spacex.jpg",
+   "screenshot": null,
+   "replies": 25,
+   "reposts": 9,
+   "likes": 42,
+   "views": 901
+  },
+  {
+   "url": "https://x.com/emuch4pf/status/2124387897533198830",
+   "date": "Nov 22",
+   "text": "gm gm, guys\n\ni spent some time on @Tessera_PE web app and walked through the whole thing.\n\nwhat i love about this app is the ui and how fast txns settle onchain.\n\nfyi, tessera gives exposure to private companies like SpaceX, OpenAI and Kalshi, starting from ju",
+   "image": "posts/walkthrough.jpg",
+   "screenshot": null,
+   "replies": 12,
+   "reposts": 10,
+   "likes": 35,
+   "views": 677
+  },
+  {
+   "url": "https://x.com/emuch4pf/status/2130574146996260911",
+   "date": "Dec 09",
+   "text": "i rebuilt tessera desk and now it’s “t-watch”\n\nyou probably would need it to track the T-Tokens on Solana.\n\nso just paste any wallet, see what it holds and what it's worth.\n\nthat’s not all, check here.\n\nhttps://t-watchsol.netlify.app\n\nit's free, it's not a tra",
+   "image": "posts/t-watch.jpg",
+   "screenshot": null,
+   "replies": 10,
+   "reposts": 7,
+   "likes": 21,
+   "views": 826
+  },
+  {
+   "url": "https://x.com/emuch4pf/status/2100495091899003125",
+   "date": "Sep 17",
+   "text": "gm, if you are a builder or knows one.\n\nicymi, tessera is now part of solana’s STOCKLANA hackathon as a sponsored track.\n\nso, if you’re shipping anything this week, tessera is giving $6k for a product or usecase on t-kalshi and t-openai.\n\nand it's the biggest ",
+   "image": "posts/stocklana.jpg",
+   "screenshot": null,
+   "replies": 50,
+   "reposts": 6,
+   "likes": 56,
+   "views": 1440
+  },
+  {
+   "url": "https://x.com/emuch4pf/status/2097785039849165303",
+   "date": "Sep 09",
+   "text": "so I built a tool, an unofficial secondary desk for @Tessera_PE's t-tokens — tessera desk.\n\nthe part I keep open: a hypothetical exit calculator. size in, 20 bps fee, net vs entry. not a redemption quote. pool ≠ nav.\n\nI’ll keep it current as new series/mints g",
+   "image": "posts/desk.jpg",
+   "screenshot": null,
+   "replies": 57,
+   "reposts": 7,
+   "likes": 63,
+   "views": 2289
+  },
+  {
+   "url": "https://x.com/emuch4pf/status/2135338030189748556",
+   "date": "Dec 22",
+   "text": "there are two types of people in this market.\n\nthe ones who hear about a company while it's still being built, and the ones who hear about it when it's already on the news.\n\nmost of us have always been in the second group. \n\nand that’s because we didn’t have t",
+   "image": "posts/explainer.jpg",
+   "screenshot": null,
+   "replies": 7,
+   "reposts": 9,
+   "likes": 23,
+   "views": 750
+  }
+ ],
+ "thanks": [
+  "Thank you for reading,",
+  "replying and reposting"
+ ],
+ "people": [
+  "people/00.jpg",
+  "people/01.jpg",
+  "people/02.jpg",
+  "people/03.jpg",
+  "people/04.jpg",
+  "people/05.jpg",
+  "people/06.jpg",
+  "people/07.jpg",
+  "people/08.jpg",
+  "people/09.jpg",
+  "people/10.jpg",
+  "people/11.jpg",
+  "people/12.jpg",
+  "people/13.jpg",
+  "people/14.jpg",
+  "people/15.jpg",
+  "people/16.jpg",
+  "people/17.jpg",
+  "people/18.jpg",
+  "people/19.jpg",
+  "people/20.jpg",
+  "people/21.jpg",
+  "people/22.jpg",
+  "people/23.jpg",
+  "people/24.jpg",
+  "people/25.jpg",
+  "people/26.jpg",
+  "people/27.jpg",
+  "people/28.jpg",
+  "people/29.jpg",
+  "people/30.jpg",
+  "people/31.jpg",
+  "people/32.jpg",
+  "people/33.jpg",
+  "people/34.jpg",
+  "people/35.jpg",
+  "people/36.jpg",
+  "people/37.jpg",
+  "people/38.jpg",
+  "people/39.jpg",
+  "people/40.jpg",
+  "people/41.jpg",
+  "people/42.jpg",
+  "people/43.jpg",
+  "people/44.jpg",
+  "people/45.jpg",
+  "people/46.jpg",
+  "people/47.jpg"
+ ],
+ "next": [
+  {
+   "title": "the playbook",
+   "image": "trailer/playbook.jpg",
+   "video": null
+  },
+  {
+   "title": "Tessera quests",
+   "image": null,
+   "video": "trailer/quests.mp4"
+  }
+ ],
+ "bye": "see you in 2027"
+}
