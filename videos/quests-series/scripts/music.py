@@ -4,7 +4,6 @@ import numpy as np, sys, wave
 SR = 48000
 CFG = {  # frames per beat, total beats, scale root (midi), chords (semitones from root, minor?), drop, breaks, impacts, ticks
  'V1': dict(bf=15, n=58, root=45, ch=[(0,1),(-4,0),(3,0),(-2,0)], drop=[(8,38),(50,58)], half=[(0,8),(38,50)], hit=[8,16,26,38,50], stamp=[41], tick=[28,32,36], whoosh=[4,12,20,30,34,42,46], lead='pluck'),
- 'V2': dict(bf=18, n=51, root=41, ch=[(0,1),(3,0),(-2,0),(-4,0)], drop=[(11,24),(34,51)], half=[(0,11),(24,34)], hit=[11,20,34,43], stamp=[26], tick=[29.5,30.5,31.5], whoosh=[5,15,24,28,38,41], lead='keys'),
  'V3': dict(bf=20, n=41, root=38, ch=[(0,1),(0,1),(-4,0),(1,0)], drop=[(8,30),(34,41)], half=[(0,8),(30,34)], hit=[8,17,26,34,37], stamp=[5,9,31], tick=[21.75,22.75,23.75,14], whoosh=[4,12,21], lead='bell'),
  'V4': dict(bf=14, n=41, root=43, ch=[(0,1),(-2,0),(-4,0),(-2,0)], drop=[(4,13),(18,30),(34,41)], half=[(0,4),(13,18),(30,34)], hit=[4,18,20,34], stamp=[30], tick=[8.6,9.6,10.6], whoosh=[7,13,25], lead='pluck')}
 v = sys.argv[1]; c = CFG[v]; spb = c['bf']/30; N = int((c['n']*spb + .02)*SR); rng = np.random.default_rng(7)

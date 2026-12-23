@@ -1,37 +1,52 @@
 import React from 'react';
-import {C, Fill, Mid, Shot, Iris, Ground, Say, Slam, Coin, Mark, Stamp, Shake, End, Logo, abs, keys, pop, rnd, tw, useF, INK, LIME, io} from './kit';
-// 100 BPM: one beat = 18 frames
-const BF = 18, b = (n:number) => Math.round(n*BF);
-export const V2_FRAMES = b(51);
+import {Img, staticFile} from 'remotion';
+import {C, Fill, Mid, Shot, Iris, Ground, Say, Slam, Coin, Shake, End, Logo, abs, keys, pop, rnd, tw, useF, INK, io} from './kit';
+// Cut to the owner's song (121.7 BPM). b(19), b(36) and b(55) are its three big hits.
+const BF = 14.79, b = (n:number) => Math.max(0, Math.round(n*BF - 3));
+export const V2_FRAMES = 924;
 
-/** The camera follows a company's growth line until the day it goes public; everyone else is waiting there. */
-const Curve:React.FC = () => { const f = useF(), p = keys(f, [[-20,.05],[b(5),.42],[b(9),.97],[b(11),1]]), L = 3400, X = (t:number) => 300 + t*L, Y = (t:number) => 860 - 560*Math.pow(t, 2.2);
-  const cam = Math.max(0, X(p) - 1080), pts = Array.from({length:90}, (_, i) => i/89).filter((t) => t <= p), d = pts.map((t, i) => `${i ? 'L' : 'M'}${X(t)} ${Y(t)}`).join(' ') + ` L${X(p)} ${Y(p)}`, gate = X(1);
-  return <div style={abs({left:-cam, top:0, width:4400, height:1080})}><svg width="4400" height="1080" style={{overflow:'visible'}}>
-    {Array.from({length:22}, (_, i) => <line key={i} x1={300 + i*200} x2={300 + i*200} y1="880" y2={i%4 ? 896 : 910} stroke="#A9AC9C" strokeWidth="4" />)}<line x1="200" x2="4600" y1="880" y2="880" stroke="#C9C9BB" strokeWidth="4" />
-    <path d={`${d} L${X(p)} 880 L300 880z`} fill={C.lime} opacity=".55" /><path d={d} fill="none" stroke={C.ink} strokeWidth="13" strokeLinecap="round" strokeLinejoin="round" /><circle cx={X(p)} cy={Y(p)} r="25" fill={C.ink} /><circle cx={X(p)} cy={Y(p)} r="11" fill={C.lime} />
-    <line x1={gate} x2={gate} y1="330" y2="880" stroke={C.ink} strokeWidth="6" strokeDasharray="6 20" strokeLinecap="round" />
-    {Array.from({length:18}, (_, i) => { const x = gate + 70 + (i%6)*88 + rnd(i)*18, y = 812 - Math.floor(i/6)*105 + Math.sin(f/7 + i*2)*5; return <g key={i} transform={`translate(${x},${y})`} opacity={1 - Math.floor(i/6)*.25}><circle r="24" cy="-22" fill="#4E5747" /><path d="M-38 58 a38 42 0 0 1 76 0z" fill="#4E5747" /></g>; })}</svg>
-    <div style={abs({left:300, top:920, fontSize:40, fontWeight:600, color:C.muted})}>Company starts</div><div style={abs({left:gate - 150, top:920, fontSize:40, fontWeight:700, color:C.ink})}>Goes public</div></div>; };
+const Person:React.FC<{x:number; y:number; c:string; s?:number; o?:number}> = ({x, y, c, s = 1, o = 1}) => <g transform={`translate(${x},${y}) scale(${s})`} opacity={o}><circle r="25" cy="-24" fill={c} /><path d="M-41 52 a41 44 0 0 1 82 0z" fill={c} /></g>;
 
-const Node:React.FC<{a:number; label:string; children:React.ReactNode}> = ({a, label, children}) => { const f = useF(), p = pop(f, a, 13); return <div style={{width:380, display:'flex', flexDirection:'column', alignItems:'center', gap:30}}><div style={{width:260, height:260, borderRadius:66, background:'#171C12', border:`3px solid ${C.lime}`, display:'flex', alignItems:'center', justifyContent:'center', transform:`scale(${p}) rotate(${(1-p)*-25}deg)`}}>{children}</div><div style={{fontSize:44, fontWeight:600, textAlign:'center', lineHeight:1.15, color:C.text, opacity:tw(f, a + 4, 10), whiteSpace:'pre'}}>{label}</div></div>; };
-const Link:React.FC<{a:number}> = ({a}) => { const f = useF(), p = tw(f, a, 14, 0, 1, io); return f < a ? <div style={{width:150}} /> : <svg width="150" height="260" style={{overflow:'visible'}}><line x1="-45" x2={-45 + 240*p} y1="130" y2="130" stroke={C.lime} strokeWidth="9" strokeLinecap="round" />{p > .98 && <circle cx={-45 + ((f*7)%240)} cy="130" r="13" fill="#fff" />}</svg>; };
+/** A stock search that finds nothing. */
+const Search:React.FC = () => { const f = useF(), q = 'OpenAI'.slice(0, Math.max(0, Math.floor((f - 14)/6))), miss = f >= b(5), p = tw(f, b(5), 12);
+  return <div style={abs({left:310, top:480, width:1300, background:'#FFF', borderRadius:52, boxShadow:'0 50px 110px rgba(40,50,20,.18)', border:'3px solid #E2DFD4', overflow:'hidden'})}>
+    <div style={{height:170, display:'flex', alignItems:'center', gap:36, padding:'0 56px'}}><svg width="66" height="66" viewBox="0 0 24 24" fill="none" stroke={C.muted} strokeWidth="2.6" strokeLinecap="round"><circle cx="10.5" cy="10.5" r="7" /><path d="M16 16l5.5 5.5" /></svg>
+      <div style={{fontSize:80, fontWeight:600, color:q ? C.ink : '#B5B6AA', letterSpacing:-1.5, whiteSpace:'pre'}}>{q || 'Search stocks'}<span style={{display:'inline-block', width:6, height:76, background:C.mid, marginLeft:8, verticalAlign:'middle', opacity:!miss && f%20 < 12 ? 1 : 0}} /></div></div>
+    <div style={{height:230*p, borderTop:p > 0 ? '3px solid #ECE9DF' : undefined, overflow:'hidden'}}><div style={{height:230, display:'flex', alignItems:'center', justifyContent:'center', gap:34}}><svg width="80" height="80" viewBox="0 0 100 100" style={{transform:`scale(${pop(f, b(5) + 3, 10)})`}}><circle cx="50" cy="50" r="50" fill={C.red} /><path d="M33 33L67 67M67 33L33 67" stroke="#fff" strokeWidth="11" strokeLinecap="round" /></svg><div style={{fontSize:72, fontWeight:700, color:C.red}}>Not on the stock market</div></div></div></div>; };
+
+/** Insiders sit inside the ring with the company; then the camera pulls back to everyone outside it. */
+const Ring:React.FC = () => { const f = useF(), a = b(10), t = b(14.5), z = keys(f, [[a,1.0],[t - 5,1.06],[t + 16,.82],[b(19),.8]]), dash = 2*Math.PI*330;
+  return <div style={abs({left:960, top:665, transform:`scale(${z})`})}><svg width="1" height="1" style={{overflow:'visible', position:'absolute'}}>
+    {Array.from({length:64}, (_, i) => { const an = i*2.39996, r = 445 + Math.sqrt(i)*105, x = Math.cos(an)*r, y = Math.sin(an)*r*.72; return y > -400 && Math.hypot(x, y) > 420 && <Person key={i} x={x} y={y + Math.sin(f/8 + i)*5} c="#6A7262" s={pop(f, t + 2 + rnd(i)*10, 14)} />; })}
+    <circle r="330" fill="#10160B" stroke={C.lime} strokeWidth="10" strokeDasharray={dash} strokeDashoffset={dash*(1 - tw(f, a, 18, 0, 1, io))} transform="rotate(-90)" />
+    {[0,1,2,3,4,5].map((i) => { const an = i*Math.PI/3 + Math.PI/6 + f/240; return <Person key={i} x={Math.cos(an)*235} y={Math.sin(an)*235} c={C.lime} s={pop(f, a + 6 + i*3, 12)*1.08} />; })}</svg>
+    <Img src={staticFile('company-logos/openai.png')} style={abs({width:230, left:-115, top:-128, transform:`scale(${pop(f, a, 12)})`})} /></div>; };
+
+/** A loan as a round token; one slice of it is yours. */
+const Slice:React.FC = () => { const f = useF(), p = tw(f, b(40.5), 16), th = .62, R = 300, x = Math.cos(-th)*R, y = Math.sin(th)*R, d = 72*p, q = pop(f, b(39), 14);
+  return <svg width="760" height="760" viewBox="-380 -380 760 760" style={abs({left:110, top:160, overflow:'visible', transform:`scale(${q}) rotate(${(1-q)*-90}deg)`})}>
+    <path d={`M0 0 L${x} ${y} A${R} ${R} 0 1 1 ${x} ${-y}z`} fill="#26321B" stroke="#55703B" strokeWidth="8" strokeLinejoin="round" /><g transform="translate(-135,26)"><text textAnchor="middle" fontSize="80" fontWeight="700" fill="#93AE77">Loan</text></g>
+    <g transform={`translate(${d},0) scale(${1 + .05*p})`}><path d={`M0 0 L${x} ${-y} A${R} ${R} 0 0 1 ${x} ${y}z`} fill={C.lime} stroke="#F2FFDD" strokeWidth="8" strokeLinejoin="round" /><text x="196" y="19" textAnchor="middle" fontSize="60" fontWeight="800" fill={C.ink} opacity={p}>You</text></g></svg>; };
+
+/** The value moves both ways. */
+const Wave:React.FC = () => { const f = useF(), t0 = b(43), n = 120, p = tw(f, t0, b(47) - t0 - 6, .04, 1, (x) => x), Y = (u:number) => 730 - 130*Math.sin(u*9.2) - 60*Math.sin(u*21 + 1), X = (u:number) => 200 + u*1500;
+  const pts = Array.from({length:n}, (_, i) => i/(n - 1)).filter((u) => u <= p), cx = X(p), cy = Y(p);
+  return <><svg width="1920" height="1080" style={abs({inset:0})}><line x1="200" x2="1720" y1="730" y2="730" stroke="#3E4A32" strokeWidth="4" strokeDasharray="4 18" strokeLinecap="round" /><path d={pts.map((u, i) => `${i ? 'L' : 'M'}${X(u)} ${Y(u)}`).join(' ') + ` L${cx} ${cy}`} fill="none" stroke={C.lime} strokeWidth="13" strokeLinecap="round" strokeLinejoin="round" /></svg>
+    <Coin size={150} logo="openai" ry={Math.sin(f/9)*22} style={{position:'absolute', left:cx - 75, top:cy - 75}} /></>; };
 
 export const V2:React.FC = () => { const f = useF();
-  return <Fill style={{fontFamily:'Outfit', background:C.canvas}}><Shake at={[b(20), b(26), b(41)]}>
-    <Ground bf={BF} />{f < b(11) && <Ground bf={BF} mode="cream" />}<Iris a={b(20) - 3} b={b(24) + 14}><Ground bf={BF} mode="lime" /></Iris><Iris a={b(24) - 4} b={b(28)}><Ground bf={BF} mode="cream" /></Iris>
-    <Shot a={0} b={b(11)} i="cut" o="dive" drift={.02}><Curve /><div style={abs({left:110, top:100})}>{f < b(5) ? <Say align="left" t="Ever wondered how people|could access *private-market*|opportunities" a={-40} size={102} color={C.ink} hi={C.mid} /> : <Say align="left" t="without waiting for a company|to *go* *public?*" a={b(5)} size={102} color={C.ink} hi={C.mid} />}</div></Shot>
-    <Shot a={b(11)} b={b(15)} i="dive" o="panL"><Mid style={{gap:50}}><Logo a={b(11)} size={230} /><Say t="That's why I've been paying attention." a={b(12.5)} size={76} weight={600} /></Mid></Shot>
-    <Shot a={b(15)} b={b(20)} i="panL" o="shrink"><div style={abs({left:150, top:270})}><Coin size={540} logo="openai" ry={keys(f, [[b(15)-8,-560],[b(17),-22],[b(20),18]])} rx={6} /></div>
-      <div style={abs({left:820, top:250})}><Slam t="T-Tokens" a={b(15) + 4} size={210} /><Say align="left" t="Economic exposure linked|to private companies|like *OpenAI.*" a={b(16)} size={84} weight={600} /></div></Shot>
-    <Shot a={b(20)} b={b(24)} i="slam" o="dive"><Mid><Say t="Certain products start from as little as" a={b(20)} size={70} color={C.ink} weight={600} step={1.6} /><Slam t="$1" a={b(20) + 3} size={620} g={INK} /></Mid>{Array.from({length:12}, (_, i) => { const s = 80 + rnd(i)*90, x = (i%2 ? 1400 : 40) + rnd(i + 20)*320, y = -200 + ((f - b(20))*(9 + rnd(i + 5)*7) + rnd(i + 40)*1300)%1500; return <Coin key={i} size={s} ry={f*6 + i*50} rx={20} style={{position:'absolute', left:x, top:y}} />; })}</Shot>
-    <Shot a={b(24)} b={b(28)} i="cut" o="panL"><Mid style={{gap:46}}><Say t="Important:" a={b(24)} size={66} color={C.muted} weight={600} /><div style={{position:'relative', width:900, height:480, background:'#FFF', borderRadius:26, border:`5px double ${C.green}`, boxShadow:'0 50px 100px rgba(40,50,20,.2)', transform:`perspective(1600px) rotateX(${keys(f, [[b(24),34],[b(25),6],[b(28),2]])}deg)`, display:'flex', flexDirection:'column', alignItems:'center', justifyContent:'flex-start', paddingTop:64, boxSizing:'border-box', gap:26}}>
-        <div style={{fontSize:92, fontWeight:700, color:C.ink, letterSpacing:-2}}>Shares in OpenAI</div>{[560, 420].map((w) => <div key={w} style={{width:w, height:16, borderRadius:9, background:C.sage}} />)}<div style={abs({left:0, right:0, bottom:40, display:'flex', justifyContent:'center'})}><Stamp t="NOT THIS" a={b(26) - 5} size={118} style={{background:'rgba(255,255,255,.88)'}} /></div></div><Say t="These tokens are not actual shares." a={b(25)} size={80} color={C.ink} /></Mid></Shot>
-    <Shot a={b(28)} b={b(34)} i="panL" o="shrink"><Mid style={{gap:80}}><Say t="They're *loan* *participation* *rights*" a={b(28)} size={104} /><div style={{display:'flex', alignItems:'flex-start'}}>
-      <Node a={b(29.5)} label={'Private-market\nexposure'}><svg width="150" viewBox="0 0 100 100"><path d="M14 92 V36 L50 12 L86 36 V92z" fill={C.lime} />{[0,1,2,3].map((i) => <rect key={i} x={30 + (i%2)*24} y={42 + Math.floor(i/2)*22} width="15" height="13" fill={C.ink} />)}</svg></Node><Link a={b(30)} />
-      <Node a={b(30.5)} label={'Loan\nparticipation'}><svg width="140" viewBox="0 0 100 100"><path d="M18 6 H64 L84 26 V94 H18z" fill={C.lime} />{[40,54,68].map((y, i) => <rect key={y} x="31" y={y} width={i === 2 ? 22 : 40} height="6" rx="3" fill={C.ink} />)}</svg></Node><Link a={b(31)} />
-      <Node a={b(31.5)} label="T-Token"><Coin size={180} ry={Math.sin(f/14)*25} /></Node></div></Mid></Shot>
-    <Shot a={b(34)} b={b(38)} i="dive" o="panU"><Fill>{Array.from({length:55}, (_, i) => { const c = i%11, r = Math.floor(i/11), on = pop(f, b(34) + Math.hypot(c - 5, (r - 2)*1.6)*3.2, 15); return <div key={i} style={abs({left:c*180 - 30, top:r*220 + 10, width:160, height:200, opacity:.2*on, transform:`scale(${on})`, display:'flex', alignItems:'center', justifyContent:'center'})}><Mark size={120} color={(i*7 + Math.floor(f/BF))%5 ? '#4E6B35' : C.lime} /></div>; })}</Fill><Mid><Say t="A different way of bringing|private markets *onchain.*" a={b(34)} size={132} /></Mid></Shot>
-    <Shot a={b(38)} b={b(43)} i="panU" o="dive"><Mid>{f < b(41) ? <Say t="Understand the *structure.*|Understand the *risks.*" a={b(38)} size={142} step={5} /> : <Say t="It's a conversation|*worth* *having.*" a={b(41)} size={150} />}</Mid></Shot>
-    <Shot a={b(43)} b={b(51) + 9} i="cut" o="none" drift={.03}><End a={b(43)} bf={BF} line="Here's a *closer* *look.*" url="@Tessera_PE" note="Not shares. Not financial advice. You could lose money. Restricted in the U.S., the U.K. and other regions." /></Shot>
+  return <Fill style={{fontFamily:'Outfit', background:C.canvas}}><Shake at={[b(5), b(19), b(36), b(55)]} amp={16}>
+    <Ground bf={BF} />{f < b(10) && <Ground bf={BF} mode="cream" />}<Iris a={b(19) - 2} b={b(23)}><Ground bf={BF} mode="lime" /></Iris><Iris a={b(30) - 3} b={b(36)}><Ground bf={BF} mode="cream" /></Iris><Iris a={b(36) - 1} b={b(39)}><Ground bf={BF} mode="lime" /></Iris>
+    <Shot a={0} b={b(10)} i="cut" o="dive" drift={.03}><div style={abs({left:0, right:0, top:150})}>{f < b(5) ? <Say t="Try buying *OpenAI*|on the stock market." a={-40} size={128} color={C.ink} hi={C.mid} /> : <Say t="You can't.|It's still *private.*" a={b(5)} size={128} color={C.ink} hi={C.mid} />}</div><Search /></Shot>
+    <Shot a={b(10)} b={b(19)} i="dive" o="shrink" drift={0}><Ring /><div style={abs({left:0, right:0, top:90})}>{f < b(14.5) ? <Say t="*Insiders* and *big* *funds* get in early." a={b(10)} size={96} /> : <Say t="Everyone else has to *wait.*" a={b(14.5)} size={96} />}</div></Shot>
+    <Shot a={b(19)} b={b(23)} i="cut" o="dive"><Mid style={{gap:44}}><Logo a={b(19) - 7} size={260} color={C.ink} mark={C.ink} /><Say t="opens another way in." a={b(20)} size={104} color={C.ink} /></Mid></Shot>
+    <Shot a={b(23)} b={b(27)} i="dive" o="panL"><div style={abs({left:170, top:270})}><Coin size={540} logo="openai" ry={keys(f, [[b(23),-430],[b(25),-18],[b(27),14]])} rx={6} /></div><div style={abs({left:830, top:330})}><Slam t="T-OpenAI" a={b(23) + 3} size={196} /><Say align="left" t="A token that follows|an investment in OpenAI." a={b(24)} size={76} weight={600} /></div></Shot>
+    <Shot a={b(27)} b={b(30)} i="panL" o="dive"><Mid><Say t="Some T-Tokens start from" a={b(27)} size={84} weight={600} /><Slam t="$1" a={b(27) + 5} size={560} /></Mid></Shot>
+    <Shot a={b(30)} b={b(36)} i="cut" o="shrink" drift={.12}><Mid><Say t="So do you own|OpenAI *shares?*" a={b(30)} size={176} color={C.ink} hi={C.mid} step={4} /></Mid></Shot>
+    <Shot a={b(36)} b={b(39)} i="slam" o="dive"><Mid><Slam t="No." a={b(36) - 4} size={620} g={INK} /></Mid></Shot>
+    <Shot a={b(39)} b={b(43)} i="dive" o="panL"><Slice /><div style={abs({left:930, top:380})}><Say align="left" t="You hold a|*slice* *of* *a* *loan.*" a={b(39)} size={140} /></div></Shot>
+    <Shot a={b(43)} b={b(47)} i="panL" o="shrink" drift={.02}><Wave /><div style={abs({left:0, right:0, top:140})}><Say t="What you get back depends on|how the *real* *investment* does." a={b(43)} size={100} step={2} /></div></Shot>
+    <Shot a={b(47)} b={b(51)} i="dive" o="none"><Mid><Say t="It's *not* risk-free." a={b(47)} size={176} hi={C.redD} /></Mid></Shot>
+    <Shot a={b(51)} b={b(55)} i="cut" o="dive"><Mid><Say t="So understand it|*before* you buy." a={b(51)} size={170} /></Mid></Shot>
+    <Shot a={b(55)} b={940} i="cut" o="none" drift={.03}><End a={b(55) - 7} bf={BF} line="Take a *closer* *look.*" url="@Tessera_PE" note="Not financial advice. You could lose money. Restricted in the U.S., the U.K. and other regions." /></Shot>
   </Shake></Fill>; };
