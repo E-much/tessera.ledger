@@ -2,3 +2,4 @@ node_modules/
 out/
 public/mix.wav
 voice/*.m4a
+public/edit/
