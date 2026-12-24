@@ -1,6 +1,6 @@
 import React from 'react';
 import {Img, staticFile} from 'remotion';
-import {C, Fill, Mid, Shot, Iris, Ground, Say, Slam, Coin, Check, Toggle, Stamp, Shake, End, Mark, abs, keys, pop, pulse, rnd, tw, useF, INK, io} from './kit';
+import {C, Fill, Mid, Shot, Iris, Ground, Say, Slam, Coin, Check, Toggle, Stamp, Shake, Mark, abs, keys, pop, pulse, rnd, tw, useF, INK, io} from './kit';
 // 120 BPM: one beat = 15 frames
 const BF = 15, b = (n:number) => Math.round(n*BF);
 export const V1_FRAMES = b(58);
@@ -26,10 +26,15 @@ const Step:React.FC<{n:number; a:number; on:number; title:string; children:React
     <div style={abs({left:0, right:0, top:170, height:290, display:'flex', alignItems:'center', justifyContent:'center'})}>{children}</div><div style={abs({left:0, right:0, bottom:70, textAlign:'center', fontSize:78, fontWeight:700, letterSpacing:-2.2, color:C.ink})}>{title}</div></div>; };
 const XGlyph = () => <svg width="150" height="150" viewBox="0 0 24 24"><path fill="#fff" d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z" /></svg>;
 
+/** Ending: the Quests switch, full size, with the Tessera mark as its knob. */
+const BigSwitch:React.FC = () => { const f = useF(), on = b(51.5), p = tw(f, on, 11, 0, 1, io), lit = f >= on + 5, k = 1 + .06*Math.exp(-Math.max(0, f - on - 9)/5)*(f >= on + 9 ? 1 : 0);
+  return <><div style={abs({left:500, top:170, width:920, height:470, borderRadius:240, background:lit ? C.lime : '#D9D8CC', transform:`scale(${k})`, boxShadow:'0 50px 110px rgba(40,50,20,.2)'})}><div style={abs({left:35 + 450*p, top:35, width:400, height:400, borderRadius:200, background:lit ? C.ink : '#FFF', display:'flex', alignItems:'center', justifyContent:'center', transform:`rotate(${(p - 1)*360}deg)`})}><Mark size={225} color={lit ? C.lime : '#C6C6B9'} /></div></div>
+    <div style={abs({left:0, right:0, top:735})}>{f >= on + 4 && <Say t="Tessera Quests are *live* *now.*" a={on + 4} size={122} color={C.ink} hi={C.mid} />}</div></>; };
+
 export const V1:React.FC = () => { const f = useF();
   const link = tw(f, b(27), 14, 0, 1, io), fly = tw(f, b(31), 14, 0, 1, io);
-  return <Fill style={{fontFamily:'Outfit', background:C.canvas}}><Shake at={[b(16), b(28), b(32), b(36), b(41), b(50)]}>
-    <Ground bf={BF} /><Iris a={b(8) - 3} b={b(20)}><Ground bf={BF} mode="cream" /></Iris><Iris a={b(26) - 5} b={b(38)}><Ground bf={BF} mode="lime" /></Iris><Iris a={b(42) - 3} b={b(46)}><Ground bf={BF} mode="cream" /></Iris>
+  return <Fill style={{fontFamily:'Outfit', background:C.canvas}}><Shake at={[b(16), b(28), b(32), b(36), b(41), b(52)]}>
+    <Ground bf={BF} /><Iris a={b(8) - 3} b={b(20)}><Ground bf={BF} mode="cream" /></Iris><Iris a={b(26) - 5} b={b(38)}><Ground bf={BF} mode="lime" /></Iris><Iris a={b(50) - 3}><Ground bf={BF} mode="cream" /></Iris><Iris a={b(42) - 3} b={b(46)}><Ground bf={BF} mode="cream" /></Iris>
     <Shot a={0} b={b(8)} i="cut" o="dive"><Dial />{f < b(4) ? <Mid><Say t="The next|Tessera auction" a={-40} size={136} /></Mid> : <Mid><Say t="could be *closer*|than you think." a={b(4)} size={136} /></Mid>}</Shot>
     <Shot a={b(8)} b={b(12)} o="panU"><Mid><Say t="But there's something|you need to do *first.*" a={b(8)} size={136} color={C.ink} hi={C.mid} /></Mid></Shot>
     <Shot a={b(12)} b={b(20)} i="panU" o="shrink"><Mid style={{gap:50, perspective:1800}}><Row t="Tessera auction" s="Not live yet" a={b(12)} /><Row t="Tessera Quests" s="Checking…" on={b(16)} a={b(13)} hot /></Mid></Shot>
@@ -42,5 +47,5 @@ export const V1:React.FC = () => { const f = useF();
     <Shot a={b(42)} b={b(46)} o="panU"><Mid style={{gap:54}}><div style={{display:'flex', gap:60}}>{['us','uk'].map((k, i) => <div key={k} style={{position:'relative', transform:`scale(${pop(f, b(42) + i*4, 12)})`}}><Img src={staticFile(`company-logos/flag_${k}.png`)} style={{width:420, height:240, objectFit:'cover', borderRadius:30, display:'block', filter:`saturate(${1 - .75*tw(f, b(43), 8)})`}} /><svg viewBox="0 0 420 240" style={abs({inset:0})}><path d="M60 200 L360 40" stroke={C.red} strokeWidth="26" strokeLinecap="round" strokeDasharray="345" strokeDashoffset={345*(1 - tw(f, b(43) + i*4, 8))} /></svg></div>)}</div>
       <Say t="Restricted in the U.S., the U.K.|and other excluded regions." a={b(42) + 4} size={82} color={C.ink} step={1.8} /></Mid></Shot>
     <Shot a={b(46)} b={b(50)} i="panU" o="dive"><Mid><Say t="*Don't* *wait* for the|auction to begin." a={b(46)} size={150} /></Mid></Shot>
-    <Shot a={b(50)} b={b(58) + 9} i="cut" o="none" drift={.03}><End a={b(50)} bf={BF} line="Tessera Quests are *live* *now.*" url="tessera.pe" note="Not financial advice. Eligibility rules apply." /></Shot>
+    <Shot a={b(50)} b={b(58) + 9} i="slam" o="none" drift={.04}><BigSwitch /></Shot>
   </Shake></Fill>; };

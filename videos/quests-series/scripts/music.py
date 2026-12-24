@@ -3,9 +3,9 @@ Beat numbers are the same ones the scenes in src/V*.tsx use."""
 import numpy as np, sys, wave
 SR = 48000
 CFG = {  # frames per beat, total beats, scale root (midi), chords (semitones from root, minor?), drop, breaks, impacts, ticks
- 'V1': dict(bf=15, n=58, root=45, ch=[(0,1),(-4,0),(3,0),(-2,0)], drop=[(8,38),(50,58)], half=[(0,8),(38,50)], hit=[8,16,26,38,50], stamp=[41], tick=[28,32,36], whoosh=[4,12,20,30,34,42,46], lead='pluck'),
- 'V3': dict(bf=20, n=41, root=38, ch=[(0,1),(0,1),(-4,0),(1,0)], drop=[(8,30),(34,41)], half=[(0,8),(30,34)], hit=[8,17,26,34,37], stamp=[5,9,31], tick=[21.75,22.75,23.75,14], whoosh=[4,12,21], lead='bell'),
- 'V4': dict(bf=14, n=41, root=43, ch=[(0,1),(-2,0),(-4,0),(-2,0)], drop=[(4,13),(18,30),(34,41)], half=[(0,4),(13,18),(30,34)], hit=[4,18,20,34], stamp=[30], tick=[8.6,9.6,10.6], whoosh=[7,13,25], lead='pluck')}
+ 'V1': dict(bf=15, n=58, root=45, ch=[(0,1),(-4,0),(3,0),(-2,0)], drop=[(8,38),(50,58)], half=[(0,8),(38,50)], hit=[8,16,26,38,50], stamp=[41], tick=[28,32,36,51.5], whoosh=[4,12,20,30,34,42,46], lead='pluck'),
+ 'V3': dict(bf=20, n=44, root=38, ch=[(0,1),(0,1),(-4,0),(1,0)], drop=[(8,30),(34,44)], half=[(0,8),(30,34)], hit=[8,17,26,34,38], stamp=[5,9,31,38.7], tick=[21.75,22.75,23.75,14], whoosh=[4,12,21], lead='bell'),
+ 'V4': dict(bf=14, n=41, root=43, ch=[(0,1),(-2,0),(-4,0),(-2,0)], drop=[(4,13),(18,30),(34,41)], half=[(0,4),(13,18),(30,34)], hit=[4,18,20,34,37.3], stamp=[30], tick=[8.6,9.6,10.6], whoosh=[7,13,25], lead='pluck')}
 v = sys.argv[1]; c = CFG[v]; spb = c['bf']/30; N = int((c['n']*spb + .02)*SR); rng = np.random.default_rng(7)
 bus = {k: np.zeros((N + 8*SR, 2)) for k in ('drum','tone','fx')}
 hz = lambda m: 440*2**((m - 69)/12); T = lambda d: np.arange(int(d*SR))/SR
