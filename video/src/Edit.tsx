@@ -3,10 +3,10 @@ import {Audio, Freeze, Img, OffthreadVideo, staticFile} from 'remotion';
 import {BAR, C, DROP, FPS, Fill, OUT0, TOTAL, W, abs, inn, io, keys, lin, rgba, tw, useF} from './kit';
 import peaks from './peaks.json';
 
-/* The Tessera explainer being put together on a timeline: its real clips, cut points, voice and versions.
-   One beat = BAR/4 frames. 0-3 bars voice, 3-5 clips, 5-6.75 door > ring (v3), 6.75-7.5 calendar (v4), 7.5-8.25 website (v5), 8.25-9 fast forward, then the finished video's own outro. */
+/* The Tessera explainer being put together on a timeline: its real clips, cut points, voice and versions. 25 s = 12 bars; one beat = BAR/4 frames.
+   0-3 bars voice, 3-4 clips, 4-5.75 door > ring (v3), 5.75-6.5 calendar (v4), 6.5-7.25 website (v5), 7.25-8 fast forward, then the finished video's own ending. */
 const q = (n:number) => Math.round(n*BAR/4), S = (fr:number) => fr/FPS;
-const PLAY = q(36); export const EDIT_TOTAL = PLAY + TOTAL - Math.round(OUT0);
+const PLAY = q(32); export const EDIT_TOTAL = 25*FPS, IN = Math.round(OUT0 + 1.5*BAR);
 const G = {bg:'#0D0D0C', bar:'#161614', panel:'#131311', track:'#1B1B19', line:'#2A2A26', dim:'#8D9085', text:C.text};
 const O = (n:number) => Math.round(OUT0 + n*BAR);
 
@@ -15,11 +15,11 @@ const CUT = [0, W(3,4), W(3,14) - 5, W(3,19) - 6, W(3,33) - 3, W(3,41) - 2, W(3,
 const YEAR = 3, GATE = 8, LIST = 12, PAGES = 14;
 const G1 = S(W(4,0) - 5), G2 = S(W(4,4) - 2);
 type Seg = {id:string; a:number; b:number; v:2|5; in:number; from?:'bin'; out?:number; cutAt?:number};
-const RAIN0 = q(12), RSTEP = (q(18) - RAIN0)/(CUT.length - 2);
-const cutA = q(22), cutB = q(22.5), ring1 = q(24), ring2 = q(24.5), cal = q(28), web1 = q(31), web2 = q(31.5);
+const RAIN0 = q(12), RSTEP = (q(14.8) - RAIN0)/(CUT.length - 2);
+const cutA = q(18), cutB = q(18.5), ring1 = q(20), ring2 = q(20.5), cal = q(24), web1 = q(27), web2 = q(27.5);
 const SEGS:Seg[] = [];
 CUT.slice(0, -1).forEach((a, i) => { const b = CUT[i+1], land = i === YEAR ? q(3) : i === YEAR - 1 ? q(2.5) : Math.round(RAIN0 + i*RSTEP);
-  if (i === GATE) { SEGS.push({id:'g1', a, b:G1, v:2, in:land, out:q(23), cutAt:cutA}, {id:'g2', a:G1, b:G2, v:2, in:land}, {id:'g3', a:G2, b, v:2, in:land, out:q(23.5), cutAt:cutB},
+  if (i === GATE) { SEGS.push({id:'g1', a, b:G1, v:2, in:land, out:q(19), cutAt:cutA}, {id:'g2', a:G1, b:G2, v:2, in:land}, {id:'g3', a:G2, b, v:2, in:land, out:q(19.5), cutAt:cutB},
     {id:'r1', a, b:G1, v:5, in:ring1, from:'bin'}, {id:'r2', a:G2, b, v:5, in:ring2, from:'bin'}); return; }
   const sw = i === YEAR ? cal : i === LIST ? web1 : i === PAGES ? web2 : 0;
   if (sw) SEGS.push({id:`o${i}`, a, b, v:2, in:land, out:sw}, {id:`n${i}`, a, b, v:5, in:sw, from:'bin'}); else SEGS.push({id:`c${i}`, a, b, v:a > 48 ? 5 : 2, in:land}); });
@@ -32,21 +32,22 @@ const step = (f:number) => { const h = BAR/8; return Math.floor(f/h + .001)*h; }
 const head = (f:number):number => {
   if (f < q(4)) return 7.66;
   if (f < q(12)) return Math.min(7.66 + (f - q(4))/FPS, 11.8);
-  if (f < q(18.5)) return keys(f, [[q(12), 0], [q(18.5), CUT[CUT.length-1] - 1]], lin);
-  if (f < q(20)) return keys(f, [[q(18.5), CUT[CUT.length-1] - 1], [q(20), 17.35]], io);
-  if (f < q(21.3)) return 17.35 + (f - q(20))/FPS;
-  if (f < q(22.8)) return f < q(22.1) ? keys(f, [[q(21.3), 17.35 + (q(21.3) - q(20))/FPS], [cutA - 3, G1 - .02]], io) : keys(f, [[q(22.1), G1 - .02], [cutB - 2, G2 + .35]], io);
-  if (f < q(24.4)) return keys(f, [[q(22.8), G2 + .35], [q(23.9), 18.2]], io);
-  if (f < q(27)) return keys(f, [[q(24.4), 18.2], [q(24.9), G2 + .5], [q(27), G2 + 2.75]], lin);
-  if (f < cal + 2) return keys(f, [[q(27), G2 + 2.75], [q(27.6), 9.3]], io);
-  if (f < q(30)) return keys(f, [[cal + 2, 8.75], [q(29.6), 11.95]], lin);
-  if (f < web2 + 2) return keys(f, [[q(30), 11.95], [q(30.6), 41.2]], io);
-  if (f < q(33)) return keys(f, [[web2 + 2, 41.2], [q(33), 44.4]], lin);
-  if (f < PLAY) return keys(f, [[q(33), 44.4], [PLAY, S(OUT0)]], inn);
-  return S(OUT0) + (f - PLAY)/FPS; };
-const shown = (f:number) => { if (f >= q(12) && f < q(18.5)) { const g = step(f), n = mids.filter((s) => s.in <= g && dark((s.a + s.b)/2)); const s = n[n.length-1]; return s ? (s.a + s.b)/2 + .15 : 11.8; }
-  if (f >= q(18.5) && f < q(20)) return 17.6;
-  if (f >= q(33) && f < PLAY) { let t = head(step(f)); while (!dark(t)) t -= .5; return t; }
+  if (f < q(15)) return keys(f, [[q(12), 0], [q(15), CUT[CUT.length-1] - 1]], lin);
+  if (f < q(16)) return keys(f, [[q(15), CUT[CUT.length-1] - 1], [q(16), 17.35]], io);
+  if (f < q(17.3)) return 17.35 + (f - q(16))/FPS;
+  if (f < q(18.8)) return f < q(18.1) ? keys(f, [[q(17.3), 17.35 + (q(17.3) - q(16))/FPS], [cutA - 3, G1 - .02]], io) : keys(f, [[q(18.1), G1 - .02], [cutB - 2, G2 + .35]], io);
+  if (f < q(20.4)) return keys(f, [[q(18.8), G2 + .35], [q(19.9), 18.2]], io);
+  if (f < q(23)) return keys(f, [[q(20.4), 18.2], [q(20.9), G2 + .5], [q(23), G2 + 2.75]], lin);
+  if (f < cal + 2) return keys(f, [[q(23), G2 + 2.75], [q(23.6), 9.3]], io);
+  if (f < q(26)) return keys(f, [[cal + 2, 8.75], [q(25.6), 11.95]], lin);
+  if (f < web2 + 2) return keys(f, [[q(26), 11.95], [q(26.6), 41.2]], io);
+  if (f < q(29)) return keys(f, [[web2 + 2, 41.2], [q(29), 44.4]], lin);
+  if (f < PLAY) return keys(f, [[q(29), 44.4], [PLAY, S(IN)]], inn);
+  return S(IN) + (f - PLAY)/FPS; };
+const shown = (f:number) => { if (f >= q(12) && f < q(15)) { const g = step(f), n = mids.filter((s) => s.in <= g && dark((s.a + s.b)/2)); const s = n[n.length-1]; return s ? (s.a + s.b)/2 + .15 : 11.8; }
+  if (f >= q(15) && f < q(16)) return 17.6;
+  if (f >= q(29) && f < PLAY) { let t = head(step(f)); while (!dark(t)) t -= .5; return t; }
+  if (f >= q(23) && f < q(29) && (!dark(head(f)) || Math.abs(head(f) - 26.5) < .6)) return 14.6; // no white flash while the playhead jumps
   return head(f); };
 const source = (f:number, t:number):2|5 => { const s = SEGS.filter((x) => t >= x.a && t < x.b && x.in <= f && !(x.out && f >= x.out)).pop(); return s ? s.v : t > 48 ? 5 : 2; };
 const Monitor:React.FC = () => { const f = useF(); const t = shown(f); const live = f >= q(3); if (!live) return null;
@@ -56,7 +57,7 @@ const Monitor:React.FC = () => { const f = useF(); const t = shown(f); const liv
 /* ---------- timeline ---------- */
 const TX = 116, TW = 1804, Y1 = 768, H1 = 104, Y2 = 886, H2 = 104, Y3 = 1002, H3 = 64;
 type V = {c:number; z:number}; const FIT = (TW - 40)/(TOTAL/FPS);
-const view = (f:number):V => { const K:[number, number, number][] = [[0, 62, FIT*1.02], [q(3), 62, FIT*1.06], [q(4.6), 9.9, 300], [q(11.6), 10.1, 318], [q(13), 67.7, FIT], [q(19), 67.7, FIT], [q(20.6), 21.3, 128], [q(26.8), 21.3, 134], [q(28), 10.4, 170], [q(30), 10.4, 176], [q(31), 39.4, 108], [q(33), 39.4, 110], [q(34.6), 67.7, FIT], [PLAY, 67.7, FIT]];
+const view = (f:number):V => { const K:[number, number, number][] = [[0, 62, FIT*1.02], [q(3), 62, FIT*1.06], [q(4.6), 9.9, 300], [q(11.6), 10.1, 318], [q(12.9), 67.7, FIT], [q(15.1), 67.7, FIT], [q(16.6), 21.3, 128], [q(22.8), 21.3, 134], [q(24), 10.4, 170], [q(26), 10.4, 176], [q(27), 39.4, 108], [q(29), 39.4, 110], [q(30.6), 67.7, FIT], [PLAY, 67.7, FIT]];
   return {c:keys(f, K.map(([a, c]) => [a, c])), z:Math.exp(keys(f, K.map(([a,, z]) => [a, Math.log(z)])))}; };
 const X = (v:V, t:number) => TX + 14 + (TW - 40)/2 + (t - v.c)*v.z;
 
@@ -73,7 +74,7 @@ const ClipBox:React.FC<{s:Seg; v:V}> = ({s, v}) => { const f = useF(); const lea
     <Thumbs a={s.a} b={s.b} w={w} v={s.v} /><div style={abs({inset:0, borderRadius:Math.min(10, w/3), border:`${sel ? 5 : 2}px solid ${picked ? C.dangerD : sel || hit > .1 ? C.lime : rgba(C.lime, .28)}`, background:rgba(picked ? C.danger : C.lime, picked ? .3 : .45*hit)})} /></div>; };
 
 /** Cut lines the blade leaves on the door clip. */
-const Blade:React.FC<{v:V}> = ({v}) => { const f = useF(); return <>{[[cutA, G1], [cutB, G2]].map(([k, t]) => { if (f < k || f > q(24.4)) return null; const g = Math.exp(-(f - k)/6); return <div key={k} style={abs({left:X(v, t) - 3 - 4*g, top:Y1 - 14 - 26*g, width:4 + 8*g, height:H1 + 28 + 52*g, background:mixW(g), borderRadius:4, boxShadow:`0 0 ${40*g}px ${rgba(C.lime, g)}`, zIndex:6})} />; })}</>; };
+const Blade:React.FC<{v:V}> = ({v}) => { const f = useF(); return <>{[[cutA, G1], [cutB, G2]].map(([k, t]) => { if (f < k || f > q(20.4)) return null; const g = Math.exp(-(f - k)/6); return <div key={k} style={abs({left:X(v, t) - 3 - 4*g, top:Y1 - 14 - 26*g, width:4 + 8*g, height:H1 + 28 + 52*g, background:mixW(g), borderRadius:4, boxShadow:`0 0 ${40*g}px ${rgba(C.lime, g)}`, zIndex:6})} />; })}</>; };
 const mixW = (g:number) => g > .3 ? '#fff' : C.lime;
 
 const REC = [3,4,5,6,7,8].map((c) => c); const LAST:Record<number, number> = {3:19.9, 4:44.8, 5:71.9, 6:78.9, 7:108.0, 8:122.0};
@@ -82,7 +83,7 @@ const Wave:React.FC<{data:number[]; rate:number; a:number; b:number; v:V; h:numb
   r.push(<path key="p" d={d} stroke={col} strokeWidth="3" strokeLinecap="round" fill="none" />); return <svg width={Math.max(1, (b - a)*v.z)} height={h} style={abs({left:0, top:0, overflow:'visible'})}>{r}</svg>; };
 const Voice:React.FC<{v:V}> = ({v}) => { const f = useF(); return <>{REC.map((c, i) => { const a = S(W(c, 0)) - .1, b = LAST[c], k = 4 + Math.round(i*BAR/8), x = X(v, a), w = (b - a)*v.z; if (f < k || x > 1960 || x + w < 60) return null; const p = tw(f, k, 9), hit = f >= k + 8 ? Math.exp(-(f - k - 8)/6) : 0;
   return <div key={c} style={abs({left:x, top:Y2, width:w - 3, height:H2, borderRadius:10, overflow:'hidden', background:'#1F3313', border:`2px solid ${rgba(C.lime, .35 + .65*hit)}`, boxSizing:'border-box', opacity:Math.min(1, p*2), transform:`translate(${(1-p)*160}px,${-(1-p)*330}px) scale(${1 + .04*hit})`})}><Wave data={peaks.voice} rate={60} a={a} b={b} v={v} h={H2 - 4} col={C.lime} /></div>; })}</>; };
-const Song:React.FC<{v:V}> = ({v}) => { const f = useF(); const k = q(16); if (f < k) return null; const p = tw(f, k, q(18) - k, 0, 1, io), a = 0, b = TOTAL/FPS; return <div style={abs({left:X(v, a), top:Y3, width:(b - a)*v.z, height:H3, borderRadius:10, overflow:'hidden', background:'#17302D', border:`2px solid ${rgba('#7FC4B0', .4)}`, boxSizing:'border-box', clipPath:`inset(0 ${(1-p)*100}% 0 0)`})}><Wave data={peaks.song} rate={20} a={a} b={b} v={v} h={H3 - 4} col="#7FC4B0" /></div>; };
+const Song:React.FC<{v:V}> = ({v}) => { const f = useF(); const k = q(13.4); if (f < k) return null; const p = tw(f, k, q(15.2) - k, 0, 1, io), a = 0, b = TOTAL/FPS; return <div style={abs({left:X(v, a), top:Y3, width:(b - a)*v.z, height:H3, borderRadius:10, overflow:'hidden', background:'#17302D', border:`2px solid ${rgba('#7FC4B0', .4)}`, boxSizing:'border-box', clipPath:`inset(0 ${(1-p)*100}% 0 0)`})}><Wave data={peaks.song} rate={20} a={a} b={b} v={v} h={H3 - 4} col="#7FC4B0" /></div>; };
 
 /** The words that matter, pinned from the voice up to the picture at the moment they are said. */
 const Pins:React.FC<{v:V}> = ({v}) => { const f = useF(); const o = 1 - tw(f, q(11.7), 8); if (f < q(4) || o <= 0) return null; return <>{([['2002', W(3,23)], ['stock market', W(3,29)], ['June', W(3,32)]] as [string, number][]).map(([t, w]) => { const s = S(w), k = q(4) + Math.round((s - 7.66)*FPS); if (f < k) return null; const p = tw(f, k, 10), g = Math.exp(-(f - k)/7); return <React.Fragment key={t}>
@@ -95,8 +96,8 @@ const Ruler:React.FC<{v:V}> = ({v}) => { const st = [1, 2, 5, 10, 20].find((s) =
 /* ---------- the pointer ---------- */
 const Pointer:React.FC<{v:V}> = ({v}) => { const f = useF(); const px = (t:number) => X(v, t); const yy = Y1 + 58; const bin:[number, number] = [300, 440];
   const mid = (i:number) => px((CUT[i] + CUT[i+1])/2);
-  const K:[number, number, number][] = [[q(20), 1180, 640], [cutA - 3, px(G1), yy], [cutA + 3, px(G1), yy], [cutB - 1, px(G2), yy], [cutB + 4, px(G2), yy], [q(23), px((G2 + S(DROP - 15))/2), yy], [ring1 - 13, ...bin], [ring1, px((CUT[GATE] + G1)/2), yy], [ring2 - 5, ...bin], [ring2, px((G2 + CUT[GATE+1])/2), yy], [q(25.6), 1260, 690], [cal - 13, ...bin], [cal, mid(YEAR), yy], [cal + 12, mid(YEAR) + 40, yy + 60], [web1 - 13, ...bin], [web1, mid(LIST), yy], [web2 - 5, ...bin], [web2, mid(PAGES), yy], [q(33), 1300, 900]];
-  if (f < q(20) || f > q(34)) return null; const x = keys(f, K.map(([a, b]) => [a, b])), y = keys(f, K.map(([a,, c]) => [a, c])); const o = tw(f, q(20), 8)*(1 - tw(f, q(33.2), 10)); const blade = f > q(20.8) && f < cutB + 6; const hit = Math.max(...[cutA, cutB, ring1, ring2, cal, web1, web2].map((k) => f >= k - 3 ? Math.exp(-Math.abs(f - k)/3) : 0));
+  const K:[number, number, number][] = [[q(16), 1180, 640], [cutA - 3, px(G1), yy], [cutA + 3, px(G1), yy], [cutB - 1, px(G2), yy], [cutB + 4, px(G2), yy], [q(19), px((G2 + S(DROP - 15))/2), yy], [ring1 - 13, ...bin], [ring1, px((CUT[GATE] + G1)/2), yy], [ring2 - 5, ...bin], [ring2, px((G2 + CUT[GATE+1])/2), yy], [q(21.6), 1260, 690], [cal - 13, ...bin], [cal, mid(YEAR), yy], [cal + 12, mid(YEAR) + 40, yy + 60], [web1 - 13, ...bin], [web1, mid(LIST), yy], [web2 - 5, ...bin], [web2, mid(PAGES), yy], [q(29), 1300, 900]];
+  if (f < q(16) || f > q(30)) return null; const x = keys(f, K.map(([a, b]) => [a, b])), y = keys(f, K.map(([a,, c]) => [a, c])); const o = tw(f, q(16), 8)*(1 - tw(f, q(29.2), 10)); const blade = f > q(16.8) && f < cutB + 6; const hit = Math.max(...[cutA, cutB, ring1, ring2, cal, web1, web2].map((k) => f >= k - 3 ? Math.exp(-Math.abs(f - k)/3) : 0));
   return <svg width="64" height="64" viewBox="0 0 46 46" style={abs({left:x - (blade ? 32 : 8), top:y - (blade ? 60 : 4), opacity:o, transform:`scale(${1.15 - .22*hit})`, zIndex:20, overflow:'visible', filter:'drop-shadow(0 6px 8px rgba(0,0,0,.7))'})}>{blade
     ? <g><path d="M12 4H34V27L23 42L12 27Z" fill="#fff" stroke={C.ink} strokeWidth="2.5" strokeLinejoin="round" /><path d="M12 27L23 42L34 27Z" fill={C.lime} stroke={C.ink} strokeWidth="2.5" strokeLinejoin="round" /><circle cx="23" cy="14" r="3.4" fill={C.ink} /></g>
     : <path d="M6 3 L37 21 L23.5 24.5 L16.5 37 Z" fill="#fff" stroke={C.ink} strokeWidth="3" strokeLinejoin="round" />}</svg>; };
@@ -105,7 +106,7 @@ const Pointer:React.FC<{v:V}> = ({v}) => { const f = useF(); const px = (t:numbe
 const Thumb:React.FC<{v:2|5; t:number; w:number; h:number}> = ({v, t, w, h}) => { const sc = w/160, k = Math.floor(t*2); return <div style={{width:w, height:h, backgroundImage:`url(${staticFile(`edit/v${v}.jpg`)})`, backgroundSize:`${3200*sc}px ${1260*sc}px`, backgroundPosition:`${-(k % 20)*160*sc}px ${-Math.floor(k/20)*90*sc}px`}} />; };
 const Bin:React.FC = () => { const f = useF(); const IT:[string, React.ReactNode, number][] = [
   ['voice notes', <svg width="216" height="122" viewBox="0 0 216 122"><rect width="216" height="122" fill="#1F3313" /><path d={Array.from({length:27}, (_, i) => { const h = 4 + 40*(peaks.voice[360 + i*9] ?? 0); return `M${14 + i*7.2} ${61 - h}V${61 + h}`; }).join('')} stroke={C.lime} strokeWidth="4" strokeLinecap="round" /></svg>, -1],
-  ['song', <svg width="216" height="122" viewBox="0 0 216 122"><rect width="216" height="122" fill="#17302D" /><path d={Array.from({length:27}, (_, i) => { const h = 6 + 34*(peaks.song[600 + i*3] ?? 0); return `M${14 + i*7.2} ${61 - h}V${61 + h}`; }).join('')} stroke="#7FC4B0" strokeWidth="4" strokeLinecap="round" /></svg>, q(16)],
+  ['song', <svg width="216" height="122" viewBox="0 0 216 122"><rect width="216" height="122" fill="#17302D" /><path d={Array.from({length:27}, (_, i) => { const h = 6 + 34*(peaks.song[600 + i*3] ?? 0); return `M${14 + i*7.2} ${61 - h}V${61 + h}`; }).join('')} stroke="#7FC4B0" strokeWidth="4" strokeLinecap="round" /></svg>, q(13.4)],
   ['door', <Thumb v={2} t={18.6} w={216} h={122} />, -1], ['ring', <Thumb v={5} t={18.6} w={216} h={122} />, ring1 - 13],
   ['calendar', <Thumb v={5} t={11.6} w={216} h={122} />, cal - 13], ['website', <Thumb v={5} t={42} w={216} h={122} />, web1 - 13], ['logo', <Thumb v={5} t={28.2} w={216} h={122} />, -1], ['tokens', <Thumb v={5} t={38.7} w={216} h={122} />, -1]];
   return <div style={abs({left:20, top:76, width:492, height:640, background:G.panel, borderRadius:16, overflow:'hidden'})}>{IT.map(([n, el, k], i) => { const on = k > 0 && f >= k && f < k + 22; return <div key={n} style={abs({left:20 + (i % 2)*234, top:18 + Math.floor(i/2)*156, width:216})}><div style={{height:122, borderRadius:10, overflow:'hidden', boxShadow:on ? `0 0 0 5px ${C.lime}` : `0 0 0 2px ${G.line}`}}>{el}</div><div style={{fontSize:20, fontWeight:500, color:on ? C.lime : G.dim, marginTop:4}}>{n}</div></div>; })}</div>; };
@@ -125,8 +126,8 @@ const Editor:React.FC = () => { const f = useF(); const v = view(f), t = head(f)
     <Pointer v={v} /></Fill>; };
 
 /* camera: [frame, centre x, centre y, zoom] */
-const CAM:[number, number, number, number][] = [[0, 640, 900, 1.6], [q(2.8), 1000, 880, 1.5], [q(4.4), 1090, 606, 1.13], [q(11.4), 1090, 616, 1.18], [q(13), 960, 540, 1], [q(18), 960, 560, 1.04], [q(20.4), 1090, 606, 1.13], [q(22), 1090, 690, 1.34], [q(23), 1090, 690, 1.34], [q(24.6), 960, 606, 1.12], [q(26.6), 1090, 600, 1.16], [q(28), 940, 600, 1.12], [q(30), 1080, 596, 1.16], [q(31.2), 940, 600, 1.12], [q(33), 1080, 596, 1.16], [q(34.6), 960, 540, 1], [PLAY + 4, 960, 540, 1.02], [q(41.6), 1220, 388, 1.8]];
+const CAM:[number, number, number, number][] = [[0, 640, 900, 1.6], [q(2.8), 1000, 880, 1.5], [q(4.4), 1090, 606, 1.13], [q(11.4), 1090, 616, 1.18], [q(12.9), 960, 540, 1], [q(15.1), 960, 560, 1.03], [q(16.4), 1090, 606, 1.13], [q(18), 1090, 690, 1.34], [q(19), 1090, 690, 1.34], [q(20.6), 960, 606, 1.12], [q(22.6), 1090, 600, 1.16], [q(24), 940, 600, 1.12], [q(26), 1080, 596, 1.16], [q(27.2), 940, 600, 1.12], [q(29), 1080, 596, 1.16], [q(30.4), 960, 540, 1], [q(30.8), 960, 540, 1], [PLAY, 1220, 388, 1.8]];
 export const Edit:React.FC = () => { const f = useF(); const s = keys(f, CAM.map((k) => [k[0], k[3]])); const cx = Math.min(1920 - 960/s, Math.max(960/s, keys(f, CAM.map((k) => [k[0], k[1]])))), cy = Math.min(1080 - 540/s, Math.max(540/s, keys(f, CAM.map((k) => [k[0], k[2]]))));
   return <Fill style={{fontFamily:'Outfit', overflow:'hidden', background:'#000'}}><Audio src={staticFile('edit/mix.wav')} />
-    {f < q(41.6) + 1 ? <Fill style={{transformOrigin:'0 0', transform:`translate(${960 - cx*s}px,${540 - cy*s}px) scale(${s})`}}><Editor /></Fill>
-      : <Freeze frame={0}><OffthreadVideo muted trimBefore={Math.min(TOTAL - 1, Math.round(OUT0) + f - PLAY)} src={staticFile('edit/v5.mp4')} style={{width:'100%', height:'100%'}} /></Freeze>}</Fill>; };
+    {f < PLAY ? <Fill style={{transformOrigin:'0 0', transform:`translate(${960 - cx*s}px,${540 - cy*s}px) scale(${s})`}}><Editor /></Fill>
+      : <Fill style={{opacity:1 - tw(f, EDIT_TOTAL - 10, 10, 0, 1, lin)}}><Freeze frame={0}><OffthreadVideo muted trimBefore={Math.min(TOTAL - 1, IN + f - PLAY)} src={staticFile('edit/v5.mp4')} style={{width:'100%', height:'100%'}} /></Freeze></Fill>}</Fill>; };
