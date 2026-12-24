@@ -92,3 +92,9 @@ export const Stamp:React.FC<{t:string; a:number; size?:number; color?:string; ro
 /** Whole-frame knock on an impact. */
 export const Shake:React.FC<{at:number[]; amp?:number; children:React.ReactNode}> = ({at, amp = 14, children}) => { const f = useF(); let x = 0, y = 0; for (const a of at) if (f >= a && f < a + 10) { const k = Math.exp(-(f - a)*.45)*amp; x += Math.sin((f - a)*2.7 + 1)*k; y += Math.cos((f - a)*3.3)*k; }
   return <Fill style={{transform:`translate(${x}px,${y}px)`}}>{children}</Fill>; };
+export const End:React.FC<{a:number; line:string; url:string; note:string; bf:number}> = ({a, line, url, note, bf}) => { const f = useF();
+  return <Mid><svg width="1920" height="1080" style={abs({inset:0})}>{[0,1,2,3].map((i) => { const p = ((f - a)/(bf*8) + i/4)%1; return f > a + bf*2 && <circle key={i} cx="960" cy="500" r={420 + p*780} fill="none" stroke={C.lime} strokeWidth="2.5" opacity={.26*Math.sin(Math.PI*p)*tw(f, a + bf*2, 20)} />; })}</svg>
+    <div style={{display:'flex', flexDirection:'column', alignItems:'center', gap:34, transform:`scale(${1 + .012*pulse(f, bf)})`}}>
+    <Logo a={a} size={190} /><Say t={line} a={a + bf*1.5} size={72} weight={600} />
+    <div style={{fontWeight:700, fontSize:46, color:C.ink, background:C.lime, borderRadius:60, padding:'16px 48px 20px', transform:`scale(${pop(f, a + bf*3, 12)})`}}>{url}</div></div>
+    <div style={abs({bottom:70, left:0, right:0, textAlign:'center', fontSize:33, fontWeight:500, color:C.mutedD, opacity:tw(f, a + bf*2, 14)})}>{note}</div></Mid>; };

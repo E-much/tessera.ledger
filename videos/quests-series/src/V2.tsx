@@ -1,6 +1,6 @@
 import React from 'react';
 import {Img, staticFile} from 'remotion';
-import {C, Fill, Mid, Shot, Iris, Ground, Say, Slam, Coin, Mark, Shake, Logo, abs, keys, pop, rnd, tw, useF, INK, io} from './kit';
+import {C, Fill, Mid, Shot, Iris, Ground, Say, Slam, Coin, Shake, End, Logo, abs, keys, pop, rnd, tw, useF, INK, io} from './kit';
 // Cut to the owner's song (121.7 BPM). b(19), b(36) and b(55) are its three big hits.
 const BF = 14.79, b = (n:number) => Math.max(0, Math.round(n*BF - 3));
 export const V2_FRAMES = 924;
@@ -34,14 +34,6 @@ const Wave:React.FC = () => { const f = useF(), t0 = b(43), n = 120, p = tw(f, t
   return <><svg width="1920" height="1080" style={abs({inset:0})}><line x1="200" x2="1720" y1="730" y2="730" stroke="#3E4A32" strokeWidth="4" strokeDasharray="4 18" strokeLinecap="round" /><path d={pts.map((u, i) => `${i ? 'L' : 'M'}${X(u)} ${Y(u)}`).join(' ') + ` L${cx} ${cy}`} fill="none" stroke={C.lime} strokeWidth="13" strokeLinecap="round" strokeLinejoin="round" /></svg>
     <Coin size={150} logo="openai" ry={Math.sin(f/9)*22} style={{position:'absolute', left:cx - 75, top:cy - 75}} /></>; };
 
-/** Ending: the insiders' ring from the start breaks open and everyone who was waiting walks in. */
-const Open:React.FC = () => { const f = useF(), a = b(55), o = tw(f, a + 8, 34, 0, 1, io), r = 215 + 235*o, seg = 2*Math.PI*r/6;
-  return <><div style={abs({left:960, top:440, transform:'scale(.88)'})}><svg width="1" height="1" style={{overflow:'visible', position:'absolute'}}>
-    <circle r={r} fill="none" stroke={C.lime} strokeWidth="10" strokeLinecap="round" strokeDasharray={`${seg*(1 - .42*o)} ${seg*.42*o}`} transform={`rotate(${-90 + 50*o + f*.25})`} />
-    {Array.from({length:30}, (_, i) => { const an = i*2.39996 + .4, end = 225 + Math.sqrt((i + 1)/30)*165, p = tw(f, a + 12 + rnd(i)*20, 34, 0, 1, io), q = 1250 - (1250 - end)*p, x = Math.cos(an)*q, y = Math.sin(an)*q; return <Person key={i} x={x} y={y + Math.abs(Math.sin(f/3 + i))*-14*Math.sin(Math.PI*p)} s={.78} c={q < r - 6 ? C.lime : '#6A7262'} />; })}</svg>
-    <Mark size={250} a={a - 6} style={abs({left:-125, top:-123})} /></div>
-    <div style={abs({left:0, right:0, top:880})}><Say t="Another *way* *in.*" a={b(57)} size={122} /></div></>; };
-
 export const V2:React.FC = () => { const f = useF();
   return <Fill style={{fontFamily:'Outfit', background:C.canvas}}><Shake at={[b(5), b(19), b(36), b(55)]} amp={16}>
     <Ground bf={BF} />{f < b(10) && <Ground bf={BF} mode="cream" />}<Iris a={b(19) - 2} b={b(23)}><Ground bf={BF} mode="lime" /></Iris><Iris a={b(30) - 3} b={b(36)}><Ground bf={BF} mode="cream" /></Iris><Iris a={b(36) - 1} b={b(39)}><Ground bf={BF} mode="lime" /></Iris>
@@ -56,5 +48,5 @@ export const V2:React.FC = () => { const f = useF();
     <Shot a={b(43)} b={b(47)} i="panL" o="shrink" drift={.02}><Wave /><div style={abs({left:0, right:0, top:140})}><Say t="What you get back depends on|how the *real* *investment* does." a={b(43)} size={100} step={2} /></div></Shot>
     <Shot a={b(47)} b={b(51)} i="dive" o="none"><Mid><Say t="It's *not* risk-free." a={b(47)} size={176} hi={C.redD} /></Mid></Shot>
     <Shot a={b(51)} b={b(55)} i="cut" o="dive"><Mid><Say t="So understand it|*before* you buy." a={b(51)} size={170} /></Mid></Shot>
-    <Shot a={b(55)} b={940} i="cut" o="none" drift={.04}><Open /></Shot>
+    <Shot a={b(55)} b={940} i="cut" o="none" drift={.03}><End a={b(55) - 7} bf={BF} line="Take a *closer* *look.*" url="@Tessera_PE" note="Not financial advice. You could lose money. Restricted in the U.S., the U.K. and other regions." /></Shot>
   </Shake></Fill>; };
