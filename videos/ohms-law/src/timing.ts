@@ -2,12 +2,17 @@
 export const FPS = 30;
 export const DURATION = 900;
 export const T = {
-  title:    {start: 0,   end: 120},
-  build:    {start: 120, battery: 126, wireOut: 144, resistor: 186, wireBack: 206, labels: 232},
-  flow:     {start: 300, symbolic: 318, numeric: 362, readout: 392, count: 44},
-  increase: {start: 480, change: 510, length: 60, equation: 574},
-  outro:    {start: 720, move: 40, formula: 744, line: 786},
+  title:    {letters: 6, underline: 34, exit: 100, handoff: 110},
+  build:    {legs: 146, battery: 164, resistor: 172, close: 196, callouts: 226},
+  flow:     {start: 300, symbolic: 322, numeric: 362, readout: 384, count: 50},
+  increase: {change: 526, length: 54},
+  outro:    {start: 718, morph: 730, morphLength: 46, line: 792},
 };
-/** Volts, and the two resistances. Current always comes from I = V / R. */
+/** Camera path: [frame, centre x, centre y, zoom]. */
+export const CAMERA: [number, number, number, number][] = [
+  [0, 960, 540, 1], [104, 960, 540, 1.05], [166, 655, 530, 1.2], [290, 655, 540, 1.13], [352, 960, 540, 1], [484, 975, 540, 1.03],
+  [526, 1235, 540, 1.27], [640, 1235, 540, 1.32], [706, 960, 540, 1], [780, 960, 540, 1], [900, 960, 540, 1.035],
+];
+/** Volts, and the resistance before and after. Current is always worked out from I = V / R. */
 export const VOLTS = 12, OHMS_A = 4, OHMS_B = 8;
 export const AMPS_A = VOLTS/OHMS_A, AMPS_B = VOLTS/OHMS_B;

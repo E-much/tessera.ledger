@@ -1,36 +1,44 @@
 import React from 'react';
-import {AbsoluteFill, Audio, staticFile, useCurrentFrame} from 'remotion';
-import {Battery} from './components/Battery'; import {CurrentDots} from './components/CurrentDots'; import {Equation} from './components/Equation'; import {Readout} from './components/Readout'; import {Resistor} from './components/Resistor'; import {Wire} from './components/Wire';
-import {BOX, GAP, MID, Pt, toPath, wireBack, wireOut, zigzag} from './geometry';
-import {ease, fontFamily, GREEN, GREY, INK, rise, WHITE} from './theme';
-import {AMPS_A, AMPS_B, OHMS_A, OHMS_B, T, VOLTS} from './timing';
+import {AbsoluteFill, Audio, interpolateColors, staticFile, useCurrentFrame} from 'remotion';
+import {Battery} from './components/Battery'; import {Callout} from './components/Callout'; import {Camera} from './components/Camera'; import {CurrentDots} from './components/CurrentDots'; import {Equation, MorphEquation} from './components/Equation'; import {Readout} from './components/Readout'; import {Resistor, resistorWidth} from './components/Resistor'; import {Odometer, Wheel} from './components/Roll'; import {Wire} from './components/Wire';
+import {bottomLeft, bottomRight, BOX, GAP, loop, MID, topLeft, topRight, topWire, toPath} from './geometry';
+import {ease, fontFamily, GREEN, GREY, INK, measure, ohmsAt, rise, STROKE, WHITE} from './theme';
+import {AMPS_A, T, VOLTS} from './timing';
 
-const PX_PER_AMP = 2;   // dot speed follows the current: 3 A = 6 px per frame, 1.5 A = 3 px per frame
+const PX_PER_AMP = 2.6;   // dot speed follows the current, so half the current is half the speed
+const COLUMN = 1330, TITLE = 210, UNDERLINE_Y = 655;
 
-const Title: React.FC = () => { const f = useCurrentFrame(), s = rise(f, T.title.start + 6), line = ease(f, T.title.start + 26, 30), out = ease(f, T.title.end - 16, 16); if (f >= T.title.end) return null;
-  return <AbsoluteFill style={{alignItems: 'center', justifyContent: 'center', opacity: 1 - out, transform: `translateY(${-40*out}px)`}}><div style={{fontFamily, fontWeight: 700, fontSize: 176, letterSpacing: -6, color: INK, opacity: Math.min(1, s), transform: `translateY(${50*(1 - s)}px)`}}>Ohm’s Law</div>
-    <div style={{width: 836, height: 12, borderRadius: 6, background: GREEN, marginTop: 14, transform: `scaleX(${line})`, transformOrigin: 'left'}} /></AbsoluteFill>; };
+/** Letters rise out of a mask one by one, then leave the same way. */
+const Title: React.FC = () => { const f = useCurrentFrame(); if (f > T.title.exit + 34) return null;
+  return <div style={{position: 'absolute', left: 0, right: 0, top: 385, display: 'flex', justifyContent: 'center', overflow: 'hidden', height: TITLE*1.2, fontFamily, fontWeight: 700, fontSize: TITLE, lineHeight: `${TITLE*1.16}px`, color: INK, whiteSpace: 'pre'}}>{[...'Ohm’s Law'].map((c, i) => { const s = rise(f, T.title.letters + i*2.2, 15), o = ease(f, T.title.exit + i*1.2, 18); return <span key={i} style={{display: 'inline-block', transform: `translateY(${TITLE*1.2*(1 - s) - TITLE*1.25*o}px) rotate(${(1 - s)*7}deg)`}}>{c}</span>; })}</div>; };
 
-const Circuit: React.FC = () => { const f = useCurrentFrame(), {build, flow, increase, outro} = T, length = 210 + 170*ease(f, increase.change, increase.length), m = ease(f, outro.start, outro.move);
-  const loop: Pt[] = [...wireOut(length), ...zigzag(length).slice(1), ...wireBack(length).slice(1), [BOX.left, MID - GAP/2]];
-  const speed = (i: number) => PX_PER_AMP*(AMPS_A + (AMPS_B - AMPS_A)*ease(i, increase.change, increase.length));
-  const cx = (BOX.left + BOX.right)/2, scale = 1 - .5*m;
-  return <svg width="1920" height="1080" style={{position: 'absolute', overflow: 'visible'}}><g transform={`translate(${cx + (960 - cx)*m},${MID + (250 - MID)*m}) scale(${scale}) translate(${-cx},${-MID})`}>
-    <Wire d={toPath(wireOut(length))} start={build.wireOut} duration={46} /><Wire d={toPath(wireBack(length))} start={build.wireBack} duration={46} />
-    <Battery x={BOX.left} y={MID} gap={GAP} label={`${VOLTS} V`} start={build.battery} labelStart={build.labels} />
-    <Resistor length={length} label={`${OHMS_A} Ω`} nextLabel={`${OHMS_B} Ω`} changeAt={increase.change + 16} start={build.resistor} labelStart={build.labels + 6} />
-    <CurrentDots path={loop} speed={speed} start={flow.start} hide={([x, y]) => x === BOX.left && Math.abs(y - MID) < GAP/2 + 12} /></g></svg>; };
+/** The title underline travels up and turns into the top wire. */
+const Underline: React.FC = () => { const f = useCurrentFrame(), {underline, handoff} = T.title, draw = ease(f, underline, 32), m = ease(f, handoff, 40), half = measure('Ohm’s Law', TITLE)/2 - 8, [a, b] = topWire;
+  const mix = (p: number, q: number) => p + (q - p)*m, x1 = mix(960 - half, a[0]), x2 = mix(960 + half, b[0]), y = mix(UNDERLINE_Y, a[1]);
+  return draw > 0 ? <line x1={x1} x2={x1 + (x2 - x1)*draw} y1={y} y2={y} stroke={interpolateColors(ease(f, handoff + 14, 28), [0, 1], [GREEN, INK])} strokeWidth={mix(13, STROKE)} strokeLinecap="round" /> : null; };
 
-const Numbers: React.FC = () => { const f = useCurrentFrame(), {flow, increase, outro} = T, out = ease(f, outro.start, 18); if (f < flow.start || out >= 1) return null;
-  const line = (top: number, child: React.ReactNode) => <div style={{position: 'absolute', left: 1340, top}}>{child}</div>;
-  return <AbsoluteFill style={{opacity: 1 - out}}>{line(250, <Equation text="I = V ÷ R" start={flow.symbolic} />)}
-    {line(352, <Equation text={`${VOLTS} ÷ ${OHMS_A} = *${AMPS_A}* *A*`} start={flow.numeric} end={increase.change + 10} />)}{line(352, <Equation text={`${VOLTS} ÷ ${OHMS_B} = *${AMPS_B}* *A*`} start={increase.equation} />)}
-    {line(560, <Readout label="Current" unit="A" start={flow.readout - 8} counts={[{at: flow.readout, duration: flow.count, to: AMPS_A}, {at: increase.change, duration: increase.length, to: AMPS_B}]} />)}</AbsoluteFill>; };
+const Circuit: React.FC = () => { const f = useCurrentFrame(), {build, flow, increase, outro} = T;
+  const length = 230 + 165*rise(f, increase.change + 4, 8.5, 70), m = ease(f, outro.start, 48), cx = (BOX.left + BOX.right)/2, k = 1 - .53*m, zoom = `translate(${cx + (960 - cx)*m}px,${MID + (222 - MID)*m}px) scale(${k}) translate(${-cx}px,${-MID}px)`;
+  return <AbsoluteFill style={{transformOrigin: '0 0', transform: zoom}}><svg width="1920" height="1080" style={{position: 'absolute', overflow: 'visible'}}>
+      <Underline /><Wire d={toPath(topLeft)} start={build.legs} duration={24} /><Wire d={toPath(topRight(length))} start={build.legs} duration={28} />
+      <Battery x={BOX.left} y={MID} gap={GAP} start={build.battery} /><Resistor length={length} start={build.resistor} />
+      <Wire d={toPath(bottomLeft)} start={build.close - 6} duration={44} /><Wire d={toPath(bottomRight(length))} start={build.close} duration={38} />
+      <CurrentDots path={loop(length, resistorWidth(length))} speed={(i) => PX_PER_AMP*VOLTS/ohmsAt(i)} start={flow.start} hidden={GAP + 14} /></svg>
+    <Callout x={BOX.left + 104} y={MID} side={1} name="Battery" start={build.callouts}>{`${VOLTS} V`}</Callout>
+    <Callout x={BOX.right - 72} y={MID} side={-1} name="Resistor" start={build.callouts + 12}><Wheel at={ohmsAt(f)} size={74} /> Ω</Callout></AbsoluteFill>; };
 
-const Outro: React.FC = () => { const f = useCurrentFrame(), s = rise(f, T.outro.line); if (f < T.outro.start) return null;
-  return <><div style={{position: 'absolute', left: 0, right: 0, top: 480, display: 'flex', justifyContent: 'center'}}><Equation text="V = I × R" start={T.outro.formula} size={220} stagger={5} /></div>
-    <div style={{position: 'absolute', left: 0, right: 0, top: 800, textAlign: 'center', fontFamily, fontWeight: 500, fontSize: 58, letterSpacing: -.6, color: GREY, opacity: Math.min(1, s), transform: `translateY(${24*(1 - s)}px)`}}>More resistance, less current.</div></>; };
+const Numbers: React.FC = () => { const f = useCurrentFrame(), {flow, increase, outro} = T; if (f < flow.start) return null;
+  const amps = VOLTS/ohmsAt(f), counting = AMPS_A*ease(f, flow.readout + 6, flow.count), swap = ease(f, increase.change - 10, 16), H = 74*1.16;
+  const leave = (i: number): React.CSSProperties => { const o = ease(f, outro.start + i*4, 18); return {position: 'absolute', left: COLUMN, opacity: 1 - o, transform: `translateX(${70*o}px)`}; };
+  // "3 A" hands over to a live number, so the equation is true on every frame of the change
+  const result = <span style={{display: 'inline-block', position: 'relative', overflow: 'hidden', height: H, width: 250, verticalAlign: 'bottom'}}><span style={{position: 'absolute', transform: `translateY(${-H*swap}px)`}}>{`${AMPS_A} A`}</span><span style={{position: 'absolute', transform: `translateY(${H*(1 - swap)}px)`, display: 'flex'}}><Odometer value={amps} size={74} />{' A'}</span></span>;
+  return <><MorphEquation from={{tokens: ['I', '=', 'V', '÷', 'R'], x: COLUMN, y: 300, size: 74, align: 'left'}} to={{tokens: ['V', '=', 'I', '×', 'R'], x: 960, y: 610, size: 250, align: 'center'}} order={[2, 1, 0, 3, 4]} start={flow.symbolic} morph={outro.morph} duration={outro.morphLength} />
+    {f < outro.start + 30 && <><div style={{...leave(0), top: 360}}><Equation size={74} start={flow.numeric} parts={[{node: `${VOLTS}`}, {node: '÷'}, {node: <Wheel at={ohmsAt(f)} size={74} />}, {node: '='}, {node: result, color: GREEN}]} /></div>
+    <div style={{...leave(1), top: 548}}><Readout label="Current" unit="A" value={f < increase.change ? counting : amps} start={flow.readout} /></div></>}</>; };
+
+const Closing: React.FC = () => { const f = useCurrentFrame(); if (f < T.outro.line) return null;
+  return <div style={{position: 'absolute', left: 0, right: 0, top: 800, display: 'flex', justifyContent: 'center', gap: 16, fontFamily, fontWeight: 500, fontSize: 60, color: GREY}}>{'More resistance, less current.'.split(' ').map((w, i) => { const s = rise(f, T.outro.line + i*5 + (i > 1 ? 10 : 0)); return <span key={i} style={{opacity: Math.min(1, s), transform: `translateY(${34*(1 - s)}px)`}}>{w}</span>; })}</div>; };
 
 /** Set `voiceover` to a file name in public/ (for example "voiceover.mp3") to add the narration. */
 export const OhmsLaw: React.FC<{voiceover: string | null}> = ({voiceover}) => <AbsoluteFill style={{background: WHITE}}>
-  <Title /><Circuit /><Numbers /><Outro />{voiceover && <Audio src={staticFile(voiceover)} />}</AbsoluteFill>;
+  <Camera><Title /><Circuit /><Numbers /><Closing /></Camera>{voiceover && <Audio src={staticFile(voiceover)} />}</AbsoluteFill>;
