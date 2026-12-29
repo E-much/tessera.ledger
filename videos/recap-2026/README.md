@@ -1,6 +1,6 @@
 # Tessera 2026 recap
 
-1920x1080, 30 fps, 2:30. Runs month by month, January to December. The CEO is on screen once, for the first five seconds; after that only their voice, taken from real interviews. Two songs, nothing synthesized: the first (140 BPM) leads January to October, the second (109 BPM) drops at 1:12, on London.
+1920x1080, 30 fps, 2:30. Runs month by month, January to December. The CEO is on screen once, for about four seconds in the opening; after that only their voice, taken from real interviews. Two songs, nothing synthesized: the first (140 BPM) leads January to October, the second (109 BPM) drops at 1:12, on London.
 
 - `src/Recap.tsx`: the edit, timed in beats (beat 130 is the drop, and scenes before it are pinned to the first song's bars in `PIN`; `T(s)` turns seconds into beats)
 - `scripts/shots.txt`: every shot, with its source video, in-point and speed
