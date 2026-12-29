@@ -7,7 +7,7 @@ chan2 1125_chan 61.05 4.7 1 1500:844:50:20
 t1 0219_hk 5.78 1.8 0.82
 t2 1120_london 24 1.8 1
 t3 0219_hk 25.6 1.8 1
-t4 1115_front 29.5 1.8 1
+t4 1117_bake 38.4 1.8 0.72
 # feb
 rocket1 0213_hk 5.6 3.2 0.78
 smoke 0212_vault 9 4.2 1
@@ -15,9 +15,9 @@ rocket2 0219_hk 25.4 4.2 0.7
 hk1 0219_hk 0.2 2.2 0.7
 hk2 0219_hk 5.78 1.8 0.82
 hk3 0219_hk 7.35 1.8 0.55
-hk4 0219_hk 8.47 1.4 0.48
+hk4 0219_hk 8.47 1.8 0.38
 hk5 0219_hk 10.72 1.8 0.48
-hk6 0219_hk 13.82 1.4 0.8
+hk6 0219_hk 13.82 1.8 0.62
 hk7 0219_hk 17.0 1.8 1
 hk8 0219_hk 20.27 1.8 0.62
 hk9 0219_hk 28.72 1.8 0.6
@@ -68,4 +68,20 @@ app2 1118_app 11.6 4 0.6
 quest 1215_quest 16.7 4.3 0.58 1080:1080:0:0
 key 1215_quest 2.12 2.2 0.58 1080:1080:0:0
 # close
-chan3 1125_chan 320.2 7 0.6 1536:864:30:20
+
+# voiced shots, in sync with scripts/audio.py
+ceo1 p_many 4.15 4.8 1 1560:878:60:20
+seat 0204_devmaj 14.15 4.6 1 1536:864:192:40
+ceo2 p_intro 3.45 5.8 1 1560:878:60:20
+ceo3 p_intro 9.0 4.8 1 1300:731:130:20
+duo 0511_kalshi 0.2 7 1 1760:990:80:0
+hostlon 1111_bakeintro 7.55 3.9 1 1660:875:194:40
+hostin 1117_bake 18.95 4 1
+chan3 1125_chan 321.72 5.4 1 1536:864:30:20
+l15 1120_london 45.0 1.8 1
+l16 1120_london 35.2 1.8 1
+l17 1120_london 53.6 1.8 1
+# from the creator's own August clips
+bar usr_bar 0.2 9.6 1
+door2 usr_door 1.2 2.4 1
+win usr_win 6.72 1.7 1
