@@ -33,19 +33,19 @@ const F = {
   sale(S, t, e, D) {
     sway(S, t, .012 + .06 * hit(t, e.all, 1.6)); const B = [e.b0, e.b1, e.b2, e.b0, e.b1, e.b2, e.l0, e.l1, e.l2, e.l2, e.l2]; B.forEach((at, i) => leave(S, i, t, at));
     const tg = back((t - e.tag) / .8), up = inn((t - e.out) / .5), dn = io((t - e.down + .2) / .7) * (1 - io((t - e.out) / .6)), tz = io((t - e.tag) / 1.2) * (1 - io((t - e.out) / .7));
-    const base0 = keys(t, [[e.all - 1.1, CAM.sale], [e.all + .2, [2.7, 9.6, 20.6, 2.5, 3.9, -4, 41]], [e.cash - .75, [2.9, 9.6, 20.2, 2.7, 3.9, -4, 41]], [e.cash + .15, [-1.0, 6.6, 12.4, -1.8, .1, -1.4, 41]], [e.dome - .15, [-1.3, 6.5, 11.8, -1.85, .1, -1.4, 41]], [e.dome + .75, CAM.sale]]), base = lerpA(base0, [.1, 9.6, 18.9, -.5, 3.95, -3, 41], tz * (1 - dn)); cam(S, lerpA(base, [0, 9.4, 18.2, -.9, 2.5, -2, 40], dn), t, hit(t, e.dome + .32, .4) * .5);
+    const base0 = keys(t, [[e.all - 1.1, CAM.sale], [e.all + .2, [2.7, 9.6, 20.6, 2.5, 3.9, -4, 41]], [e.cash - .75, [2.9, 9.6, 20.2, 2.7, 3.9, -4, 41]], [e.cash + .15, [-1.0, 6.6, 12.4, -1.8, .1, -1.4, 41]], [e.dome - .15, [-1.3, 6.5, 11.8, -1.85, .1, -1.4, 41]], [e.dome + .75, CAM.sale]]), base = lerpA(base0, keys(t, [[e.asof - .1, [.1, 9.6, 18.9, -.5, 3.95, -3, 41]], [e.asof + 1.1, [-.5, 8.2, 11.6, -1.15, 5.1, -5.2, 41]], [e.down, [-.7, 8.2, 10.9, -1.15, 5.0, -5.2, 41]]]), tz * (1 - dn)); cam(S, lerpA(base, [0, 9.4, 18.2, -.9, 2.5, -2, 40], dn), t, hit(t, e.dome + .32, .4) * .5);
     const x = mix(0, -1.9, io(t / 1.2)); if (t < .7) pose(S.ticket, [TK.up[0], TK.up[1] + 9 * inn(t / .6), ...TK.up.slice(2)]);
     put(S.coins, x, 0, -1.4, 0, .3, 0, .84); const T = [e.b0, e.b1, e.cash - .55, e.l0, e.l1, e.l2]; S.setCoins((r) => { if (r < .26) return 0; const k = (r - .26) / .74 * 6, i = Math.floor(k); return fall(t, T[i] + .35 + (k - i) * .5); });
-    const d = fall(t, e.dome, 11, .34); const lift = io((t - e.l0 + .7) / .5) * (1 - io((t - e.l2 - .35) / .4)); if (d !== null) put(S.dome, x, d + lift * 7, -1.4, 0, 0, 0, .82);
+    const d = fall(t, e.dome, 11, .34); const lift = io((t - e.l0 + .3) / .5) * (1 - io((t - e.l2 - .35) / .4)); if (d !== null) put(S.dome, x, d + lift * 7, -1.4, 0, 0, 0, .82);
     if (t > e.tag && up < 1) put(S.tag, -1.2, 8.6 + (1 - tg) * 9 + up * 9, -5.2, 0, .1 + sin(t * 1.4) * .05, .02 + sin((t - e.tag) * 5) * .16 * exp(-(t - e.tag) * 1.3), 1.16);
     return {focus: S.dist(S.coins) + .5, dof: .25}; },
   newjob(S, t, e, D) {
     noBags(S); S.bags.forEach(({hg}, i) => { if (i > 5) hg.rotation.z = sin((t + .8) * 7) * .2 * exp(-(t + .8) * 1.6); });
-    cam(S, keys(t, [[0, CAM.sale], [1.6, [.8, 10.2, 22.5, 0, 3.55, -3, 41]], [e.flip, [.5, 9.8, 20.4, 0, 4.4, -2, 41]], [e.share, [-3.2, 9.0, 20.6, 0, 4.0, -1.6, 41]], [D, CAM.clock]]), t);
+    cam(S, keys(t, [[0, CAM.sale], [1.6, [.8, 10.2, 22.5, 0, 3.55, -3, 41]], [e.flip, [.5, 9.8, 20.4, 0, 4.4, -2, 41]], [e.how - .1, [.4, 9.8, 20.2, 0, 4.4, -2, 41]], [e.how + 1.2, [-1.0, 7.2, 13.6, 0, .9, -1.4, 41]], [e.share - .7, [-2.0, 7.0, 13.0, 0, .9, -1.4, 41]], [e.share + .5, [-3.0, 9.0, 20.2, 0, 4.0, -1.6, 41]], [D, CAM.clock]]), t);
     const x = mix(-1.9, 0, io(t / 1.4)); put(S.coins, x, 0, -1.4, 0, .3 + t * .02, 0, .84); put(S.dome, x, 0, -1.4, 0, 0, 0, .82);
     const s = cl((t - e.share + .5) / .8), sh = io(s) * (1 - io((t - D + .8) / .6)); S.setCoins((r, i) => (i < 15 ? sh * .95 : 0));
     const f = io((t - e.flip + .3) / .6), inn_ = back((t - .3) / .9), q = lerpA(TK.up, TK.gold, f); q[1] += (1 - inn_) * 9 + sin(t * .9) * .07; q[4] += sin(t * .7) * .06; q[6] *= 1 + .1 * sin(PI * f); if (t > .3) pose(S.ticket, q);
-    return {focus: S.dist(S.ticket) + .4, dof: .4}; },
+    return {focus: mix(S.dist(S.ticket) + .4, S.dist(S.coins) + .3, io((t - e.how) / 1) * (1 - io((t - e.share + .6) / .9))), dof: .4}; },
   clock(S, t, e, D) {
     noBags(S); const k = io(t / 1.1); cam(S, CAM.clock, t, hit(t, .62, .3) * .3); if (t < .8) pose(S.ticket, [TK.gold[0] - 7 * inn(t / .75), ...TK.gold.slice(1)]);
     const s = lerpA([0, 0, -1.4, 0, .3, 0, .84], [-2.95, 0, 1.0, 0, .5, 0, .44], k); pose(S.coins, s); const l = back((t - e.open) / .9), h = [mix(s[0], -3.7, l), l * 3.6 + sin(t) * .05 * l, s[2], 0, 0, .28 * l, .82 / .84 * s[6]]; pose(S.dome, h);
