@@ -76,3 +76,5 @@ l17 1120_london 53.6 1.8 1
 peo1 1117_bake 71.0 3.4 0.5
 peo2 1120_london 45.0 3.2 0.55
 apr 0219_hk 20.27 6.2 0.4
+door2 usr_door 1.2 2.6 1
+train 0710_train 1.2 1 1

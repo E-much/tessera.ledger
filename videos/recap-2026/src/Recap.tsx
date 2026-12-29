@@ -4,10 +4,15 @@ import {C, Fill, Mid, useF, tw, keys, pop, abs, rnd, pulse, io, inn, lin, Ground
 
 // Song grid: 109 BPM, the drop is beat 130 = exactly 72 s
 export const BF = .5505*30;
-export const B = (n:number) => Math.round((.435 + n*.5505)*30);
+// Scene numbers are beats of the closing song. Before beat 130 the first song leads (140 BPM; G(k) is its bar k, in seconds,
+// counted from the first chorus), so scenes there are pinned to its bars through this table.
+const G = (k:number) => 30.57 + k*12/7;
+const PIN:[number,number][] = [[0,0],[9.5,5.7],[16,8.6],[24,12.7],[36,19.6],[46,25],[54,29.2],[55,G(0)],[61,G(4.5)],[67,G(7.2)],[78,G(11.25)],[80,G(12)],[85,G(14)],[92,G(15.5)],[98,G(17)],[103,G(18.5)],[109,G(20)],[114,G(21)],[118,G(22)],[122,G(22.75)],[129,G(23.66)],[130,72]];
+const warp = (x:number, p:number, q:number) => { for (let i = 1; i < PIN.length; i++) if (x < PIN[i][p]) return PIN[i-1][q] + (x - PIN[i-1][p])/(PIN[i][p] - PIN[i-1][p])*(PIN[i][q] - PIN[i-1][q]); return 0; };
+const sec = (n:number) => n >= 0 && n < 130 ? warp(n, 0, 1) : .435 + n*.5505;
+const T = (s:number) => s < 72 ? warp(s, 1, 0) : (s - .435)/.5505;
+export const B = (n:number) => Math.round(sec(n)*30);
 export const FRAMES = 4500;
-// Seconds to beats
-const T = (s:number) => (s - .435)/.5505;
 
 const Clip:React.FC<{id:string; a:number; style?:React.CSSProperties}> = ({id, a, style}) =>
   <Sequence from={Math.max(0, a - 7)} layout="none"><OffthreadVideo muted src={staticFile(`c/${id}.mp4`)} style={{width:'100%', height:'100%', objectFit:'cover', display:'block', ...style}} /></Sequence>;
@@ -74,14 +79,14 @@ const Record = () => <Shot a={B(114)} b={B(122)} i="slam" o="none"><Ground bf={B
   <At n={118} m={122} out={1}><Mid style={{paddingBottom:90}}><Count a={B(118)} to={18000} suf="+" size={380} d={15} /><Say t="tOpenAI holders" a={B(118.3)} size={84} step={1} /></Mid></At></Shot>;
 
 /** Kalshi's three launch prices as rising steps. */
-const Tiers = () => { const f = useF(); return <Shot a={B(85)} b={B(92)} i="slam" o="none"><Ground bf={BF} /><div style={abs({left:110, top:210})}><Coin size={300} logo="kalshi" ry={Math.sin(f/14)*22} rx={8} /><div style={{height:30}} /><Say t="T-Kalshi" a={B(85)} size={150} align="left" weight={800} /><Say t="Three launch prices" a={B(85.5)} size={62} align="left" weight={600} step={1.5} /></div>
+const Tiers = () => { const f = useF(); return <Shot a={B(85)} b={B(92)} i="slam" o="none"><Ground bf={BF} /><div style={abs({left:110, top:255})}><Coin size={250} logo="kalshi" ry={Math.sin(f/14)*22} rx={8} /><div style={{height:30}} /><Say t="T-Kalshi" a={B(85)} size={150} align="left" weight={800} /><Say t="Three launch prices" a={B(85.5)} size={62} align="left" weight={600} step={1.5} /></div>
   {[12,13,14].map((v, i) => { const p = pop(f, B(85.4 + i*.8), 14, 150), h = 300 + i*150; return <div key={v} style={abs({left:900 + i*310, bottom:150, width:280, height:h*p, borderRadius:'34px 34px 0 0', background:i === 2 ? `linear-gradient(180deg,#F2FFDD,${C.lime} 30%,#8AD251)` : `linear-gradient(180deg,${C.mid},${C.green})`, display:'flex', justifyContent:'center', paddingTop:34, overflow:'hidden'})}><div style={{fontWeight:800, fontSize:92, lineHeight:1, color:i === 2 ? C.ink : C.text}}>${v}B</div></div>; })}</Shot>; };
 
 /** The month, always on screen, rolling over like a calendar. */
 const STAMPS:[number,string][] = [[16,'January'],[36,'February'],[61,'March'],[67,'April'],[80,'May'],[92,'June'],[98,'July'],[103,'August'],[109,'September'],[114,'October'],[130,'November'],[188,'December'],[196,'']];
 const Month = () => { const f = useF(); if (f < B(16) || f >= B(196) || inR(f, [[78,80],[129,130],[154,156.5],[172,188]])) return null; let k = 0; STAMPS.forEach(([n], i) => { if (f >= B(n)) k = i; });
   const a = B(STAMPS[k][0]), p = tw(f, a, 13), q = tw(f, a + 14, 16, 0, 1, io), lime = inR(f, [[103,109],[188,196]]), ink = lime ? C.ink : C.text;
-  const shade = !lime && !inR(f, [[24,36],[61,67],[85,103],[109,122]]);
+  const shade = !lime && !inR(f, [[28,36],[61,67],[85,103],[109,122]]);
   return <>{shade && <Fill style={{background:'radial-gradient(1100px 480px at 0 0, rgba(5,7,4,.95) 20%, rgba(5,7,4,0))'}} />}<div style={abs({left:110, top:70, transform:`scale(${1.75 - .75*q})`, transformOrigin:'0 0', display:'flex', alignItems:'center', gap:24, filter:lime ? undefined : 'drop-shadow(0 4px 22px rgba(0,0,0,.6))'})}>
     <div style={{width:14, height:92*p, borderRadius:7, background:lime ? C.ink : C.lime}} />
     <div style={{height:124, overflow:'hidden', fontWeight:800, fontSize:100, lineHeight:1.18, letterSpacing:-3, color:ink}}><div style={{transform:`translateY(${(1 - p)*110}%)`}}>{STAMPS[k][1]}</div></div></div></>; };
@@ -112,7 +117,7 @@ const Quests = () => { const f = useF(), z = tw(f, B(188), 24); return <Shot a={
 const App = () => { const f = useF(), a = B(176), z = keys(f, [[a,1],[B(178.5),1],[B(180),1.75],[B(182),1.75],[B(182)+1,1.4],[B(184),1]]), first = f < B(182);
   return <Shot a={a} b={B(188)} i="slam" o="panL" drift={0}><Fill style={{transformOrigin:first ? '72% 52%' : '76% 60%', transform:`scale(${z})`}}>{first ? <Clip id="app1" a={a} /> : <Clip id="app2" a={B(182)} />}</Fill></Shot>; };
 
-const flash:[string,number][] = [['rocket2',210],['hk2',211],['kphone',212],['case',213],['l1',214],['l8',215],['b2',216],['b7',217],['v',218]];
+const flash:[string,number][] = [['rocket2',210],['hk2',211],['train',212],['case',213],['door2',214],['l8',215],['b2',216],['b7',217],['v',218]];
 const Close = () => { const f = useF(); return <>
   <Foot id="peo1" n={228} m={234} drift={.08}><Scrim /><Fill style={{background:'#000', opacity:1 - tw(f, B(228), 16, 0, 1, lin)}} /></Foot><Foot id="peo2" n={234} m={239.5} drift={.08}><Scrim /></Foot>
   <Talk at={126.2} end={129.45} size={84} w="The@.04 mission@.28 of@.6 Tessera@.88|is@1.3 to@1.64 *provide*@1.88 *access*@2.24" />
@@ -132,7 +137,7 @@ const Finish = () => { const f = useF(), a = B(258); if (f < a) return null; ret
   <Fill style={{background:'#000', opacity:tw(f, FRAMES - 24, 22, 0, 1, lin)}} /></Fill>; };
 
 export const Recap = () => { const f = useF(); return <Fill style={{background:'#000', fontFamily:'Outfit', color:C.text, overflow:'hidden'}}>
-  <Shake at={[36,46,61,67,85,92,98,103,109,114,122,130,150,176,196,210].map(B)} amp={11}>
+  <Shake at={[36,46,55,61,67,85,92,98,103,109,114,122,130,150,176,196,210].map(B)} amp={11}>
 {/* The CEO, on screen once */}
   <Foot id="ceo1" n={T(1.2)} m={9.5} drift={.09}><Fill style={{background:'linear-gradient(180deg,rgba(5,7,4,.1) 45%,rgba(5,7,4,.88))'}} /><Fill style={{background:'#000', opacity:1 - tw(f, 36, 34, 0, 1, lin)}} /></Foot>
   <At n={T(1.9)} m={9.5}><div style={abs({left:110, top:150})}><div style={{display:'inline-block', background:C.lime, color:C.ink, borderRadius:16, padding:'10px 30px 15px', clipPath:`inset(0 ${(1 - tw(f, 58, 16))*100}% 0 0 round 16px)`}}><div style={{fontWeight:800, fontSize:50, lineHeight:1.15}}>Chan Ahn</div><div style={{fontWeight:600, fontSize:34, lineHeight:1.2}}>Founder and CEO</div></div></div></At>
@@ -140,20 +145,20 @@ export const Recap = () => { const f = useF(); return <Fill style={{background:'
   <Title />
   {/* January */}
   <Foot id="street" n={16} m={24} dim={.15} drift={.09} />
-  <Talk at={9.3} end={B(24)/30} size={88} w="More@.06 and@.38 more@.52 good@.88 companies@1.54|are@2.52 *staying*@2.82 *private*@3.18" />
-  <Shot a={B(24)} b={B(36)} i="slam" o="none"><Ground bf={BF} /><Row gap={46}><div style={{display:'flex', gap:46, marginTop:40, marginBottom:130}}><Card n={24.4} big="$1M+" small={'net worth\nto qualify'} /><Card n={26.4} big="$100K" small={'minimum\nto get in'} /><Card n={28.4} big="Years" small={'locked up\nonce you are in'} /></div></Row></Shot>
-  <Talk at={13.4} end={B(36)/30} size={70} y={130} w="But@0 that@.16 *excludes*@.5 and@1.4 *prevents*@1.8 people@2.6 like@3.05 us@3.3|from@4.3 participating@4.75 in@5.7 those@5.9 companies@6.15" />
+  <Talk at={8.6} end={B(24)/30} size={88} w="More@.06 and@.38 more@.52 good@.88 companies@1.54|are@2.52 *staying*@2.82 *private*@3.18" />
+  <Foot id="door2" n={24} m={28} drift={.12}><Scrim /></Foot><Shot a={B(28)} b={B(36)} i="slam" o="none"><Ground bf={BF} /><Row gap={46}><div style={{display:'flex', gap:46, marginTop:40, marginBottom:130}}><Card n={28.3} big="$1M+" small={'net worth\nto qualify'} /><Card n={29.8} big="$100K" small={'minimum\nto get in'} /><Card n={31.3} big="Years" small={'locked up\nonce you are in'} /></div></Row></Shot>
+  <Talk at={12.7} end={B(36)/30} size={70} y={130} w="But@0 that@.16 *excludes*@.5 and@1.4 *prevents*@1.8 people@2.6 like@3.05 us@3.3|from@4.3 participating@4.75 in@5.7 those@5.9 companies@6.15" />
   {/* February: SpaceX, Hong Kong */}
   <Foot id="rocket1" n={36} m={46} drift={.1} />
   <Foot id="smoke" n={46} m={54} i="slam" dim={.5}><Row><Token n={46} logo="spacex" /><div><Say t="T-SpaceX" a={B(46.4)} size={180} align="left" weight={800} /><Say t="*$200K* *vault.*|Filled the same day." a={B(48)} size={84} align="left" weight={600} /></div></Row></Foot>
-  <Talk at={20.4} end={B(46)/30} size={84} w="We@.35 launched@.6 the@1.3 *tokenized*@2.05 *exposure*@2.8|of@3.3 *SpaceX*@4.05" />
+  <Talk at={19.65} end={B(46)/30} size={84} w="We@.35 launched@.6 the@1.3 *tokenized*@2.05 *exposure*@2.8|of@3.3 *SpaceX*@4.05" />
   <Talk at={B(46)/30} end={B(54)/30} size={66} y={120} w="in@.1 *February*@.2 this@.95 year,@1.45 on@1.95 a@2.4 blockchain@2.5 called@2.9 *Solana*@3.4" />
-  {(['hk4','hk2','hk3','hk5'] as const).map((id, i) => <Foot key={id} id={id} n={54 + i*1.75} m={54 + (i + 1)*1.75} drift={.12} />)}
+  {(['hk4','hk2','hk3','hk8','hk5','hk7','hk6'] as const).map((id, i) => <Foot key={id} id={id} n={54 + i} m={55 + i} drift={.14} />)}
   <Cap n={54} m={61} tag="CONSENSUS WEEK" t="Hong Kong" size={200} sub="Consensus, Accelerate, and launch night" />
   <Press />
   {/* April */}
   <Foot id="apr" n={67} m={78} i="slam" dim={.62} drift={.12}><Mid style={{paddingBottom:120}}><Count a={B(68)} to={110} pre="$" suf="M+" size={400} d={62} /><Say t="traded in *under* *70* *days*" a={B(74)} size={88} weight={600} /></Mid></Foot>
-  <Talk at={37.5} end={B(78)/30} size={62} y={150} w="We@.05 have@.2 already@.4 traded@.65 over@1.4 *110*@2.4 *million*@3.45 US@3.9 dollar@4.2 equivalent@4.5" />
+  <Talk at={43.3} end={B(78)/30} size={62} y={150} w="We@.05 have@.2 already@.4 traded@.65 over@1.4 *110*@2.4 *million*@3.45 US@3.9 dollar@4.2 equivalent@4.5" />
   {/* May: Miami, Kalshi */}
   <Foot id="board" n={78} m={80} drift={.2} /><Still src="stage" n={80} m={82.5} pos="50% 30%" /><Still src="miami" n={82.5} m={85} pos="50% 42%" /><Cap n={80} m={85} tag="ACCELERATE" t="Miami" size={220} />
   <Tiers />
@@ -186,5 +191,5 @@ export const Recap = () => { const f = useF(); return <Fill style={{background:'
   </Shake>
   <Close /><Redacted /><Finish /><Ruler /><Month /><Bars />
   {/* white hits on the big musical moments */}
-  {[9.5,130,154,196,220].map((n) => f >= B(n) && f < B(n) + 9 ? <Fill key={n} style={{background:'#F4FFE6', opacity:.8*(1 - (f - B(n))/9)}} /> : null)}
+  {[9.5,55,80,130,154,196,220].map((n) => f >= B(n) && f < B(n) + 9 ? <Fill key={n} style={{background:'#F4FFE6', opacity:.8*(1 - (f - B(n))/9)}} /> : null)}
 </Fill>; };
