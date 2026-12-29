@@ -24,7 +24,7 @@ two *= (env([(0,0),(71.93,0),(71.97,1),(124,1),(127,1.5),(D-3.5,1.7),(D,0)])*.78
 music = one + two
 F = 'highpass=f=85,afftdn=nr=10:nf=-45,equalizer=f=3200:t=q:w=1.2:g=2.5,acompressor=threshold=-24dB:ratio=3:attack=6:release=120:makeup=2'
 # source, pieces kept (pauses tightened), time on screen
-V = [('p_access',[(11.66,15.7)],1.35),('1125_chan',[(321.68,325.95)],5.58),
+V = [('p_access',[(11.66,15.7)],1.35),('1125_chan',[(321.68,325.95)],5.555),
      ('ceo_spacex',[(.2,5.25),(6.02,7.34),(7.7,8.55),(9.08,11.25)],19.65),('ceo_spacex',[(17.38,22.82)],43.3),('ceo_access',[(12.58,15.6)],126.2),('1125_chan',[(312.75,315.5)],129.6)]
 vo = np.zeros((N,2)); duck = np.ones(N)
 for src,parts,at in V:
