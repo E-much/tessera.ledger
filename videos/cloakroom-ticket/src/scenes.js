@@ -56,7 +56,7 @@ const F = {
     noBags(S); const home = t > e.home, sw = io((t - e.home + .35) / .7), U = cl((t - e.usdc + .1) / .25), T = cl((t - e.usdt + .1) / .25), pk = t - e.pick; let hu = U * (1 - T), ht = T; if (pk > 0) { const n = Math.floor(pk / .18); hu = n >= 5 ? 1 : (n + 1) % 2; ht = 1 - hu; }
     S.draw(S.phone.userData.scr, home ? {scroll: 660, row: 1 - io((t - e.home - .35) / .55), hiU: hu, hiT: ht} : {mode: 'claim', press: cl((t - e.touch) / .15) * (1 - cl((t - e.burn - 1.2) / .3))});
     const inA = out((t + 1.3) / 1.1), spin = (home ? sw - 1 : sw) * PI * .5; const p = put(S.phone, .05 + (1 - inA) * -1, 4.45 - hit(t, e.touch, .35) * .1, 7, -.14 + sin(t * .7) * .02, -.3 + spin * .96 + .45 * io((t - e.home) / 2.5) + sin(t * .5) * .05, -.03, .62); S.phone.userData.lamp.intensity = 5;
-    cam(S, keys(t, [[0, [.6, 5.8, 21, 0, 5.4, 0, 33]], [e.burn, [.4, 6.0, 20.7, 0, 5.35, 0, 33]], [e.home, [.5, 5.8, 20.6, 0, 5.5, 0, 33]], [D, [-.4, 5.8, 19.4, 0, 5.7, 0, 33]]]), t);
+    cam(S, keys(t, [[0, [.6, 5.8, 21, 0, 5.4, 0, 33]], [e.burn, [.4, 6.0, 20.7, 0, 5.35, 0, 33]], [e.home, [.5, 5.8, 20.6, 0, 5.5, 0, 33]], [D, [.2, 5.8, 21.6, .3, 5.45, 0, 33]]]), t);
     p.updateMatrixWorld(); const u = mix(-.12, 1.32, cl((t - e.burn) / 2.2)), w = cl((t - e.burn) / .25) * (1 - cl((t - e.burn - 2.1) / .5));
     if (t < e.burn + 2.2) { const q = S.V(0, 4.5, 1.1 + .15 * sin(t)).applyMatrix4(p.matrixWorld); put(S.ticket, q.x, q.y, q.z, -.14, PI - .2 + sin(t * .9) * .06, -.05, .66); S.ticket.userData.u.uBurn.value = t > e.burn ? u : -1;
       if (w > 0) { const yb = q.y + (u * 4.8 - 2.4) * .66; put(S.flame, q.x, yb + .55, q.z + .2, 0, -.1, .04, .66); S.flame.scale.y = .42; S.flame.material.uniforms.t.value = t; S.flame.material.uniforms.amt.value = .5 * w; put(S.fire, q.x, yb, q.z + 1.8); S.fire.intensity = 2.6 * w * (1 + .3 * sin(t * 31)); F._e = [q.x, q.z]; } }
@@ -64,7 +64,7 @@ const F = {
     S.key.intensity = 190 + 90 * io((t - e.home) / 1); return {focus: S.dist(S.phone) - .2, dof: 1, bloom: .9}; },
   late(S, t, e, D) {
     noRail(S); S.lamps.forEach((l) => { l.visible = t < e.slam; }); const sl = cl((t - e.slam + .3) / .3), shut = sl * sl, on = t > e.slam - .3;
-    cam(S, keys(t, [[e.slam - .1, CAM.clock], [e.frame + .2, [1.2, 9.4, 22.5, .1, 2.9, -1, 37]], [D, [.5, 8.6, 20.2, .05, 3.3, -1, 37]]]), t, hit(t, e.slam, .6) * 1.6 + hit(t, e.frame + .34, .4) * .5);
+    cam(S, keys(t, [[e.slam - .1, CAM.clock], [e.frame + .2, [1.0, 9.4, 23.6, -.05, 2.9, -1, 37]], [D, [.4, 9.0, 23.4, -.05, 3.2, -1, 37]]]), t, hit(t, e.slam, .6) * 1.6 + hit(t, e.frame + .34, .4) * .5);
     if (t < e.slam + .05) { S.bags.forEach(({hg}) => { hg.visible = true; }); put(S.sign, .15, 0, -2.6, -.05, -.05, 0, .9); const k = cl((t - e.c0) / (e.zero - e.c0)), v = 90 * (1 - k), n = Math.max(0, Math.ceil(v)), f = String(n).padStart(2, '0'); S.board([['open', 'OPEN', 'SHUT', t - e.zero + .05], ['left', 'DAYS LEFT', 'DAYS LEFT', 0], ['num', f, f, 0]]); if (k > 0 && k < 1) { S.sign.userData.num[1].scale.y = .35 + .65 * abs(cos(t * 60)); S.sign.userData.num[0].scale.y = v % 10 > 8.5 ? .4 : 1; }
       put(S.coins, -2.95, 0, 1.0, 0, .5, 0, .44); put(S.bell, 2.9, 0, .6, 0, 0, 0, .7);
       const gap = (e.zero - e.c0) / 3; S.banners.forEach((b, i) => { const at = e.c0 + i * gap, a = back((t - at) / .4); if (t > at) { const above = S.banners.reduce((q, _, j) => q + (j > i ? out((t - e.c0 - j * gap) / .35) : 0), 0); put(b, .35, 9.75 + (1 - a) * 6 - above * .34, 2.4 - above * 1.1, -.2, -.05, 0, .98); } }); }
@@ -79,7 +79,7 @@ const F = {
     const rest = [3.4, -6.2, 1.2, PI / 2 - .5, 0, -.55, .62], over = (i, h) => [P[i][0], P[i][1] - .42, .14 + h, PI / 2, 0, P[i][5] + .055, .98]; const ks = [[.2, [7, -9, 6, PI / 2 - .5, 0, -.55, .62]], [e.s0 - 1.1, rest]]; st.forEach((x, i) => { const u = over(i, 3.6), v = [6.2, P[i][1] - 4.6, 2.6, PI / 2 - .5, 0, -.55, .62]; u[0] += 2.6; u[1] -= 2.2; u[3] -= .35; ks.push([x - .32, u], [x, over(i, 0)], [x + .1, over(i, 0)], [x + .65, v]); if (i < 2) ks.push([st[i + 1] - 1.0, rest]); }); ks.push([e.s2 + 1.5, [8, -9, 6, PI / 2 - .5, 0, -.55, .62]]);
     let q = keys(t, ks); for (let i = 0; i < 3; i++) if (t > st[i] - .32 && t < st[i]) q = lerpA(ks.find((k) => k[0] === st[i] - .32)[1], over(i, 0), inn((t - st[i] + .32) / .32)); pose(S.stamp, q); return {focus: S.cam.position.length() * .98, dof: .4}; },
   end(S, t, e, D) {
-    const k = io((t - .2) / 1.4), s = io((t - e.slot + .3) / 1.1); cam(S, keys(t, [[0, [-1.2, 5.9, 18.5, 0, 5.9, 0, 34]], [e.card, [-.4, 5.6, 21, 0, 5.6, 0, 34]], [D, [-.1, 5.6, 20.2, 0, 5.6, 0, 34]]]), t); sway(S, t);
+    const k = io((t - .2) / 1.4), s = io((t - e.slot + .3) / 1.1); cam(S, keys(t, [[0, [-1.2, 5.9, 18.5, 0, 5.9, 0, 34]], [e.card, [-.4, 5.6, 21, 0, 5.6, 0, 34]], [D, [.5, 5.7, 18.6, 0, 5.75, 0, 34]]]), t); sway(S, t);
     S.draw(S.phone.userData.scr, {rowHot: 0}); const p = put(S.phone, 0, mix(-9, -.05, out(t / 1.1)) - hit(t, e.slot + .75, .3) * .12, 7, -.3, .3 + sin(t * .5) * .05, .03, .62); S.phone.userData.lamp.intensity = 6; p.updateMatrixWorld();
     const h = S.V(.1, mix(9.6, 4.2, s) + sin(t * 1.1) * .06 * (1 - s), 0).applyMatrix4(p.matrixWorld); put(S.ticket, h.x, h.y + (1 - out(t / .9)) * 6, h.z, p.rotation.x, p.rotation.y, p.rotation.z + .06 * (1 - s), .46); if (s >= 1) S.ticket.visible = false;
     return {focus: 13.4, dof: 1.3}; },
