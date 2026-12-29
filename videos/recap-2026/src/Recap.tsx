@@ -87,7 +87,7 @@ const STAMPS:[number,string][] = [[36,'February'],[61,'March'],[67,'April'],[80,
 const Month = () => { const f = useF(); if (f < B(36) || f >= B(196) || inR(f, [[78,80],[129,130],[154,156.5],[172,188]])) return null; let k = 0; STAMPS.forEach(([n], i) => { if (f >= B(n)) k = i; });
   const a = B(STAMPS[k][0]), p = tw(f, a, 13), q = tw(f, a + 14, 16, 0, 1, io), lime = inR(f, [[103,109],[188,196]]), ink = lime ? C.ink : C.text;
   const shade = !lime && !inR(f, [[61,67],[85,103],[109,122]]);
-  return <>{shade && <Fill style={{background:'radial-gradient(1100px 480px at 0 0, rgba(5,7,4,.95) 20%, rgba(5,7,4,0))'}} />}<div style={abs({left:110, top:70, transform:`scale(${1.75 - .75*q})`, transformOrigin:'0 0', display:'flex', alignItems:'center', gap:24, filter:lime ? undefined : 'drop-shadow(0 4px 22px rgba(0,0,0,.6))'})}>
+  return <>{shade && <Fill style={{background:'radial-gradient(1100px 480px at 0 0, rgba(5,7,4,.95) 20%, rgba(5,7,4,0))'}} />}<div style={abs({left:110, top:70, transform:`scale(${1 + ([67,103,114].includes(STAMPS[k][0]) ? .12 : .75)*(1 - q)})`, transformOrigin:'0 0', display:'flex', alignItems:'center', gap:24, filter:lime ? undefined : 'drop-shadow(0 4px 22px rgba(0,0,0,.6))'})}>
     <div style={{width:14, height:92*p, borderRadius:7, background:lime ? C.ink : C.lime}} />
     <div style={{height:124, overflow:'hidden', fontWeight:800, fontSize:100, lineHeight:1.18, letterSpacing:-3, color:ink}}><div style={{transform:`translateY(${(1 - p)*110}%)`}}>{STAMPS[k][1]}</div></div></div></>; };
 /** March: the headlines. */
