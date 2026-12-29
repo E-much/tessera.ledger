@@ -1,0 +1,9 @@
+node_modules/
+bundle.js
+fr/
+st/
+out/
+*.wav
+*.log
+# owner's phone screenshots and song: never commit (this repo is public)
+pub/
