@@ -1,6 +1,6 @@
 # act 0
 street 0202_access 2.92 4.4 0.32
-hand 0202_access 31.05 4.2 0.32
+hand 0202_access 31.78 4.2 0.15 mi
 chan1 1125_chan 51.0 5 1 1536:864:110:0
 chan2 1125_chan 61.05 4.7 1 1500:844:50:20
 # title montage

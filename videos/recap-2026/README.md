@@ -6,4 +6,4 @@
 - `scripts/shots.txt`: every shot, with its source video, in-point and speed
 - `scripts/cut.sh` → `audio.py <song file>` → `npx remotion bundle src/index.ts --public-dir=build/public --out-dir=build/bundle` → `render.sh`
 
-Not in the repo: the song, and the source videos and photos from @Tessera_PE's X posts. Put the videos in `build/hq/` and the photos in `build/public/p/`, and copy `brand-kit/fonts` and `brand-kit/company-logos` into `build/public/`. The song is copyrighted, so check the rights before posting.
+Not in the repo: the finished video (83 MB), the song, and the source videos and photos from @Tessera_PE's X posts. Put the videos in `build/hq/` and the photos in `build/public/p/`, and copy `brand-kit/fonts` and `brand-kit/company-logos` into `build/public/`. The song is copyrighted, so check the rights before posting.

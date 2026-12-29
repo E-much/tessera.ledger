@@ -79,7 +79,7 @@ const Quests = () => { const f = useF(), z = tw(f, B(188), 24); return <Shot a={
   <div style={abs({right:140, top:120, width:760, height:760, borderRadius:64, overflow:'hidden', boxShadow:'0 60px 110px rgba(15,30,5,.45)', transform:`perspective(1800px) rotateY(${-22 + 14*z + Math.sin(f/30)*3}deg) rotateX(6deg) scale(${.8 + .2*z})`})}>
     {f < B(191) ? <Clip id="key" a={B(188)} /> : <Clip id="quest" a={B(191)} />}</div></Shot>; };
 
-const App = () => { const f = useF(), a = B(176), z = keys(f, [[a,1],[B(178.5),1],[B(180),1.75],[B(182),1.75],[B(182)+1,1.5],[B(186),1.12]]), first = f < B(182);
+const App = () => { const f = useF(), a = B(176), z = keys(f, [[a,1],[B(178.5),1],[B(180),1.75],[B(182),1.75],[B(182)+1,1.4],[B(184),1]]), first = f < B(182);
   return <Shot a={a} b={B(188)} i="slam" o="panL" drift={0}><Fill style={{transformOrigin:first ? '72% 52%' : '76% 60%', transform:`scale(${z})`}}>{first ? <Clip id="app1" a={a} /> : <Clip id="app2" a={B(182)} />}</Fill></Shot>; };
 
 const flash:[string,number][] = [['rocket2',210],['hk2',211],['kphone',212],['case',213],['l1',214],['l8',215],['b2',216],['b7',217],['v',218]];
