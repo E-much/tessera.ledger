@@ -62,7 +62,7 @@ const Phone:React.FC<{a:number}> = ({a}) => { const f = useF(), p = pop(f, a, 16
     <div style={{height:62, display:'flex', justifyContent:'space-between', alignItems:'center', padding:'8px 44px 0', fontWeight:700, fontSize:24, color:'#fff'}}><span>9:14</span><svg width="42" height="20" viewBox="0 0 42 20"><rect x="1" y="1" width="35" height="18" rx="6" fill="none" stroke="#fff" strokeOpacity=".5" strokeWidth="2" /><rect x="4" y="4" width="27" height="12" rx="3" fill="#fff" /><rect x="38" y="6" width="3" height="8" rx="1.5" fill="#fff" fillOpacity=".5" /></svg></div>
     <div style={abs({left:186, top:14, width:160, height:42, borderRadius:21, background:'#0a0a0a', border:'1px solid #1d1d1d'})} />
     <div style={{height:70, display:'flex', alignItems:'center', padding:'0 26px', gap:30, borderBottom:'1px solid #2F3336', fontWeight:700, fontSize:28, color:'#fff'}}><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round"><path d="M20 12H4M11 5l-7 7 7 7" /></svg>Post</div>
-    <div style={{width:640, transformOrigin:'0 0', transform:`scale(${532/640})`}}><Post k="spacex" pic={580} lines={1} bare /></div></div></div></div></Mid>; };
+    <div style={{width:640, transformOrigin:'0 0', transform:`scale(${532/640})`}}><Post k="spacex" pic={485} lines={1} bare /></div></div></div></div></Mid>; };
 
 const Title = () => { const f = useF(), a = K(0), b = K(3); if (f < a || f >= b) return null; const k = b - 14, o = tw(f, k, 14, 0, 1, inn), ids = ['t1','t2','t3','t4'];
   return <Fill style={{background:'#000'}}>{ids.map((id, i) => f >= K(i*.75) && f < K(i*.75 + .75) && <Fill key={id}><Clip id={id} a={K(i*.75)} style={{filter:'brightness(1.35) saturate(1.2)'}} /></Fill>)}
@@ -122,7 +122,7 @@ const Bars = () => { const f = useF(), h = keys(f, [[K(0),84],[K(0)+12,0],[N(80)
 /** A run of quick shots: [clip, start, end] in bars or beats. */
 const Run:React.FC<{l:readonly (readonly [string,number,number])[]; u:(n:number)=>number; drift?:number}> = ({l, u, drift = .13}) => <>{l.map(([id, n, m]) => <Foot key={id + n} id={id} a={u(n)} b={u(m)} drift={drift} />)}</>;
 const HK = ['hk4','hk2','hk3','hk8','hk5','hk7','hk6','hk9'].map((id, i) => [id, 13 + i*.5, 13.5 + i*.5] as const);
-const FLASH = ['rk','j1','hk2','l8','case2','b2','j3','b7'].map((id, i) => [id, 68 + i*.75, 68.75 + i*.75] as const);
+const FLASH = ['rk','hk3','hk2','l8','case2','b2','l2','b7'].map((id, i) => [id, 68 + i*.75, 68.75 + i*.75] as const);
 
 export const Recap = () => { const f = useF(); return <Fill style={{background:'#000', fontFamily:'Outfit', color:C.text, overflow:'hidden'}}>
   <Shake at={[...[0,3,6,10,13,17,23,28,31.5,34,41,46,47,51,55,57.5,60].map(K), ...[0,38.5,41,48,59,62,65,75].map(N)]} amp={10}>
@@ -135,7 +135,7 @@ export const Recap = () => { const f = useF(); return <Fill style={{background:'
   <At a={S(13.86)} b={K(0)} out={1}><Mid><Mark size={300} a={S(13.86)} /></Mid></At>
   <Title />
   {/* January */}
-  <Foot id="j1" a={K(3)} b={K(4.9)} pre={0} /><Run u={K} l={[['j2',4.9,5.45],['j3',5.45,6]]} />
+  <Foot id="jan" a={K(3)} b={K(6)} pre={0} />
   <Cap a={K(4)} b={K(6)} tag="THE PROMISE" t="35% of protocol revenue,|shared with *users*" size={130} />
   {/* February */}
   <Foot id="rk" a={K(6)} b={K(10)} pre={0} drift={.14} /><Cap a={K(7.1)} b={K(10)} tag="FEBRUARY 12" t="The first token" size={190} />
