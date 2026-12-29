@@ -16,7 +16,7 @@ D={s['id']:round((scenes[i+1]['at'] if i<8 else 120)-s['at'],3) for i,s in enume
 B=60/104
 ev=dict(hook=dict(note=cue('hook','share',0,.1),row=cue('hook','token',1),c0=cue('hook','worthless',0,-.15),c1=cue('hook','stop',0,-.15),c2=cue('hook','nobody',0,-.15),away=cue('hook','all',0),zoom=D['hook']-1.9),
  ticket=dict(coats=cue('ticket','shares'),tick=cue('ticket','token'),own=cue('ticket','own'),contract=cue('ticket','contract'),slice=cue('ticket','slice')),
- sale=dict(b0=cue('sale','selling',0,-.5),b1=cue('sale','selling',0,.35),b2=cue('sale','starts',0,.6),all=cue('sale','all'),dome=cue('sale','nobody',0,-.45),tag=cue('sale','t-spacex',0,-.35),down=cue('sale','claims'),out=D['sale']-2.35,l0=D['sale']-1.75,l1=D['sale']-1.3,l2=D['sale']-.8),
+ sale=dict(b0=cue('sale','selling',0,-.5),b1=cue('sale','selling',0,.35),b2=cue('sale','starts',0,.6),all=cue('sale','all'),cash=cue('sale','cash'),dome=cue('sale','nobody',0,-.45),tag=cue('sale','t-spacex',0,-.35),down=cue('sale','claims'),out=D['sale']-2.35,l0=D['sale']-1.75,l1=D['sale']-1.3,l2=D['sale']-.8),
  newjob=dict(coins=cue('newjob','all'),flip=cue('newjob','cash',0,-.1),share=cue('newjob','share')),
  clock=dict(num=cue('clock','90',0,-.35),open=cue('clock','open',1,-.1),num2=cue('clock','90',1,-.3)),
  paid=dict(touch=cue('paid','claim',0,-.3),burn=cue('paid','gets',0,-.1),home=cue('paid','existing',0,.75),usdc=cue('paid','usdc'),usdt=cue('paid','usdt'),pick=cue('paid','picks')),

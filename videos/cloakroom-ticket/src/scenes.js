@@ -33,9 +33,9 @@ const F = {
   sale(S, t, e, D) {
     sway(S, t, .012 + .06 * hit(t, e.all, 1.6)); const B = [e.b0, e.b1, e.b2, e.b0, e.b1, e.b2, e.l0, e.l1, e.l2, e.l2, e.l2]; B.forEach((at, i) => leave(S, i, t, at));
     const tg = back((t - e.tag) / .8), up = inn((t - e.out) / .5), dn = io((t - e.down + .2) / .7) * (1 - io((t - e.out) / .6)), tz = io((t - e.tag) / 1.2) * (1 - io((t - e.out) / .7));
-    const lk = io((t - e.all + 1) / 1.6) * (1 - io((t - e.dome + .8) / 1.0)); const base = lerpA(lerpA(CAM.sale, [2.6, 9.6, 18.8, 1.3, 4.7, -4, 41], lk), [.1, 9.6, 18.9, -.5, 3.95, -3, 41], tz * (1 - dn)); cam(S, lerpA(base, [0, 9.4, 18.2, -.9, 2.5, -2, 40], dn), t, hit(t, e.dome + .32, .4) * .5);
+    const base0 = keys(t, [[e.all - 1.1, CAM.sale], [e.all + .2, [2.7, 9.6, 20.6, 2.5, 3.9, -4, 41]], [e.cash - .75, [2.9, 9.6, 20.2, 2.7, 3.9, -4, 41]], [e.cash + .15, [-1.0, 6.6, 12.4, -1.8, .1, -1.4, 41]], [e.dome - .15, [-1.3, 6.5, 11.8, -1.85, .1, -1.4, 41]], [e.dome + .75, CAM.sale]]), base = lerpA(base0, [.1, 9.6, 18.9, -.5, 3.95, -3, 41], tz * (1 - dn)); cam(S, lerpA(base, [0, 9.4, 18.2, -.9, 2.5, -2, 40], dn), t, hit(t, e.dome + .32, .4) * .5);
     const x = mix(0, -1.9, io(t / 1.2)); if (t < .7) pose(S.ticket, [TK.up[0], TK.up[1] + 9 * inn(t / .6), ...TK.up.slice(2)]);
-    put(S.coins, x, 0, -1.4, 0, .3, 0, .84); const T = [e.b0, e.b1, e.b2, e.l0, e.l1, e.l2]; S.setCoins((r) => { if (r < .26) return 0; const k = (r - .26) / .74 * 6, i = Math.floor(k); return fall(t, T[i] + .35 + (k - i) * .5); });
+    put(S.coins, x, 0, -1.4, 0, .3, 0, .84); const T = [e.b0, e.b1, e.cash - .55, e.l0, e.l1, e.l2]; S.setCoins((r) => { if (r < .26) return 0; const k = (r - .26) / .74 * 6, i = Math.floor(k); return fall(t, T[i] + .35 + (k - i) * .5); });
     const d = fall(t, e.dome, 11, .34); const lift = io((t - e.l0 + .7) / .5) * (1 - io((t - e.l2 - .35) / .4)); if (d !== null) put(S.dome, x, d + lift * 7, -1.4, 0, 0, 0, .82);
     if (t > e.tag && up < 1) put(S.tag, -1.2, 8.6 + (1 - tg) * 9 + up * 9, -5.2, 0, .1 + sin(t * 1.4) * .05, .02 + sin((t - e.tag) * 5) * .16 * exp(-(t - e.tag) * 1.3), 1.16);
     return {focus: S.dist(S.coins) + .5, dof: .25}; },

@@ -24,7 +24,7 @@ def S(i,t,g=.3,a=0,b=None,rev=False):
 S(1490,.0,.10); S(951,T('hook','note',.05),.30)
 for c in ('c0','c1','c2'): S(1492,T('hook',c,-.12),.13); S(2380,T('hook',c,.12),.2)
 S(1490,T('hook','away'),.12); S(1493,T('hook','zoom',.2),.12); S(1530,at['ticket']+.1,.25); S(1530,T('ticket','tick',-.2),.18); S(1104,T('ticket','own'),.12); S(1530,T('ticket','contract',.2),.16); S(1993,T('ticket','slice',.35),.3); S(1939,T('ticket','slice',.75),.22)
-for b in ('b0','b1','b2','l0','l1','l2'): S(1490,T('sale',b),.15 if b!='l2' else .24); S(1993,T('sale',b,.75),.26); S(1939,T('sale',b,1.0),.2)
+for b in ('b0','b1','b2','l0','l1','l2'): S(1490,T('sale',b),.15 if b!='l2' else .24); c=T('sale','cash',-.55) if b=='b2' else T('sale',b); S(1993,c+.75,.26); S(1939,c+1.0,.2)
 S(2183,T('sale','dome',.32),.34); S(1492,T('sale','tag',-.1),.12); S(1530,T('sale','tag',.25),.22); S(1492,T('sale','out',.1),.1)
 S(1490,at['newjob']+.35,.14); S(1989,T('newjob','coins'),.2); S(1104,T('newjob','flip',-.3),.32); S(2380,T('newjob','flip',.02),.3); S(1939,T('newjob','share',-.3),.22)
 def flaps(t,n,g=.2):
