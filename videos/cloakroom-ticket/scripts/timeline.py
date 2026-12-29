@@ -1,12 +1,12 @@
 # Cuts the voice take into scenes, spaces it to exactly 2:00 and writes src/timeline.json (scene times + word timings).
 import json,re,math
-d=json.load(open('voice/voice-jessica.json'))['alignment']; ch=d['characters']; S=d['character_start_times_seconds']; E=d['character_end_times_seconds']
-ids='hook ticket sale newjob clock paid late answers end'.split(); gaps=[.7,.9,.9,2.1,.9,1.4,2.1,2.1,1.0]
-txt=[re.sub(r'^\d\. \*\*.*?\*\* ','',l) for l in open('SCRIPT.md').read().split('\n') if re.match(r'\d\. ',l)]; full=''.join(ch); p=0; scenes=[]; words=[]; t=0
+V=json.load(open('voice/voice-jessica-words.json'))  # measured by scripts/align.py
+ids='hook ticket sale newjob clock paid late answers end'.split(); gaps=[.7,1.1,1.1,2.3,1.1,1.6,2.3,2.3,1.3]
+txt=[re.sub(r'^\d\. \*\*.*?\*\* ','',l) for l in open('SCRIPT.md').read().split('\n') if re.match(r'\d\. ',l)]; p=0; scenes=[]; words=[]; t=0
 for k,(i,x) in enumerate(zip(ids,txt)):
-    a=full.index(x,p); b=a+len(x); p=b; src0=max(0,S[a]-.06); src1=E[b-1]+.12; start=t+gaps[k]; 
+    w=V[p:p+len(x.split())]; assert [a['w'] for a in w]==x.split(); p+=len(w); src0=max(0,w[0]['s']-.06); src1=w[-1]['e']+.16; start=t+gaps[k]
     scenes.append(dict(id=i,voice=round(start,3),src=[round(src0,3),round(src1,3)]))
-    for m in re.finditer(r'\S+',x): words.append(dict(w=m.group(),s=round(start+S[a+m.start()]-src0,3),e=round(start+E[a+m.end()-1]-src0,3),sc=k))
+    for a in w: words.append(dict(w=a['w'],s=round(start+a['s']-src0,3),e=round(start+a['e']-src0,3),sc=k))
     t=start+src1-src0
 print('voice ends',round(t,2)); at=[0]+[round(s['voice']-.35,3) for s in scenes[1:]]
 for s,a in zip(scenes,at): s['at']=a
