@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import * as T from './textures.js'; import * as O from './objects.js'; import {makePost} from './post.js';
 const V = (...a) => new THREE.Vector3(...a);
-export const CARDS = [['WORTHLESS?', "ONLY IF YOU'RE LATE"], ['GONE?', "ONLY ONCE YOU'RE PAID"], ['NOBODY KNOWS?', 'SEE TERMS, SECTION 2.2']];
+export const CARDS = [['WORTHLESS?', "NOT IF YOU CLAIM IN TIME"], ['GONE?', "BURNED WHEN YOU CLAIM"], ['NOBODY KNOWS?', 'SEE TERMS, SECTION 2.2']];
 export const createStage = (canvas, w, h) => {
   const r = new THREE.WebGLRenderer({canvas, antialias: false, preserveDrawingBuffer: true, powerPreference: 'high-performance'}); r.setPixelRatio(1); r.setSize(w, h, false); r.shadowMap.enabled = true; r.shadowMap.type = THREE.PCFSoftShadowMap; r.toneMapping = THREE.NoToneMapping; r.outputColorSpace = THREE.LinearSRGBColorSpace;
   const scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(34, w / h, .5, 90), post = makePost(r, w, h), m = O.makeMats(); scene.background = new THREE.Color('#050b08');
