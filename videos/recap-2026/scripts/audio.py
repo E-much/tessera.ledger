@@ -24,15 +24,15 @@ two *= (env([(0,0),(DROP-.07,0),(DROP-.03,1),(DROP+43,1),(DROP+46,1.4),(D-3.5,1.
 music = one + two
 F = 'highpass=f=85,afftdn=nr=10:nf=-45,equalizer=f=3200:t=q:w=1.2:g=2.5,acompressor=threshold=-24dB:ratio=3:attack=6:release=120:makeup=2'
 # source, pieces kept (pauses tightened), time on screen
-V = [('p_access',[(11.66,15.7)],1.35),('1125_chan',[(321.68,325.95)],5.555),
-     ('ceo_spacex',[(.2,5.25),(6.02,7.34),(7.7,8.55),(9.08,11.25)],g(6.6)),('ceo_spacex',[(17.38,22.82)],g(24.15)),('ceo_access',[(12.58,15.6)],B(80.6))]
+V = [('p_access',[(11.42,15.55)],1.15),('1125_chan',[(321.555,325.86)],5.43),
+     ('ceo_spacex',[(.172,5.25),(6.02,7.34),(7.7,8.55),(9.08,11.25)],g(6.6)),('ceo_spacex',[(17.38,22.82)],g(24.15)),('ceo_access',[(12.55,15.62)],B(80.6))]
 vo = np.zeros((N,2)); duck = np.ones(N)
 for src,parts,at in V:
     ys = []
     for a,b in parts:
-        y = load(f'build/hq/{src}.mp4', a, b-a, F, 1)[:,0]; k = int(.025*SR); y[:k] *= np.linspace(0,1,k); y[-k:] *= np.linspace(1,0,k); ys += [y, np.zeros(int(.09*SR))]
+        y = load(f'build/hq/{src}.mp4', a, b-a, F, 1)[:,0]; k, e = int(.03*SR), int(.07*SR); y[:k] *= np.sin(np.linspace(0,np.pi/2,k)); y[-e:] *= np.cos(np.linspace(0,np.pi/2,e)); ys += [y, np.zeros(int(.09*SR))]
     y = np.concatenate(ys[:-1]); fr = np.sqrt((y[:len(y)//960*960].reshape(-1,960)**2).mean(1)); y *= .19/np.sqrt((fr[fr > np.percentile(fr,45)]**2).mean())
-    i = int(at*SR); d = len(y)/SR; dip = .24 if at < 120 else .42; vo[i:i+len(y)] += y[:,None]; duck = np.minimum(duck, np.interp(t,[at-.4,at,at+d-.1,at+d+.6],[1,dip,dip,1])); print(f'{at:6.2f}-{at+d:6.2f} {src}')
+    i = int(at*SR); d = len(y)/SR; dip = .24 if at < 120 else .42; vo[i:i+len(y)] += y[:,None]; duck = np.minimum(duck, np.interp(t,[at-.7,at-.05,at+d-.1,at+d+.7],[1,dip,dip,1])); print(f'{at:6.2f}-{at+d:6.2f} {src}')
 m = np.tanh((music*duck[:,None] + vo*1.25)*1.05)*.92
 p = subprocess.Popen(['ffmpeg','-v','error','-y','-f','f32le','-ac','2','-ar',str(SR),'-i','-','-c:a','pcm_s24le','build/audio.wav'],stdin=subprocess.PIPE); p.communicate(m.astype(np.float32).tobytes())
 print([round(20*np.log10(np.sqrt((m[i*SR*5:(i+1)*SR*5]**2).mean())+1e-9)) for i in range(36)], float(np.abs(m).max()))
