@@ -48,7 +48,7 @@ export const makeCard = (canvas, w = 6, h = 3) => { const g = new THREE.Group(),
 
 // window-light reflections that slide across the glass as the phone tilts
 const glassMat = () => new THREE.ShaderMaterial({transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, vertexShader: 'varying vec3 n,v;varying vec2 u;void main(){vec4 p=modelViewMatrix*vec4(position,1.);n=normalize((modelMatrix*vec4(normal,0.)).xyz);v=normalize((modelMatrix*vec4(position,1.)).xyz-cameraPosition);u=uv;gl_Position=projectionMatrix*viewMatrix*modelMatrix*vec4(position,1.);}',
-  fragmentShader: `varying vec3 n,v;varying vec2 u;void main(){vec3 N=normalize(n),V=normalize(v),r=reflect(V,N);float f=.05+.95*pow(1.-max(dot(-V,N),0.),4.); float d=r.x*.8+r.y*.55; float a=smoothstep(.30,.36,d)*smoothstep(.66,.60,d); float b=smoothstep(.72,.75,d)*smoothstep(.86,.83,d); float w=smoothstep(-.2,.9,r.y); vec3 c=vec3(1.,.86,.66)*.6*(a*.9+b*.7+w*.25)*(.055+f*.8); gl_FragColor=vec4(c,1.);}`});
+  fragmentShader: `varying vec3 n,v;varying vec2 u;void main(){vec3 N=normalize(n),V=normalize(v),r=reflect(V,N);float f=.05+.95*pow(1.-max(dot(-V,N),0.),4.); float d=r.x*.8+r.y*.55; float a=smoothstep(.30,.36,d)*smoothstep(.66,.60,d); float b=smoothstep(.72,.75,d)*smoothstep(.86,.83,d); float w=smoothstep(-.2,.9,r.y); vec3 c=vec3(1.,.86,.66)*.6*(a*.62+b*.6+w*.12)*(.055+f*.8); gl_FragColor=vec4(c,1.);}`});
 export const makePhone = (m) => {
   const g = new THREE.Group(), W = 7.3, H = 15.2, R = 1.12, D = .62;
   const frame = mesh(new THREE.ExtrudeGeometry(roundShape(W, H, R), {depth: D, bevelEnabled: true, bevelSize: .09, bevelThickness: .09, bevelSegments: 5, curveSegments: 24}), m.titanium, 0, 0, -D / 2); g.add(frame);

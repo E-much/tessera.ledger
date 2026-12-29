@@ -1,0 +1,7 @@
+// node scripts/render.mjs [part …]  -> build/parts/NN.mp4 (300 frames each). Finished parts are skipped, so it can resume.
+import {bundle} from '@remotion/bundler'; import {selectComposition, renderMedia} from '@remotion/renderer'; import path from 'path'; import fs from 'fs';
+const N = 300, chromiumOptions = {gl: 'swangle'}, browserExecutable = '/opt/pw-browsers/chromium'; fs.mkdirSync('build/parts', {recursive: true});
+const serveUrl = await bundle({entryPoint: path.resolve('src/index.js'), publicDir: path.resolve('public')}), composition = await selectComposition({serveUrl, id: 'Main', browserExecutable, chromiumOptions});
+const want = process.argv.slice(2).map(Number), all = [...Array(Math.ceil(composition.durationInFrames / N)).keys()];
+for (const p of want.length ? want : all) { const f = `build/parts/${String(p).padStart(2, '0')}.mp4`; if (fs.existsSync(f)) continue; const t = Date.now();
+  await renderMedia({serveUrl, composition, codec: 'h264', crf: 15, x264Preset: 'medium', pixelFormat: 'yuv420p', colorSpace: 'bt709', imageFormat: 'jpeg', jpegQuality: 97, muted: true, frameRange: [p * N, Math.min(composition.durationInFrames, (p + 1) * N) - 1], outputLocation: f + '.tmp.mp4', concurrency: 3, browserExecutable, chromiumOptions, timeoutInMilliseconds: 240000, logLevel: 'error'}); fs.renameSync(f + '.tmp.mp4', f); console.log('part', p, Math.round((Date.now() - t) / 1000) + 's'); }

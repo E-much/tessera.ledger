@@ -1,2 +1,0 @@
-// Captions for the approval stills. The film itself uses word timings from the recorded voice.
-export const STILL_CAPTIONS = {hook: {words: ['nobody', 'know', 'yet?'], hot: 0}, ticket: {words: ['is', 'the', 'ticket'], hot: 2}, sale: {words: ['Take', 'T-SpaceX.'], hot: 1}, newjob: {words: ['good', 'for', 'cash.'], hot: 2}, clock: {words: ['90', 'days', 'to', 'claim.'], hot: 0}, paid: {words: ['token', 'gets', 'burned,'], hot: 2}, late: {words: ['you', "can't", 'redeem'], hot: 1}, answers: {words: ['section', '2.2'], hot: 1}, end: {words: ['that', 'start', 'date,'], hot: 1}};
