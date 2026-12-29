@@ -1,7 +1,7 @@
 import {clamp,lerp,out,io,sm,tw,spring,T} from './util.js';
 export const W=1290,H=2796,S=1.5;
 export const IMG={};
-const names=['lock.png','home.png','homebg.png','tg.png','lockblur.png','tessera_mark.svg','solana.jpg','jupiter.jpg','phantom.jpg','meteora.jpg','tess.jpg',
+const names=['lock.png','home.png','homebg.png','tg.png','lockblur.png',
  ...['1f44b','1f4c8','1f4c9','1f680','1f514','26a1','1f440','2705'].map(e=>`e_${e}.png`)];
 export async function loadAssets(){
   await Promise.all(names.map(async n=>{const i=new Image();i.src='pub/'+n;await i.decode().catch(e=>{throw new Error('img '+n)});IMG[n]=i;}));
@@ -56,7 +56,8 @@ function island(c,t){
 }
 
 const BL='#3E9BFF',GR='#8E8E93';
-function avatar(c,x,y,r){c.save();c.beginPath();c.arc(x,y,r,0,7);c.clip();c.drawImage(IMG['tess.jpg'],x-r,y-r,2*r,2*r);c.restore();}
+const TGC=[['#ff9a6b','#e8505b'],['#7ec8f8','#3d8bf2'],['#9be08a','#46ba43'],['#b79cf5','#7a5fe0'],['#ffcf6b','#f29a2e']];
+function avatar(c,x,y,r,l='T',k=0){const g=c.createLinearGradient(0,y-r,0,y+r);g.addColorStop(0,TGC[k][0]);g.addColorStop(1,TGC[k][1]);c.fillStyle=g;c.beginPath();c.arc(x,y,r,0,7);c.fill();txt(c,l,x,y+r*.33,r*.92,600,'#fff','center',0);}
 function circImg(c,i,x,y,r){c.save();c.beginPath();c.arc(x,y,r,0,7);c.clip();c.drawImage(IMG[i],x-r,y-r,2*r,2*r);c.restore();}
 function keyboard(c,y,press){ // dark iOS keyboard
   c.fillStyle='#1b1b1d';rr(c,0,y,W,H-y+60,60);c.fill();
@@ -85,10 +86,10 @@ function chats(c,t){
   else{c.globalAlpha=s*2-1;let w=0;if(n){w=txt(c,q,96,sy+79,56,400,'#fff');}else txt(c,'Search',96,sy+79,54,400,'#6b6b70');
     if(t<T.result||Math.floor(t*2)%2){c.fillStyle=BL;rr(c,96+w+4,sy+30,6,60,3);c.fill();}txt(c,'Cancel',W-48,sy+79,52,400,BL,'right');c.globalAlpha=1;}
   // rows
-  const list=[['tg','Telegram','Photo','08:31'],['solana.jpg','Solana','Pinned message','07:40'],['jupiter.jpg','Jupiter','Video','06:12'],['phantom.jpg','Phantom','Photo','Mon'],['meteora.jpg','Meteora','Pinned message','Mon'],['','','','']];
+  const list=[['tg','Telegram','Photo','08:31'],[1,'Group chat','Photo','07:40'],[2,'Family','Voice message','06:12'],[3,'Work','Video','Mon'],[4,'Football','Photo','Mon']];
   const la=1-s;
   if(la>0){c.globalAlpha=la;list.forEach(([i,a,b,d],k)=>{if(!a)return;const y=490+k*228;
-    if(i==='tg')circImg(c,'tg.png',140,y+104,88);else circImg(c,i,140,y+104,88);
+    if(i==='tg')circImg(c,'tg.png',140,y+104,88);else avatar(c,140,y+104,88,a[0],i);
     txt(c,a,268,y+84,52,600);txt(c,b,268,y+152,47,400,GR);txt(c,d,W-48,y+80,44,400,GR,'right');c.fillStyle='#1e1e21';c.fillRect(268,y+226,W-268,2);});
     c.fillStyle='rgba(22,22,24,.97)';c.fillRect(0,H-250,W,250);[['person_crop_circle_fill','Contacts'],['phone_fill','Calls'],['chat_bubble_2_fill','Chats'],['gear_alt_fill','Settings']].forEach(([i,l],k)=>{const x=W*(k+.5)/4,col=k==2?BL:GR;txt(c,l,x,H-140,46,500,col,'center');});c.globalAlpha=1;}
   if(s>0){const r=tw(t,T.result-.02,.3);
@@ -104,7 +105,6 @@ export const BUB={x:36,y:1290,w:1010,h:0};
 {let h=60;for(const l of WELCOME)h+=l?92:44;BUB.h=h+66;}
 function chat(c,t){
   const g=c.createLinearGradient(0,0,W,H);g.addColorStop(0,'#120a10');g.addColorStop(.5,'#1a0c14');g.addColorStop(1,'#0c0a10');c.fillStyle=g;c.fillRect(0,0,W,H);
-  c.save();c.globalAlpha=.035;for(let i=0;i<9;i++)for(let j=0;j<5;j++)c.drawImage(IMG['tessera_mark.svg'],-1e4,0,1,1);c.restore();
   const st=t>=T.tapStart+.05, up=tw(t,T.tapStart+.08,.35,0,1,io);
   // description before Start
   if(up<1){c.save();c.globalAlpha=1-up;const y=1040,w=1010,x=(W-w)/2;c.fillStyle='rgba(38,38,42,.96)';rr(c,x,y,w,390,54);c.fill();

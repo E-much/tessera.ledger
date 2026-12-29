@@ -63,8 +63,7 @@ for i,a in enumerate([23,24.5,26,27.5]):
 add(whoosh(.6,.5),28.7,.35);add(whoosh(.8,.4,250,5500),31.0,.4,.3)
 add(whoosh(.85,.9,180,8000),33.6,.55)
 add(boom(1.8,120,34),35.0,.6)
-for i in range(9):add(click(1900+i*110,.03),35.12+i*.055,.22,(i-4)/6)
-add(whoosh(1.1,.5,1500,9000),37.1,.10)
+add(whoosh(1.0,.35,220,6000),34.86,.42,-.2)
 # light room on the effects
 ir=rg.standard_normal((int(.7*sr),2))*np.exp(-T(.7)*8)[:,None];ir/=np.sqrt((ir**2).sum(0));wet=np.stack([fftconvolve(sfx[:,c],ir[:,c])[:N] for c in(0,1)],1)
 mix=out*duck[:,None]*.80+(sfx+.16*wet)*.62
