@@ -13,3 +13,8 @@ Not in the repo (it is public): the lock and home screenshots and the song.
    and the emoji PNGs from `emoji-datasource-apple` as `e_<code>.png`.
 2. `python3 scripts/prep.py`, `npm run build`, `mkdir st`, check frames with `node render.mjs stills 0 12.5 23.6`, then `bash all.sh`.
 3. Convert the song to `track.wav` (44.1 kHz), run `python3 scripts/mix.py`, then join `fr/%05d.jpg` and `mix.wav` with ffmpeg.
+
+Colours: silver phone, near-black background, Tessera lime `#CFF991` for the price spike, alert glow and bot logo.
+
+Bot logo (`src/logo.js`): `npx esbuild src/logo.js --bundle --outfile=logo.bundle.js`, `mkdir logo`, `node logo.mjs`, `python3 scripts/logo_finish.py`,
+then copy `logo/bell-1024.png` to `pub/botpic.png` before rendering the ad.
