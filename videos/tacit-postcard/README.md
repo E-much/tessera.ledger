@@ -2,7 +2,7 @@
 
 1920x1080, 30 fps, 60 s. In 1903 anyone handling a postcard could read it, so secrets went in envelopes. Most crypto is still a postcard; Tacit is the envelope.
 
-`npm install`, then `bash render.sh "<song file>" <start second>`. Without a song it renders silent. Cuts are timed in beats: set `BPM` in `src/kit.tsx` to the song's tempo. `node stills.mjs build/bundle build/sheet 45` makes a contact sheet.
+`npm install`, then `bash render.sh "<song file>" <start second>`. Without a song it renders silent. The current cut uses Daryl Hall & John Oates, "Private Eyes" (remastered), from 16.02 s, so the chorus lands on the spy shots and returns on the logo; the song file itself is not in the repo. Cuts are timed in beats: set `BPM` in `src/kit.tsx` to the song's tempo. `node stills.mjs build/bundle build/sheet 45` makes a contact sheet.
 
 ## Sources
 - `public/clips`: American Mutoscope & Biograph, 1903, Library of Congress: Collecting Mail (00564547), Cancelling Machine (00564539), Routing Mail (00564567), Carriers Leaving Building (00564541), Carriers at Work (00564540).

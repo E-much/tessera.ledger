@@ -1,3 +1,4 @@
 node_modules/
 build/
 public/stock/
+out/*-with-song.mp4

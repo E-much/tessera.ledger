@@ -1,7 +1,7 @@
 import React from 'react';
 import {interpolate, useCurrentFrame} from 'remotion';
 import {B, C, Caption, Clip, Corners, Fill, OldFilm, Phone, Postcard, Say, Scene, Shot, TacitMark, Tap, abs, inn, io, out, pop, rnd, tw, useF} from './kit';
-export const FRAMES = B(118);
+export const FRAMES = 1800;
 const Mid:React.FC<{children:React.ReactNode; style?:React.CSSProperties}> = ({children, style}) => <Fill style={{alignItems:'center', justifyContent:'center', ...style}}>{children}</Fill>;
 const Desk:React.FC = () => <Fill style={{background:'radial-gradient(ellipse at 50% 42%, #4a4843, #1b1a18 75%)'}}><Corners /></Fill>;
 
@@ -56,12 +56,12 @@ const App:React.FC = () => { const f = useF(), d1 = B(4), snd = B(12), s1 = B(16
     <T a={24} b={34} t="Earn while|it *sits.*" sub="Private sends leave a small fee|in the pool. Holders share it." /></>; };
 
 const End:React.FC = () => { const f = useF(); return <><Mid style={{flexDirection:'column', gap:40, paddingBottom:50, transform:`scale(${1 + f*.00022})`}}>
-  <TacitMark size={170} style={{transform:`scale(${pop(f, 2)})`}} />
+  <TacitMark size={170} style={{transform:`scale(${pop(f, 2)*(1 + .05*Math.exp(-(f%B(2))/5))})`}} />
   <Say t="Stop sending *postcards.*" a={8} size={210} color={C.ink} hi={C.orange} align="center" />
   <div style={{fontFamily:'Sans', fontSize:46, color:C.card, background:C.ink, borderRadius:22, padding:'22px 54px 26px', opacity:tw(f, B(3), 10), transform:`translateY(${(1 - tw(f, B(3), 18))*40}px)`}}>tacit.finance</div></Mid>
   <div style={abs({left:0, right:0, bottom:58, textAlign:'center', fontFamily:'Sans', fontSize:27, color:C.grey, opacity:tw(f, B(4), 16)})}>Money going in or out of the pool still shows on-chain. Crypto is risky. Not financial advice.</div></>; };
 
-const Colour:React.FC = () => { const f = useF(), r = tw(f, 0, 20, 0, 1, io); return <Fill style={{clipPath:`circle(${105 + r*1300}px at 960px 793px)`}}><Paper /><Scene a={0} b={7}><Intro /></Scene><Scene a={7} b={41}><App /></Scene><Scene a={41} b={55}><End /></Scene></Fill>; };
+const Colour:React.FC = () => { const f = useF(), r = tw(f, 0, 20, 0, 1, io); return <Fill style={{clipPath:`circle(${105 + r*1300}px at 960px 793px)`}}><Paper /><Scene a={0} b={7}><Intro /></Scene><Scene a={7} b={41}><App /></Scene><Scene a={41} b={59}><End /></Scene></Fill>; };
 
 export const Film:React.FC = () => <Fill style={{background:'#000'}}>
   <Scene a={0} b={64}><OldFilm>
@@ -78,5 +78,5 @@ export const Film:React.FC = () => <Fill style={{background:'#000'}}>
     <Scene a={52} b={56}><Clip src="stock/hand.mp4" z={[1.05, 1.2]} /><Caption t="*Anyone* can look." size={196} a={1} /></Scene>
     <Scene a={56} b={64}><Envelope /></Scene>
   </OldFilm></Scene>
-  <Scene a={63} b={118}><Colour /></Scene>
+  <Scene a={63} b={122}><Colour /></Scene>
 </Fill>;

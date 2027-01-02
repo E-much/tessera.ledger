@@ -1,8 +1,8 @@
 import React from 'react';
 import {AbsoluteFill, Easing, Img, OffthreadVideo, Sequence, continueRender, delayRender, interpolate, spring, staticFile, useCurrentFrame} from 'remotion';
 
-// Every cut sits on a beat. Change BPM and OFFSET here to refit the film to the song file.
-export const BPM = 118, FPS = 30;
+// Every cut sits on a beat. BPM was measured from the song file; render.sh starts the song on a bar line.
+export const BPM = 121.04, FPS = 30;
 export const B = (b:number) => Math.round(b*60/BPM*FPS);
 export const C = {paper:'#E6E6E4', card:'#F1F1EF', ink:'#17181C', grey:'#5F6067', orange:'#F7931A', cream:'#EFE6D0', white:'#F7F4EC'};
 /** Dark corners, kept under the captions so they never dim a word. */
