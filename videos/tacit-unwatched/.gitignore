@@ -1,0 +1,11 @@
+node_modules/
+build/
+public/w1/
+public/w2/
+public/man1/
+public/man2/
+public/hack/
+public/street/
+public/wall/
+audio/sfx/
+out/*-with-song.mp4
