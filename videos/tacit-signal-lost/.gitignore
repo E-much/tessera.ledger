@@ -1,0 +1,15 @@
+node_modules/
+build/
+empty/
+public/atlas/
+public/soft/
+public/news/
+public/pay/
+public/bal/
+public/home/
+public/open/
+public/man1/
+public/man2/
+public/hack/
+audio/sfx/
+out/*-with-music.mp4
