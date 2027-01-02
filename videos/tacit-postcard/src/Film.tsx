@@ -11,7 +11,7 @@ const Mary:React.FC = () => { const f = useF(), p = tw(f, 0, 20); return <><Desk
 const Crypto:React.FC = () => { const f = useF(), p = tw(f, 0, 20), z = tw(f, B(4), 28, 0, 1, io);
   return <><Desk /><Mid><div style={{transform:`translate(${-60 + z*240}px,${130 - z*80}px) rotate(${3 - z*3}deg) scale(${(.94 + z*.31)*(1.25 - .25*p)})`, opacity:tw(f, 0, 5)}}><Postcard kind="crypto" a={8} /></div></Mid>
     <Fill style={{background:'linear-gradient(180deg, rgba(0,0,0,.86), rgba(0,0,0,.5) 17%, transparent 30%)', opacity:1 - z}} /><div style={abs({left:0, right:0, top:62, opacity:1 - z})}><Say t="Today, most crypto is *still* a postcard." size={126} align="center" /></div>
-    <div style={abs({right:40, bottom:30, fontFamily:'Sans', fontSize:24, color:'rgba(255,255,255,.6)'})}>Example payment</div></>; };
+    <div style={abs({left:40, bottom:30, fontFamily:'Sans', fontSize:24, color:'rgba(255,255,255,.6)'})}>Example payment</div></>; };
 
 /** Card drops into an envelope, the flap folds, Tacit's mark seals it. */
 const Envelope:React.FC = () => { const f = useF(), drop = tw(f, B(1), 24, 0, 1, io), flap = tw(f, B(3), 14, 0, 1, io), seal = B(5), sp = tw(f, seal - 5, 5, 0, 1, inn), W = 1120, H = 660, shut = flap > .5;
