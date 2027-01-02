@@ -41,15 +41,15 @@ export const Say:React.FC<{t:string; a?:number; size?:number; color?:string; hi?
     {l.split(' ').map((w, i) => { const p = tw(f, a + n++*step, 16), it = w.includes('*'); return <span key={i} style={{display:'inline-block', whiteSpace:'pre', fontStyle:it ? 'italic' : 'normal', color:it && hi ? hi : color, opacity:p, transform:`translateY(${(1 - p)*size*.4}px)`}}>{w.replace(/\*/g, '')}</span>; })}</div>)}</div>; };
 
 /** Caption over footage, on a soft shadow so it always reads. */
-export const Caption:React.FC<{t:string; a?:number; size?:number}> = ({t, a, size = 150}) => <><Corners /><Fill style={{background:'linear-gradient(0deg, rgba(0,0,0,.82) 0%, rgba(0,0,0,.45) 32%, transparent 58%)'}} /><div style={abs({left:120, bottom:96})}><Say t={t} a={a} size={size} /></div></>;
+export const Caption:React.FC<{t:string; a?:number; size?:number; step?:number}> = ({t, a, size = 150, step}) => <><Corners /><Fill style={{background:'linear-gradient(0deg, rgba(0,0,0,.82) 0%, rgba(0,0,0,.45) 32%, transparent 58%)'}} /><div style={abs({left:120, bottom:96})}><Say t={t} a={a} size={size} step={step} /></div></>;
 
 export const TacitMark:React.FC<{size:number; style?:React.CSSProperties}> = ({size, style}) => <svg viewBox="0 0 32 32" width={size} height={size} style={style}><circle cx="16" cy="16" r="16" fill="#0a0a0a"/><circle cx="16" cy="16" r="13" fill="none" stroke="#f4efe6" strokeWidth="2.5"/><path d="M17.5 7L13 22.5Q13 25 18 24" fill="none" stroke="#f7931a" strokeWidth="2.8" strokeLinecap="round" strokeLinejoin="round"/><path d="M10 11L21 11" stroke="#f7931a" strokeWidth="2.4" strokeLinecap="round"/></svg>;
 
 /** Back of a postcard, 1180 x 740. */
-export const Postcard:React.FC<{kind:'mary'|'crypto'; a?:number}> = ({kind, a = 0}) => { const f = useF(), m = kind === 'mary';
+export const Postcard:React.FC<{kind:'mary'|'crypto'; a?:number; at?:number[]}> = ({kind, a = 0, at}) => { const f = useF(), m = kind === 'mary';
   const L = m ? ['Dear Mary,', 'Got paid $40 today.', 'Hid it in the blue tin.', 'Don’t tell a soul!', 'Tom'] : ['From  0x7a3f…91c2', 'To    0xb04e…5d1a', 'Sent  2.5 ETH', 'Left  41.8 ETH'];
   const A = m ? ['Miss Mary', '12 Mill Lane'] : ['To: everyone', 'The internet'];
-  const wipe = (i:number) => ({clipPath:`inset(-30% ${100 - tw(f, a + i*9, 11, 0, 100, io)}% -30% -5%)`});
+  const wipe = (i:number) => ({clipPath:`inset(-30% ${108 - tw(f, at ? at[i] : a + i*9, at ? 20 : 11, 0, 108, io)}% -30% -5%)`});
   const font = {fontFamily:m ? 'Hand' : 'Type', fontSize:m ? 37 : 42, color:'#26241f', whiteSpace:'pre' as const};
   return <div style={{width:1180, height:740, background:`linear-gradient(120deg,#F3EBD7,${C.cream} 60%,#E2D6BA)`, borderRadius:8, position:'relative', boxShadow:'0 50px 110px rgba(0,0,0,.55)'}}>
     <div style={abs({top:30, left:0, right:0, textAlign:'center', fontFamily:'TacitSerif', fontSize:42, letterSpacing:12, color:'#5b5342'})}>POST CARD</div>
@@ -77,3 +77,6 @@ export const Shot:React.FC<{n:string; style?:React.CSSProperties}> = ({n, style}
 /** Finger tap. */
 export const Tap:React.FC<{x:number; y:number; a:number}> = ({x, y, a}) => { const f = useF(); if (f < a - 12 || f > a + 16) return null; const p = tw(f, a, 14), press = tw(f, a - 5, 5, 1, .78, io);
   return <><div style={abs({left:x - 30, top:y - 30, width:60, height:60, borderRadius:30, border:`2.5px solid ${C.orange}`, opacity:f >= a ? 1 - p : 0, transform:`scale(${.4 + p})`})} /><div style={abs({left:x - 15, top:y - 15, width:30, height:30, borderRadius:15, background:'rgba(23,24,28,.28)', border:'1.5px solid rgba(255,255,255,.8)', opacity:tw(f, a - 12, 6)*(1 - tw(f, a + 5, 10)), transform:`scale(${press})`})} /></>; };
+/** Sealed envelope, drawn at width w. */
+export const Env:React.FC<{w:number; style?:React.CSSProperties}> = ({w, style}) => <svg viewBox="0 0 1120 660" width={w} height={w*660/1120} style={{display:'block', ...style}}><rect width="1120" height="660" rx="12" fill="#DDD0B2" /><path d="M0 660L560 277L1120 660Z" fill="#E9DFC6" stroke="#C4B592" strokeWidth="3" /><path d="M0 0L560 397L1120 0Z" fill="#F3EAD4" stroke="#C4B592" strokeWidth="3" /><g transform="translate(455 278) scale(6.56)"><circle cx="16" cy="16" r="16" fill="#0a0a0a"/><circle cx="16" cy="16" r="13" fill="none" stroke="#f4efe6" strokeWidth="2.5"/><path d="M17.5 7L13 22.5Q13 25 18 24" fill="none" stroke="#f7931a" strokeWidth="2.8" strokeLinecap="round"/><path d="M10 11L21 11" stroke="#f7931a" strokeWidth="2.4" strokeLinecap="round"/></g></svg>;
+export const Coin:React.FC<{n:string; s:number; style?:React.CSSProperties}> = ({n, s, style}) => <Img src={staticFile(`app/coin-${n}.png`)} style={{width:s, height:s, borderRadius:'50%', boxShadow:`0 ${s*.12}px ${s*.25}px rgba(20,20,30,.3)`, ...style}} />;
