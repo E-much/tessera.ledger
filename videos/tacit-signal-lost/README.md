@@ -1,10 +1,11 @@
 # Tacit: "Signal Lost"
 
-68.5 s, 1920x1080, 30 fps. Payments seen through security cameras, a control room with people watching, the news, then every screen goes dark and Tacit opens in daylight.
+68.9 s, 1920x1080, 30 fps. Payments seen through security cameras, people watching a wall of screens, the news, every screen goes dark, then Tacit.
 
-- `src/cues.ts` scene and voice times. `src/wall.tsx` the 3D control room. `src/Film.tsx` all scenes.
-- `takes.py` records narrator takes (Parler-TTS mini v1.1, a described voice, nobody's real voice); `voices.py` lowers, shapes and cuts them into `audio/`. `audio/news-*.wav` are the two news voices (Kokoro).
+- `src/cues.ts` scene times. `src/wall.tsx` the 3D control room. `src/Film.tsx` everything before Tacit. `src/tacit.tsx` the Tacit part, taken from `../tacit-unwatched`.
+- Voices: `takes.py` and `voices.py` make the deep narrator (Parler-TTS mini v1.1, a described voice, nobody's real voice). `voice-normal.py audio` makes the normal voice used once Tacit is introduced (Kokoro). `audio/news-*.wav` are the two news voices (Kokoro).
+- `footage/`: `ph.py` tracks the phone screen, `comp.py` puts an app on it, `cut2.py` cuts people from green screen, `sync.py` finds the moment in a clip where the real mouth movement fits the words best. Nobody's face is altered.
 - `mix.py [music]` voice + effects (+ music). `render.sh <music>` full render, `join.sh <music>` sound only, `t.sh 20,45 name` preview frames, `qa.py <video>` finds broken frames.
-- Not in git (Mixkit free licence, download again): footage frames in `public/`, `audio/sfx/`, and the version with the music "Delirium" (Mixkit 605).
-- Footage clips (Mixkit ids): 23168 45662 8744 41199 11691 26091 4548 41188 23888 39785 26092 47018 18247 31378 46990 4859.
-- App screens are real captures of tacit.finance. Addresses and balances on the camera feeds are made up.
+- Not in git (download again): footage frames in `public/`, `audio/sfx/`, and the version with the music "Delirium" (Mixkit 605).
+- Footage (Mixkit ids, Stock Video Free License): 18247 28300 134 101 41199 4401 26091 4548 41188 39785 26092 3433 61 31378 41400 4859 28293 28287 28288 28302 4832. Clips marked "Restricted" on Mixkit are for personal use only: don't use them here.
+- App screens are real captures of tacit.finance. The wallet screen, addresses and balances on the camera feeds are made up.

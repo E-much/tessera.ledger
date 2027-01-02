@@ -7,7 +7,7 @@ const cache:{p?:Promise<Kit>} = {};
 const env = (r:T.WebGLRenderer, warm = 1) => { const s = new T.Scene(), add = (c:string, i:number, p:[number,number,number], z:[number,number,number]) => { const m = new T.Mesh(new T.BoxGeometry(...z), new T.MeshBasicMaterial({color:new T.Color(c).multiplyScalar(i)})); m.position.set(...p); s.add(m); };
   s.background = new T.Color('#020202'); add('#ff8a1e', 16*warm, [-9, 2, -3], [.5, 12, 5]); add('#ffb066', 9*warm, [9, 1, -4], [.5, 12, 3]); add('#fff1e0', 5, [3, 10, 2], [7, .4, 2]); add('#ffffff', 1.1, [-5, 3, 9], [1.2, 9, .3]);
   const g = new T.PMREMGenerator(r), t = g.fromScene(s, .015).texture; g.dispose(); return t; };
-const TEX = ['send-0','send-1','coin-eth','coin-tac','coin-dai','coin-wsteth'];
+const TEX = ['deposit-0','deposit-1','send-0','send-1'];
 export const loadKit = () => cache.p ??= (async () => { const g = await new GLTFLoader().loadAsync(staticFile('hand.glb')), tl = new T.TextureLoader(), tex:Record<string, T.Texture> = {};
   await Promise.all(TEX.map(async (n) => { const t = await tl.loadAsync(staticFile(`app/${n}.png`)); t.colorSpace = T.SRGBColorSpace; t.anisotropy = 8; tex[n] = t; }));
   await document.fonts.ready; return {hand:g.scene, tex, env}; })();
